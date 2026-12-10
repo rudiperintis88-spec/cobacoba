@@ -849,7 +849,7 @@ const BA_CFG = {
     { t: 'Cetak SIKK' },
     { t: 'Unit PKB/WO WIP (Work In Progress/ gantung belum billing)', r: WIPRE },
     { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing)', r: /pecah\s*billing/ },
-    { t: 'Unit PKB/WO (mobil keluar dengan SIKK GR)', r: /sikk\s+gr/ },
+    { t: 'Unit PKB/WO (mobil keluar dengan SIKK GR)', r: /sikk\s+gr(?!\s+adam)/ },
     { t: 'Unit PKB/WO (SIKK Manual) & Adam Malik', r: /sikk\s+manual|adam\s+malik/ },
     { t: 'Unit PKB/WO Perintis Group (Unit Mobil Baru)', r: /mobil\s+baru/ },
     { t: 'Unit PKB/WO (Inventaris Kantor)', r: /inventaris/ },
@@ -872,8 +872,9 @@ function baIdx(r) {
   if (val(r[8])) return 0;                                   // sudah ada SIKK No: Cetak SIKK
   const cfg = baCfg(), ket = norm(r[12]);
   if (!ket) return (cfg.ths && cfg.ths.test(norm(r[4]) + ' ' + norm(r[5]))) ? cfg.thsLine : cfg.blank;
-  for (const i of cfg.ev) if (cfg.lines[i].r.test(ket)) return i;
-  return -1;
+  let best = -1, pos = 1e9;                                   // kata kunci yang muncul paling depan di Keterangan menang
+  for (const i of cfg.ev) { const m = cfg.lines[i].r.exec(ket); if (m && m.index < pos) { pos = m.index; best = i; } }
+  return best;
 }
 const BA_MEMO = { out: null, v: null };
 function baCompute() {
