@@ -870,7 +870,10 @@ const BA_CFG = {
   ], ev: [2, 3, 1] }
 };
 function baCfg() { return BA_CFG[S.cur] || BA_CFG.AM; }
+const BA_INFO = /^\s*jumlah\s+(wo|sikk|vehicle\s*out)\b/i;   // baris keterangan di sheet ("Jumlah WO : 18.577"), bukan data
+function baIsInfo(r) { return BA_INFO.test(r[1] || '') || BA_INFO.test(r[2] || '') || BA_INFO.test(r[3] || ''); }
 function baIdx(r) {
+  if (baIsInfo(r)) return -2;                                // bukan data: tidak masuk kelompok mana pun
   if (val(r[8])) return 0;                                   // sudah ada SIKK No: Cetak SIKK
   const cfg = baCfg(), ket = norm(r[12]);
   if (!ket) return (cfg.ths && cfg.ths.test(norm(r[4]) + ' ' + norm(r[5]))) ? cfg.thsLine : cfg.blank;
@@ -884,14 +887,16 @@ function baCompute() {
   if (BA_MEMO.out === d.out) return BA_MEMO.v;
   const cnt = new Array(baCfg().lines.length).fill(0); let un = 0; const unTxt = new Map(), combo = new Map();
   const gen = x => val(x).replace(/\d{1,2}\/\d{1,2}\/\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?/g, '<tgl>').replace(/\d{3,}\/[A-Za-z]+\/[A-Za-z]+\/\d+(?:\/\d+)?/g, '<no>').replace(/\d{3,}/g, '<n>');
+  let skip = 0;
   for (const r of d.out) {
     const i = baIdx(r);
+    if (i === -2) { skip++; continue; }
     const ck = gen(r[12]) + '\u0001' + gen(r[13]) + '\u0001' + gen(r[15]) + '\u0001' + (r[8] ? 'ada' : 'kosong') + '\u0001' + ((baCfg().ths && baCfg().ths.test(norm(r[4]) + ' ' + norm(r[5]))) ? 'THS' : '');
     const cc = combo.get(ck); if (cc) cc.n++; else combo.set(ck, { n: 1, i });
     if (i >= 0) cnt[i]++;
     else { un++; const k = (val(r[12]) || '(kosong)') + '  |  ' + (val(r[13]) || '(kosong)'); unTxt.set(k, (unTxt.get(k) || 0) + 1); }
   }
-  const v = { cnt, un, combo: Array.from(combo.entries()).sort((a, b) => b[1].n - a[1].n), total: d.out.length, unTop: Array.from(unTxt.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8) };
+  const v = { cnt, un, combo: Array.from(combo.entries()).sort((a, b) => b[1].n - a[1].n), total: d.out.length - skip, unTop: Array.from(unTxt.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8) };
   BA_MEMO.out = d.out; BA_MEMO.v = v; return v;
 }
 function baTitle() {
@@ -903,10 +908,7 @@ function baView() {
   const rows = baCfg().lines.map((ln, i) => [i + 1, ln.t, b.cnt[i]]);
   if (b.un) rows.push(['', 'Belum terklasifikasi', b.un]);
   rows.push(['', 'Grand Total', b.total]);
-  const out = scoped().out; let nWo = 0, nSikk = 0, nVo = 0;     // keterangan tambahan, tidak masuk Grand Total
-  for (const r of out) { if (val(r[3])) nWo++; if (val(r[8])) nSikk++; if (val(r[9])) nVo++; }
-  const extra = [['', 'Jumlah WO', nWo], ['', 'Jumlah SIKK', nSikk], ['', 'Jumlah Vehicle Out', nVo]];
-  return { head: ['No', 'Description', 'Jumlah'], rows, extra, pre: ['BERITA ACARA', baTitle() + (periodLabel() ? ' | Periode ' + periodLabel() : '')] };
+  return { head: ['No', 'Description', 'Jumlah'], rows, pre: ['BERITA ACARA', baTitle() + (periodLabel() ? ' | Periode ' + periodLabel() : '')] };
 }
 function renderBA() {
   const v = baView(), b = baCompute();
