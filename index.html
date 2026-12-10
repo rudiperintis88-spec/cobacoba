@@ -806,51 +806,83 @@ function render() {
 }
 
 /* ---------- Berita Acara (dihitung dari Data Terbaru) ---------- */
-const BA_LINES = [
-  'Cetak SIKK',
-  'Unit THS Tidak Masuk Bengkel',
-  'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)',
-  'SIKK Manual',
-  'Unit PKB/WO Work In Process',
-  'Unit PKB/WO Batal',
-  'Unit PKB/WO Mobil Baru Claim TWC',
-  'Unit PKB/WO Mobil Komplen (Keluar Tanpa SIKK)',
-  'Unit PKB/WO Data Pengganti Klaim TWC',
-  'Unit PKB/WO SIKK Body Repair',
-  'Unit PKB/WO Free Carwash (Event Showroom)',
-  'Unit PKB/WO Fiktif',
-  'Unit PKB/WO Buka Data PSO',
-  'Unit PKB/WO Mobil Keluar Tanpa SIKK'
-];
-/* Aturan, urut dari atas, baris masuk ke aturan pertama yang cocok:
-   1. Advisor/Nama Advisor "FAHMI SIREGAR"  -> Unit THS Tidak Masuk Bengkel
-   2. Keterangan kosong DAN SIKK No kosong  -> Unit PKB/WO Work In Process
-   3. kata kunci di Keterangan + Fisik SIKK -> baris laporan yang sesuai
-   4. Keterangan "Oke Barcode ..."          -> Cetak SIKK
-   Selain itu -> Belum terklasifikasi (-1) */
+/* Susunan Berita Acara berbeda per cabang (mengikuti laporan Excel masing-masing).
+   Tiap baris: t = judul baris, r = kata kunci (dicari di Keterangan | Fisik SIKK | Kolom P),
+   k = aturan khusus: 'ths' (advisor THS), 'wip' (SIKK No kosong dan Keterangan kosong / "Work In Process"), 'cetak' (sudah ada SIKK No dan tidak masuk baris lain).
+   ev = urutan pemeriksaan (indeks baris, dari yang paling spesifik); baris pertama yang cocok dipakai. */
+const BA_CFG = {
+  AM: { title: 'GR Adam Malik', ths: /fahmi\s+siregar/, lines: [
+    { t: 'Cetak SIKK', k: 'cetak' },
+    { t: 'Unit THS Tidak Masuk Bengkel', k: 'ths' },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', r: /pecah|penambahan/ },
+    { t: 'SIKK Manual', r: /manual/ },
+    { t: 'Unit PKB/WO Work In Process', k: 'wip' },
+    { t: 'Unit PKB/WO Batal', r: /batal/ },
+    { t: 'Unit PKB/WO Mobil Baru Claim TWC', r: /(claim|klaim)\s*twc|mobil\s+baru/ },
+    { t: 'Unit PKB/WO Mobil Komplen (Keluar Tanpa SIKK)', r: /kompl[ae]/ },
+    { t: 'Unit PKB/WO Data Pengganti Klaim TWC', r: /pengganti/ },
+    { t: 'Unit PKB/WO SIKK Body Repair', r: /body\s*repair/ },
+    { t: 'Unit PKB/WO Free Carwash (Event Showroom)', r: /car\s*wash/ },
+    { t: 'Unit PKB/WO Fiktif', r: /fiktif/ },
+    { t: 'Unit PKB/WO Buka Data PSO', r: /\bpso\b/ },
+    { t: 'Unit PKB/WO Mobil Keluar Tanpa SIKK', r: /tanpa\s+sikk/ }
+  ], ev: [1, 4, 7, 8, 6, 9, 10, 11, 12, 5, 13, 2, 3, 0] },
+  PF: { title: 'GR Flamboyan', lines: [
+    { t: 'Cetak SIKK', k: 'cetak' },
+    { t: 'Unit THS Tidak Masuk Bengkel', k: 'ths', r: /\bths\b/ },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', r: /pecah|penambahan/ },
+    { t: 'Unit PKB/WO keluar dengan SIKK BP', r: /sikk\s*bp/ },
+    { t: 'Unit PKB/WO Work In Process', k: 'wip' },
+    { t: 'Unit PKB/WO tagihan BP', r: /tagihan\s*bp/ },
+    { t: 'Unit PKB/WO Batal', r: /batal/ },
+    { t: 'Unit PKB/WO Unit Tidak Masuk Hanya Ambil Kupon Klaim', r: /kupon/ },
+    { t: 'Unit PKB/WO Unit Klaim Service 1.000 Pada Saat Delivery Mobil', r: /klaim\s*service|service\s*1\.?000/ },
+    { t: 'Unit PKB/WO keluar dengan SIKK Manual GR', r: /manual/ },
+    { t: 'Unit PKB/WO Mobil Inventaris Kantor', r: /inventaris/ },
+    { t: 'Unit PKB/WO Pembelian Sparepart Melalui Sales', r: /sparepart/ },
+    { t: 'Unit PKB/WO Mobil Keluar Tanpa SIKK', r: /tanpa\s+sikk/ }
+  ], ev: [1, 4, 7, 8, 5, 3, 9, 10, 11, 12, 6, 2, 0] },
+  BP: { title: 'BP Flamboyan', lines: [
+    { t: 'Cetak SIKK', k: 'cetak' },
+    { t: 'Unit PKB/WO WIP (Work In Progress/ gantung belum billing)', k: 'wip', r: /\bwip\b|work\s+in\s+progress|gantung/ },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing)', r: /pecah|penambahan/ },
+    { t: 'Unit PKB/WO (mobil keluar dengan SIKK GR)', r: /sikk\s*gr/ },
+    { t: 'Unit PKB/WO (SIKK Manual) & Adam Malik', r: /manual|adam\s*malik/ },
+    { t: 'Unit PKB/WO Perintis Group (Unit Mobil Baru)', r: /mobil\s+baru|perintis\s*group/ },
+    { t: 'Unit PKB/WO (Inventaris Kantor)', r: /inventaris/ },
+    { t: 'Unit PKB/WO pembelian sparepart/ customer tidak bawa mobil', r: /tidak\s+bawa|sparepart/ },
+    { t: 'Unit PKB/WO Batal', r: /batal/ },
+    { t: 'Unit PKB/WO Pembelian sparepart tagih vendor/ SA', r: /vendor/ },
+    { t: 'Unit PKB/WO Keluar Tanpa SIKK', r: /tanpa\s+sikk/ },
+    { t: 'Unit PKB/WO Ditarik Pihak Asuransi TLO', r: /\btlo\b|asuransi/ },
+    { t: 'Unit PKB/WO Tunggu Penjelasan SA', r: /tunggu/ }
+  ], ev: [1, 3, 11, 12, 9, 7, 5, 6, 8, 10, 4, 2, 0] },
+  OX: { title: 'Otoxpert Tritura', lines: [
+    { t: 'Cetak SIKK', k: 'cetak' },
+    { t: 'Unit PKB/WO Work In Process', k: 'wip' },
+    { t: 'Unit PKB/WO Batal (Klaim Free Carwash)', r: /car\s*wash|klaim\s*free/ },
+    { t: 'Unit PKB/WO Batal', r: /batal/ }
+  ], ev: [1, 2, 3, 0] }
+};
+const BA_WIP = /work\s+in\s+(process|progress)|\bwip\b/;
+function baCfg() { return BA_CFG[S.cur] || BA_CFG.AM; }
 function baIdx(r) {
-  if (/fahmi\s+siregar/.test(norm(r[4]) + ' ' + norm(r[5]))) return 1;
-  if (!val(r[12]) && !val(r[8])) return 4;
+  const cfg = baCfg(), L = cfg.lines;
   const t = norm(val(r[12]) + ' | ' + val(r[13]) + ' | ' + val(r[15]));
-  if (/kompl[ae]/.test(t)) return 7;
-  if (/pengganti/.test(t)) return 8;
-  if (/(claim|klaim)\s*twc|mobil\s+baru/.test(t)) return 6;
-  if (/body\s*repair/.test(t)) return 9;
-  if (/car\s*wash/.test(t)) return 10;
-  if (/fiktif/.test(t)) return 11;
-  if (/\bpso\b/.test(t)) return 12;
-  if (/batal/.test(t)) return 5;
-  if (/tanpa\s+sikk/.test(t)) return 13;
-  if (/pecah|penambahan/.test(t)) return 2;
-  if (/manual/.test(t)) return 3;
-  if (/barcode/.test(t)) return 0;
+  for (const i of cfg.ev) {
+    const ln = L[i];
+    if (ln.k === 'ths') { if ((cfg.ths && cfg.ths.test(norm(r[4]) + ' ' + norm(r[5]))) || (ln.r && ln.r.test(t))) return i; }
+    else if (ln.k === 'wip') { if (!val(r[8]) && (!val(r[12]) || BA_WIP.test(t) || (ln.r && ln.r.test(t)))) return i; }   // belum ada SIKK No
+    else if (ln.k === 'cetak') { if (val(r[8]) || /barcode/.test(t)) return i; }                                          // sudah ada SIKK No
+    else if (ln.r.test(t)) return i;
+  }
   return -1;
 }
 const BA_MEMO = { out: null, v: null };
 function baCompute() {
   const d = scoped(); if (!d || !d.out) return null;
   if (BA_MEMO.out === d.out) return BA_MEMO.v;
-  const cnt = new Array(BA_LINES.length).fill(0); let un = 0; const unTxt = new Map(), combo = new Map();
+  const cnt = new Array(baCfg().lines.length).fill(0); let un = 0; const unTxt = new Map(), combo = new Map();
   const gen = x => val(x).replace(/\d{1,2}\/\d{1,2}\/\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?/g, '<tgl>').replace(/\d{3,}\/[A-Za-z]+\/[A-Za-z]+\/\d+(?:\/\d+)?/g, '<no>').replace(/\d{3,}/g, '<n>');
   for (const r of d.out) {
     const i = baIdx(r);
@@ -863,12 +895,12 @@ function baCompute() {
   BA_MEMO.out = d.out; BA_MEMO.v = v; return v;
 }
 function baTitle() {
-  const br = BR.find(b => b.key === S.cur), a = new Date();
-  return 'Opname di PT. Perintis Perkasa (' + br.name + ') Per ' + pad(a.getDate()) + ' ' + MONTHS[a.getMonth()] + ' ' + a.getFullYear();
+  const a = new Date();
+  return 'Opname di PT. Perintis Perkasa (' + baCfg().title + ') Per ' + pad(a.getDate()) + ' ' + MONTHS[a.getMonth()] + ' ' + a.getFullYear();
 }
 function baView() {
   const b = baCompute(); if (!b) return { head: [], rows: [] };
-  const rows = BA_LINES.map((t, i) => [i + 1, t, b.cnt[i]]);
+  const rows = baCfg().lines.map((ln, i) => [i + 1, ln.t, b.cnt[i]]);
   if (b.un) rows.push(['', 'Belum terklasifikasi', b.un]);
   rows.push(['', 'Grand Total', b.total]);
   return { head: ['No', 'Description', 'Jumlah'], rows, pre: ['BERITA ACARA', baTitle() + (periodLabel() ? ' | Periode ' + periodLabel() : '')] };
@@ -891,7 +923,7 @@ function renderBA() {
   let dh = '<details class="badet"><summary>Rincian isi data per kombinasi (' + fnum(b.combo.length) + ' kombinasi unik) dan masuk ke baris mana</summary><div class="tbl"><table class="badt"><thead><tr><th>Keterangan</th><th>Fisik SIKK</th><th>Kolom P</th><th>SIKK No</th><th>Advisor</th><th class="r">Jumlah</th><th>Masuk ke baris</th></tr></thead><tbody>';
   b.combo.slice(0, 150).forEach(([k, c]) => {
     const f = k.split('\u0001');
-    dh += '<tr><td>' + esc(f[0]) + '</td><td>' + esc(f[1]) + '</td><td>' + esc(f[2]) + '</td><td>' + f[3] + '</td><td>' + f[4] + '</td><td class="r">' + fnum(c.n) + '</td><td>' + (c.i >= 0 ? (c.i + 1) + '. ' + esc(BA_LINES[c.i]) : '<span class="miss">Belum terklasifikasi</span>') + '</td></tr>';
+    dh += '<tr><td>' + esc(f[0]) + '</td><td>' + esc(f[1]) + '</td><td>' + esc(f[2]) + '</td><td>' + f[3] + '</td><td>' + f[4] + '</td><td class="r">' + fnum(c.n) + '</td><td>' + (c.i >= 0 ? (c.i + 1) + '. ' + esc(baCfg().lines[c.i].t) : '<span class="miss">Belum terklasifikasi</span>') + '</td></tr>';
   });
   dh += '</tbody></table></div></details>';
   $('baDetail').innerHTML = dh;
@@ -907,7 +939,7 @@ const POP = {
   none: { t: 'Tidak ketemu di Data Sebelumnya', f: r => r[16] === 'NONE', fs: 'NONE' },
   adv:  { t: 'Nama Advisor kosong', f: r => !r[5], fa: 'MISS' }
 };
-BA_LINES.forEach((t, i) => { POP['ba' + i] = { t: 'Berita Acara - ' + t, f: r => baIdx(r) === i, ba: true }; });
+for (let i = 0; i < 20; i++) POP['ba' + i] = { t: 'Berita Acara', f: ((k) => r => baIdx(r) === k)(i), ba: true };
 POP.bax = { t: 'Berita Acara - Belum terklasifikasi', f: r => baIdx(r) === -1, ba: true };
 const P = { kind: null, page: 0, sort: null, memo: null, total: 0 };
 function popRows() {
@@ -954,6 +986,7 @@ function drawPop() {
 }
 function openPop(kind) {
   const d = S.data[S.cur]; if (!d || !d.out || !POP[kind]) return;
+  if (/^ba\d+$/.test(kind)) { const ln = baCfg().lines[+kind.slice(2)]; if (!ln) return; POP[kind].t = 'Berita Acara - ' + ln.t; }
   P.kind = kind; P.page = 0; P.sort = null; P.memo = null; $('pq').value = '';
   $('pOpen').hidden = !!POP[kind].ba;
   $('pop').hidden = false; drawPop();
