@@ -809,12 +809,14 @@ function render() {
 /* Susunan Berita Acara berbeda per cabang (mengikuti laporan Excel masing-masing).
    Tiap baris: t = judul baris, r = kata kunci (dicari di Keterangan | Fisik SIKK | Kolom P),
    k = aturan khusus: 'ths' (advisor THS), 'wip' (SIKK No kosong dan Keterangan kosong / "Work In Process"), 'cetak' (sudah ada SIKK No dan tidak masuk baris lain).
+   Aturan utama: Keterangan "Oke Barcode SIKK" = Cetak SIKK; Keterangan "PKB Pecah Billing (...)" = baris pecah billing;
+   selain itu baris yang sudah punya SIKK No selalu masuk Cetak SIKK; kelompok lain hanya untuk baris tanpa SIKK No.
    ev = urutan pemeriksaan (indeks baris, dari yang paling spesifik); baris pertama yang cocok dipakai. */
 const BA_CFG = {
   AM: { title: 'GR Adam Malik', ths: /fahmi\s+siregar/, lines: [
     { t: 'Cetak SIKK', k: 'cetak' },
     { t: 'Unit THS Tidak Masuk Bengkel', k: 'ths' },
-    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', r: /pecah|penambahan/ },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', k: 'pecah', r: /pecah|penambahan/ },
     { t: 'SIKK Manual', r: /manual/ },
     { t: 'Unit PKB/WO Work In Process', k: 'wip' },
     { t: 'Unit PKB/WO Batal', r: /batal/ },
@@ -830,7 +832,7 @@ const BA_CFG = {
   PF: { title: 'GR Flamboyan', ths: /ade\s+tri/, lines: [
     { t: 'Cetak SIKK', k: 'cetak' },
     { t: 'Unit THS Tidak Masuk Bengkel', k: 'ths', r: /\bths\b/ },
-    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', r: /pecah|penambahan/ },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', k: 'pecah', r: /pecah|penambahan/ },
     { t: 'Unit PKB/WO keluar dengan SIKK BP', r: /sikk\s*bp/ },
     { t: 'Unit PKB/WO Work In Process', k: 'wip' },
     { t: 'Unit PKB/WO tagihan BP', r: /tagihan\s*bp/ },
@@ -845,7 +847,7 @@ const BA_CFG = {
   BP: { title: 'BP Flamboyan', lines: [
     { t: 'Cetak SIKK', k: 'cetak' },
     { t: 'Unit PKB/WO WIP (Work In Progress/ gantung belum billing)', k: 'wip', r: /\bwip\b|work\s+in\s+progress|gantung/ },
-    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing)', r: /pecah|penambahan/ },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing)', k: 'pecah', r: /pecah|penambahan/ },
     { t: 'Unit PKB/WO (mobil keluar dengan SIKK GR)', r: /sikk\s*gr/ },
     { t: 'Unit PKB/WO (SIKK Manual) & Adam Malik', r: /manual|adam\s*malik/ },
     { t: 'Unit PKB/WO Perintis Group (Unit Mobil Baru)', r: /mobil\s+baru|perintis\s*group/ },
@@ -868,11 +870,16 @@ const BA_WIP = /work\s+in\s+(process|progress)|\bwip\b/;
 function baCfg() { return BA_CFG[S.cur] || BA_CFG.AM; }
 function baIdx(r) {
   const cfg = baCfg(), L = cfg.lines;
+  const ket = norm(r[12]);
+  if (/oke\s*barcode/.test(ket)) return L.findIndex(x => x.k === 'cetak');                 // Keterangan "Oke Barcode SIKK": sudah diperiksa, Cetak SIKK
+  if (/pecah\s*billing/.test(ket)) { const j = L.findIndex(x => x.k === 'pecah'); if (j >= 0) return j; }   // "PKB Pecah Billing (nomor SIKK)"
+  if (val(r[8])) return L.findIndex(x => x.k === 'cetak');   // sudah ada SIKK No: hanya dihitung di Cetak SIKK, tidak di kelompok lain
   const t = norm(val(r[12]) + ' | ' + val(r[13]) + ' | ' + val(r[15]));
   for (const i of cfg.ev) {
     const ln = L[i];
     if (ln.k === 'ths') { if ((cfg.ths && cfg.ths.test(norm(r[4]) + ' ' + norm(r[5]))) || (ln.r && ln.r.test(t))) return val(r[8]) ? L.findIndex(x => x.k === 'cetak') : i; }   // THS yang sudah ada SIKK No dihitung di Cetak SIKK
     else if (ln.k === 'wip') { if (!val(r[8]) && (!val(r[12]) || BA_WIP.test(t) || (ln.r && ln.r.test(t)))) return i; }   // belum ada SIKK No
+    else if (ln.k === 'pecah') { if (ln.r.test(t)) return i; }
     else if (ln.k === 'cetak') { if (val(r[8]) || /barcode/.test(t)) return i; }                                          // sudah ada SIKK No
     else if (ln.r.test(t)) return i;
   }
