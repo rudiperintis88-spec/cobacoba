@@ -263,7 +263,7 @@
       <div><h3 id="pTitle">Detail</h3><div class="mp" id="pCount"></div></div>
       <button class="x" id="pClose" title="Tutup">&times;</button>
     </div>
-    <div class="tools"><input type="search" id="pq" placeholder="Cari di daftar ini..."></div>
+    <div class="tools"><input type="search" id="pq" placeholder="Cari di daftar ini..."><button id="pPdf">Export PDF</button><button id="pXls">Export Excel</button></div>
     <div class="tbl"><table id="pTbl"></table></div>
     <div class="pager">
       <button id="pPrev">&laquo; Sebelumnya</button>
@@ -806,83 +806,73 @@ function render() {
 }
 
 /* ---------- Berita Acara (dihitung dari Data Terbaru) ---------- */
-/* Susunan Berita Acara berbeda per cabang (mengikuti laporan Excel masing-masing).
-   Tiap baris: t = judul baris, r = kata kunci (dicari di Keterangan | Fisik SIKK | Kolom P),
-   k = aturan khusus: 'ths' (advisor THS), 'wip' (SIKK No kosong dan Keterangan kosong / "Work In Process"), 'cetak' (sudah ada SIKK No dan tidak masuk baris lain).
-   Aturan utama: Keterangan "Oke Barcode SIKK" = Cetak SIKK; Keterangan "PKB Pecah Billing (...)" = baris pecah billing;
-   selain itu baris yang sudah punya SIKK No selalu masuk Cetak SIKK; kelompok lain hanya untuk baris tanpa SIKK No.
-   ev = urutan pemeriksaan (indeks baris, dari yang paling spesifik); baris pertama yang cocok dipakai. */
+/* Susunan Berita Acara berbeda per cabang (mengikuti laporan Excel "PP_Laporan_WO_Vs_SIKK" masing-masing).
+   Aturan yang sama dengan Excel (sudah dicocokkan dengan sheet Hasil Excel):
+   1. Baris yang SIKK No-nya terisi  -> Cetak SIKK (baris 1), apa pun isi Keterangannya.
+   2. Baris tanpa SIKK No            -> dikelompokkan dari teks kolom Keterangan saja (kata kunci r).
+   3. Keterangan kosong & tanpa SIKK No -> THS bila advisornya advisor THS (ths), selain itu ke baris blank.
+   t = judul baris, r = kata kunci (huruf kecil) di Keterangan, ev = urutan pemeriksaan baris r (yang pertama cocok dipakai). */
+const WIPRE = /work\s+in\s+(process|progress)|\bwip\b/;
 const BA_CFG = {
-  AM: { title: 'GR Adam Malik', ths: /fahmi\s+siregar/, lines: [
-    { t: 'Cetak SIKK', k: 'cetak' },
-    { t: 'Unit THS Tidak Masuk Bengkel', k: 'ths' },
-    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', k: 'pecah', r: /pecah|penambahan/ },
-    { t: 'SIKK Manual', r: /manual/ },
-    { t: 'Unit PKB/WO Work In Process', k: 'wip' },
+  AM: { title: 'GR Adam Malik', ths: /fahmi\s+siregar/, thsLine: 1, blank: 4, lines: [
+    { t: 'Cetak SIKK' },
+    { t: 'Unit THS Tidak Masuk Bengkel', r: /ths\s+tidak\s+masuk/ },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', r: /pecah\s*billing|penambahan\s+pengerjaan/ },
+    { t: 'SIKK Manual', r: /sikk\s+manual/ },
+    { t: 'Unit PKB/WO Work In Process', r: WIPRE },
     { t: 'Unit PKB/WO Batal', r: /batal/ },
     { t: 'Unit PKB/WO Mobil Baru Claim TWC', r: /(claim|klaim)\s*twc|mobil\s+baru/ },
     { t: 'Unit PKB/WO Mobil Komplen (Keluar Tanpa SIKK)', r: /kompl[ae]/ },
     { t: 'Unit PKB/WO Data Pengganti Klaim TWC', r: /pengganti/ },
-    { t: 'Unit PKB/WO SIKK Body Repair', r: /body\s*repair/ },
+    { t: 'Unit PKB/WO SIKK Body Repair', r: /body\s*repair|sikk\s+bp/ },
     { t: 'Unit PKB/WO Free Carwash (Event Showroom)', r: /car\s*wash/ },
     { t: 'Unit PKB/WO Fiktif', r: /fiktif/ },
     { t: 'Unit PKB/WO Buka Data PSO', r: /\bpso\b/ },
-    { t: 'Unit PKB/WO Mobil Keluar Tanpa SIKK', r: /tanpa\s+sikk/ }
-  ], ev: [1, 4, 7, 8, 6, 9, 10, 11, 12, 5, 13, 2, 3, 0] },
-  PF: { title: 'GR Flamboyan', ths: /ade\s+tri/, lines: [
-    { t: 'Cetak SIKK', k: 'cetak' },
-    { t: 'Unit THS Tidak Masuk Bengkel', k: 'ths', r: /\bths\b/ },
-    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', k: 'pecah', r: /pecah|penambahan/ },
-    { t: 'Unit PKB/WO keluar dengan SIKK BP', r: /sikk\s*bp/ },
-    { t: 'Unit PKB/WO Work In Process', k: 'wip' },
-    { t: 'Unit PKB/WO tagihan BP', r: /tagihan\s*bp/ },
+    { t: 'Unit PKB/WO Mobil Keluar Tanpa SIKK', r: /keluar\s+tanpa\s+sikk/ }
+  ], ev: [1, 7, 8, 6, 9, 10, 11, 12, 5, 13, 2, 3, 4] },
+  PF: { title: 'GR Flamboyan', ths: /ade\s+tri/, thsLine: 1, blank: 4, lines: [
+    { t: 'Cetak SIKK' },
+    { t: 'Unit THS Tidak Masuk Bengkel', r: /ths\s+tidak\s+masuk/ },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', r: /pecah\s*billing|penambahan\s+pengerjaan/ },
+    { t: 'Unit PKB/WO keluar dengan SIKK BP', r: /sikk\s+body\s+repair/ },
+    { t: 'Unit PKB/WO Work In Process', r: WIPRE },
+    { t: 'Unit PKB/WO tagihan BP', r: /tagihan\s+(body\s+repair|bp)/ },
     { t: 'Unit PKB/WO Batal', r: /batal/ },
     { t: 'Unit PKB/WO Unit Tidak Masuk Hanya Ambil Kupon Klaim', r: /kupon/ },
-    { t: 'Unit PKB/WO Unit Klaim Service 1.000 Pada Saat Delivery Mobil', r: /klaim\s*service|service\s*1\.?000/ },
-    { t: 'Unit PKB/WO keluar dengan SIKK Manual GR', r: /manual/ },
+    { t: 'Unit PKB/WO Unit Klaim Service 1.000 Pada Saat Delivery Mobil', r: /klaim\s+service/ },
+    { t: 'Unit PKB/WO keluar dengan SIKK Manual GR', r: /sikk\s+manual/ },
     { t: 'Unit PKB/WO Mobil Inventaris Kantor', r: /inventaris/ },
     { t: 'Unit PKB/WO Pembelian Sparepart Melalui Sales', r: /sparepart/ },
-    { t: 'Unit PKB/WO Mobil Keluar Tanpa SIKK', r: /tanpa\s+sikk/ }
-  ], ev: [1, 4, 7, 8, 5, 3, 9, 10, 11, 12, 6, 2, 0] },
-  BP: { title: 'BP Flamboyan', lines: [
-    { t: 'Cetak SIKK', k: 'cetak' },
-    { t: 'Unit PKB/WO WIP (Work In Progress/ gantung belum billing)', k: 'wip', r: /\bwip\b|work\s+in\s+progress|gantung/ },
-    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing)', k: 'pecah', r: /pecah|penambahan/ },
-    { t: 'Unit PKB/WO (mobil keluar dengan SIKK GR)', r: /sikk\s*gr/ },
-    { t: 'Unit PKB/WO (SIKK Manual) & Adam Malik', r: /manual|adam\s*malik/ },
-    { t: 'Unit PKB/WO Perintis Group (Unit Mobil Baru)', r: /mobil\s+baru|perintis\s*group/ },
+    { t: 'Unit PKB/WO Mobil Keluar Tanpa SIKK', r: /keluar\s+tanpa\s+sikk/ }
+  ], ev: [1, 2, 3, 9, 4, 5, 6, 7, 8, 10, 11, 12] },
+  BP: { title: 'BP Flamboyan', blank: 12, lines: [
+    { t: 'Cetak SIKK' },
+    { t: 'Unit PKB/WO WIP (Work In Progress/ gantung belum billing)', r: WIPRE },
+    { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing)', r: /pecah\s*billing/ },
+    { t: 'Unit PKB/WO (mobil keluar dengan SIKK GR)', r: /sikk\s+gr/ },
+    { t: 'Unit PKB/WO (SIKK Manual) & Adam Malik', r: /sikk\s+manual|adam\s+malik/ },
+    { t: 'Unit PKB/WO Perintis Group (Unit Mobil Baru)', r: /mobil\s+baru/ },
     { t: 'Unit PKB/WO (Inventaris Kantor)', r: /inventaris/ },
-    { t: 'Unit PKB/WO pembelian sparepart/ customer tidak bawa mobil', r: /tidak\s+bawa|sparepart/ },
+    { t: 'Unit PKB/WO pembelian sparepart/ customer tidak bawa mobil', r: /pembelian\s+sparepart|tidak\s+bawa\s+mobil/ },
     { t: 'Unit PKB/WO Batal', r: /batal/ },
-    { t: 'Unit PKB/WO Pembelian sparepart tagih vendor/ SA', r: /vendor/ },
-    { t: 'Unit PKB/WO Keluar Tanpa SIKK', r: /tanpa\s+sikk/ },
-    { t: 'Unit PKB/WO Ditarik Pihak Asuransi TLO', r: /\btlo\b|asuransi/ },
-    { t: 'Unit PKB/WO Tunggu Penjelasan SA', r: /tunggu/ }
-  ], ev: [1, 3, 11, 12, 9, 7, 5, 6, 8, 10, 4, 2, 0] },
-  OX: { title: 'Otoxpert Tritura', lines: [
-    { t: 'Cetak SIKK', k: 'cetak' },
-    { t: 'Unit PKB/WO Work In Process', k: 'wip' },
-    { t: 'Unit PKB/WO Batal (Klaim Free Carwash)', r: /car\s*wash|klaim\s*free/ },
+    { t: 'Unit PKB/WO Pembelian sparepart tagih vendor/ SA', r: /tagihan\s+(vendor|sa)\b/ },
+    { t: 'Unit PKB/WO Keluar Tanpa SIKK', r: /keluar\s+tanpa\s+sikk/ },
+    { t: 'Unit PKB/WO Ditarik Pihak Asuransi TLO', r: /asuransi\s+tlo/ },
+    { t: 'Unit PKB/WO Tunggu Penjelasan SA' }
+  ], ev: [2, 4, 3, 5, 6, 7, 8, 9, 10, 11, 1] },
+  OX: { title: 'Otoxpert Tritura', blank: 1, lines: [
+    { t: 'Cetak SIKK' },
+    { t: 'Unit PKB/WO Work In Process', r: WIPRE },
+    { t: 'Unit PKB/WO Batal (Klaim Free Carwash)', r: /car\s*wash|klaim\s+free/ },
     { t: 'Unit PKB/WO Batal', r: /batal/ }
-  ], ev: [1, 2, 3, 0] }
+  ], ev: [2, 3, 1] }
 };
-const BA_WIP = /work\s+in\s+(process|progress)|\bwip\b/;
 function baCfg() { return BA_CFG[S.cur] || BA_CFG.AM; }
 function baIdx(r) {
-  const cfg = baCfg(), L = cfg.lines;
-  const ket = norm(r[12]);
-  if (/oke\s*barcode/.test(ket)) return L.findIndex(x => x.k === 'cetak');                 // Keterangan "Oke Barcode SIKK": sudah diperiksa, Cetak SIKK
-  if (/pecah\s*billing/.test(ket)) { const j = L.findIndex(x => x.k === 'pecah'); if (j >= 0) return j; }   // "PKB Pecah Billing (nomor SIKK)"
-  if (val(r[8])) return L.findIndex(x => x.k === 'cetak');   // sudah ada SIKK No: hanya dihitung di Cetak SIKK, tidak di kelompok lain
-  const t = norm(val(r[12]) + ' | ' + val(r[13]) + ' | ' + val(r[15]));
-  for (const i of cfg.ev) {
-    const ln = L[i];
-    if (ln.k === 'ths') { if ((cfg.ths && cfg.ths.test(norm(r[4]) + ' ' + norm(r[5]))) || (ln.r && ln.r.test(t))) return val(r[8]) ? L.findIndex(x => x.k === 'cetak') : i; }   // THS yang sudah ada SIKK No dihitung di Cetak SIKK
-    else if (ln.k === 'wip') { if (!val(r[8]) && (!val(r[12]) || BA_WIP.test(t) || (ln.r && ln.r.test(t)))) return i; }   // belum ada SIKK No
-    else if (ln.k === 'pecah') { if (ln.r.test(t)) return i; }
-    else if (ln.k === 'cetak') { if (val(r[8]) || /barcode/.test(t)) return i; }                                          // sudah ada SIKK No
-    else if (ln.r.test(t)) return i;
-  }
+  if (val(r[8])) return 0;                                   // sudah ada SIKK No: Cetak SIKK
+  const cfg = baCfg(), ket = norm(r[12]);
+  if (!ket) return (cfg.ths && cfg.ths.test(norm(r[4]) + ' ' + norm(r[5]))) ? cfg.thsLine : cfg.blank;
+  for (const i of cfg.ev) if (cfg.lines[i].r.test(ket)) return i;
   return -1;
 }
 const BA_MEMO = { out: null, v: null };
@@ -893,7 +883,7 @@ function baCompute() {
   const gen = x => val(x).replace(/\d{1,2}\/\d{1,2}\/\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?/g, '<tgl>').replace(/\d{3,}\/[A-Za-z]+\/[A-Za-z]+\/\d+(?:\/\d+)?/g, '<no>').replace(/\d{3,}/g, '<n>');
   for (const r of d.out) {
     const i = baIdx(r);
-    const ck = gen(r[12]) + '\u0001' + gen(r[13]) + '\u0001' + gen(r[15]) + '\u0001' + (r[8] ? 'ada' : 'kosong') + '\u0001' + (/fahmi\s+siregar/.test(norm(r[4]) + ' ' + norm(r[5])) ? 'FAHMI' : '');
+    const ck = gen(r[12]) + '\u0001' + gen(r[13]) + '\u0001' + gen(r[15]) + '\u0001' + (r[8] ? 'ada' : 'kosong') + '\u0001' + ((baCfg().ths && baCfg().ths.test(norm(r[4]) + ' ' + norm(r[5]))) ? 'THS' : '');
     const cc = combo.get(ck); if (cc) cc.n++; else combo.set(ck, { n: 1, i });
     if (i >= 0) cnt[i]++;
     else { un++; const k = (val(r[12]) || '(kosong)') + '  |  ' + (val(r[13]) || '(kosong)'); unTxt.set(k, (unTxt.get(k) || 0) + 1); }
@@ -998,6 +988,19 @@ function openPop(kind) {
   $('pOpen').hidden = !!POP[kind].ba;
   $('pop').hidden = false; drawPop();
 }
+function popExport(kind) {       // export isi popup yang sedang tampil (ikut pencarian dan urutan popup)
+  try {
+    const d = scoped(), def = POP[P.kind], br = BR.find(b => b.key === S.cur);
+    const head = d.head.slice(), rows = popRows().map((r, ri) => head.map((_, i) => {
+      const c = (i === 0 && head[0] === 'No') ? ri + 1 : (r[i] == null ? '' : r[i]);
+      return i === 16 ? (SRC_TXT[c] || c) : c;
+    }));
+    head[16] = 'Sumber Data';
+    const item = { tab: 'pop', title: def.t.replace(/^Berita Acara - /, 'BA - '), head, rows };
+    const base = 'SIKK_' + br.name.replace(/\s+/g, '_') + '_' + def.t.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + (periodLabel() ? '_' + periodLabel().replace(/\s+/g, '_') : '') + '_' + stamp();
+    if (kind === 'pdf') exportPDF([item], 'cur', base); else exportXLS([item], 'cur', base);
+  } catch (e) { $('pCount').textContent = 'Gagal export: ' + e.message; }
+}
 function popToTab() {            // tutup popup dan tampilkan daftar yang sama di tab Data Terbaru
   const def = POP[P.kind];
   if (def.ba) { $('pop').hidden = true; return; }
@@ -1030,7 +1033,7 @@ function exportItem(tab, active) {        // active = ikut filter, pencarian dan
 function stamp() { const a = new Date(); return a.getFullYear() + pad(a.getMonth() + 1) + pad(a.getDate()) + '_' + pad(a.getHours()) + pad(a.getMinutes()); }
 function fileBase(scope) { const br = BR.find(b => b.key === S.cur); return 'SIKK_' + br.name.replace(/\s+/g, '_') + '_' + (scope === 'all' ? 'Semua_Tab' : TAB_LABEL[S.tab].replace(/\s+/g, '_')) + (periodLabel() ? '_' + periodLabel().replace(/\s+/g, '_') : '') + '_' + stamp(); }
 
-function exportPDF(items, scope) {
+function exportPDF(items, scope, base) {
   const J = window.jspdf;
   if (!J || !J.jsPDF) throw new Error('Library PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
   const br = BR.find(b => b.key === S.cur);
@@ -1060,10 +1063,10 @@ function exportPDF(items, scope) {
     doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120);
     doc.text('Halaman ' + i + ' / ' + n, 410, 291, { align: 'right' });
   }
-  doc.save(fileBase(scope) + '.pdf');
+  doc.save((base || fileBase(scope)) + '.pdf');
 }
 
-function exportXLS(items, scope) {
+function exportXLS(items, scope, base) {
   if (typeof XLSX === 'undefined') throw new Error('Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
   const wb = XLSX.utils.book_new();
   items.forEach(it => {
@@ -1087,9 +1090,9 @@ function exportXLS(items, scope) {
     }
     ws['!cols'] = it.pre ? [{ wch: 8 }, { wch: 78 }, { wch: 14 }] : it.head.map(h => ({ wch: Math.min(34, Math.max(11, String(h).length + 3)) }));
     if (!it.pre) ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(1, it.rows.length), c: Math.max(0, it.head.length - 1) } }) };
-    XLSX.utils.book_append_sheet(wb, ws, it.title);
+    XLSX.utils.book_append_sheet(wb, ws, String(it.title).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31));
   });
-  XLSX.writeFile(wb, fileBase(scope) + '.xlsx');
+  XLSX.writeFile(wb, (base || fileBase(scope)) + '.xlsx');
 }
 
 let pendingKind = null;
@@ -1157,6 +1160,8 @@ $('kpis').addEventListener('keydown', e => {
 $('pClose').onclick = () => { $('pop').hidden = true; };
 $('pop').addEventListener('click', e => { if (e.target.id === 'pop') $('pop').hidden = true; });
 $('pOpen').onclick = popToTab;
+$('pPdf').onclick = () => popExport('pdf');
+$('pXls').onclick = () => popExport('xls');
 $('pPrev').onclick = () => { P.page--; drawPop(); };
 $('pNext').onclick = () => { P.page++; drawPop(); };
 let pqt = null;
