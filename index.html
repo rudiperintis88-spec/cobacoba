@@ -66,6 +66,8 @@
   .pills button{border:1px solid #cfd5df;background:#fff;color:#475467;font:inherit;font-weight:500;border-radius:99px;padding:7px 16px;cursor:pointer;font-size:13px}
   .pills button:hover{background:#f7f8fb}
   .pills button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+  tr.bainfo td{color:var(--muted);font-size:12.5px}
+  tr.bainfo.first td{border-top:2px solid var(--line)}
   .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
   .tools input,.tools select,.tools button{font:inherit;font-size:13px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
   .tools input{min-width:230px}
@@ -901,7 +903,10 @@ function baView() {
   const rows = baCfg().lines.map((ln, i) => [i + 1, ln.t, b.cnt[i]]);
   if (b.un) rows.push(['', 'Belum terklasifikasi', b.un]);
   rows.push(['', 'Grand Total', b.total]);
-  return { head: ['No', 'Description', 'Jumlah'], rows, pre: ['BERITA ACARA', baTitle() + (periodLabel() ? ' | Periode ' + periodLabel() : '')] };
+  const out = scoped().out; let nWo = 0, nSikk = 0, nVo = 0;     // keterangan tambahan, tidak masuk Grand Total
+  for (const r of out) { if (val(r[3])) nWo++; if (val(r[8])) nSikk++; if (val(r[9])) nVo++; }
+  const extra = [['', 'Jumlah WO', nWo], ['', 'Jumlah SIKK', nSikk], ['', 'Jumlah Vehicle Out', nVo]];
+  return { head: ['No', 'Description', 'Jumlah'], rows, extra, pre: ['BERITA ACARA', baTitle() + (periodLabel() ? ' | Periode ' + periodLabel() : '')] };
 }
 function renderBA() {
   const v = baView(), b = baCompute();
@@ -912,6 +917,9 @@ function renderBA() {
     const key = last ? '' : (un ? 'bax' : 'ba' + (r[0] - 1));
     h += '<tr' + (key ? ' class="clkrow" data-ba="' + key + '" title="Klik untuk melihat daftar barisnya"' : ' class="batotal"') + '>' +
       '<td class="r">' + (r[0] === '' ? '' : r[0]) + '</td><td' + (un ? ' class="miss"' : '') + '>' + esc(r[1]) + '</td><td class="r">' + fnum(r[2]) + '</td></tr>';
+  });
+  (v.extra || []).forEach((r, i) => {
+    h += '<tr class="bainfo' + (i === 0 ? ' first' : '') + '"><td></td><td>' + esc(r[1]) + '</td><td class="r">' + fnum(r[2]) + '</td></tr>';
   });
   h += '</tbody>';
   $('tbl').style.width = '880px';
@@ -1017,7 +1025,7 @@ const SRC_TXT = { SIKK: 'SIKK No', WO: 'No WO', NONE: 'Tidak ketemu' };
 const PDF_MAX = 5000;
 
 function exportItem(tab, active) {        // active = ikut filter, pencarian dan urutan tab yang sedang dibuka
-  if (tab === 'ba') { const b = baView(); return { tab, title: TAB_LABEL.ba, head: b.head, rows: b.rows, pre: b.pre }; }
+  if (tab === 'ba') { const b = baView(); return { tab, title: TAB_LABEL.ba, head: b.head, rows: b.rows.concat(b.extra ? [['', '', '']].concat(b.extra) : []), pre: b.pre }; }
   const keep = S.tab; S.tab = tab;
   try {
     const v = active ? filtered() : curView();
