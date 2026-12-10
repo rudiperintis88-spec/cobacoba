@@ -871,7 +871,7 @@ function baIdx(r) {
   const t = norm(val(r[12]) + ' | ' + val(r[13]) + ' | ' + val(r[15]));
   for (const i of cfg.ev) {
     const ln = L[i];
-    if (ln.k === 'ths') { if ((cfg.ths && cfg.ths.test(norm(r[4]) + ' ' + norm(r[5]))) || (ln.r && ln.r.test(t))) return i; }
+    if (ln.k === 'ths') { if ((cfg.ths && cfg.ths.test(norm(r[4]) + ' ' + norm(r[5]))) || (ln.r && ln.r.test(t))) return val(r[8]) ? L.findIndex(x => x.k === 'cetak') : i; }   // THS yang sudah ada SIKK No dihitung di Cetak SIKK
     else if (ln.k === 'wip') { if (!val(r[8]) && (!val(r[12]) || BA_WIP.test(t) || (ln.r && ln.r.test(t)))) return i; }   // belum ada SIKK No
     else if (ln.k === 'cetak') { if (val(r[8]) || /barcode/.test(t)) return i; }                                          // sudah ada SIKK No
     else if (ln.r.test(t)) return i;
