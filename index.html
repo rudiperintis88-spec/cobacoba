@@ -900,7 +900,10 @@ function baCompute() {
   BA_MEMO.out = d.out; BA_MEMO.v = v; return v;
 }
 function baTitle() {
-  const a = new Date();
+  let a = null;                                  // tanggal = TglWO paling baru di Data Terbaru (seluruh data, tidak ikut filter periode)
+  const all = S.data[S.cur] && S.data[S.cur].out;
+  if (all) for (const r of all) { const p = parseTgl(r[1]); if (p) { const t = new Date(p.y, p.m - 1, p.d); if (!a || t > a) a = t; } }
+  if (!a) a = new Date();
   return 'Opname di PT. Perintis Perkasa (' + baCfg().title + ') Per ' + pad(a.getDate()) + ' ' + MONTHS[a.getMonth()] + ' ' + a.getFullYear();
 }
 function baView() {
