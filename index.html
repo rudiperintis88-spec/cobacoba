@@ -144,6 +144,8 @@
   .klh{display:flex;align-items:center;gap:12px;margin:0 0 10px;font:13px Arial;color:#6b7280}
   .klh h4{margin:14px 0 6px;font:700 14px Arial;color:#111}
   .st-ok{color:#0a7d33;font-weight:700} .st-no{color:#c0392b;font-weight:700} .st-wt{color:#b36b00;font-weight:700}
+  .klf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px;font:13px Arial} .klf input{height:36px;border:1px solid #d5d9e0;border-radius:8px;padding:0 10px;font:13px Arial}
+  .acts button{margin-right:6px;height:28px;border:1px solid #d5d9e0;border-radius:6px;background:#fff;font:12px Arial;cursor:pointer}
   .kl pre{background:#f6f7f9;border:1px solid #e3e6ea;border-radius:8px;padding:10px;font:12px Consolas,monospace;white-space:pre-wrap;word-break:break-all}
 </style>
 </head>
@@ -190,6 +192,51 @@
 
 
 <script>
+var PPAuth=(function(){
+  var URL_USER='';   /* isi dengan URL web app Kelola_User.gs setelah di-deploy */
+  function sha256(s){
+    var u=unescape(encodeURIComponent(s)),b=[],i,j;
+    for(i=0;i<u.length;i++)b[i>>2]|=u.charCodeAt(i)<<(24-(i%4)*8);
+    var l=u.length*8;b[l>>5]|=0x80<<(24-l%32);b[((l+64>>9)<<4)+15]=l;
+    var K=[],p=2,n=0;function pr(x){for(var q=2;q*q<=x;q++)if(x%q==0)return false;return true}
+    function fr(x){return((x-Math.floor(x))*4294967296)|0}
+    while(n<64){if(pr(p)){K[n++]=fr(Math.pow(p,1/3))}p++}
+    var H=[],c=0;p=2;while(c<8){if(pr(p)){H[c++]=fr(Math.pow(p,1/2))}p++}
+    var w=[];
+    function R(x,k){return(x>>>k)|(x<<(32-k))}
+    for(j=0;j<b.length;j+=16){
+      var a=H.slice(0);
+      for(i=0;i<64;i++){
+        if(i<16)w[i]=b[j+i]|0;else{var s0=R(w[i-15],7)^R(w[i-15],18)^(w[i-15]>>>3),s1=R(w[i-2],17)^R(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+        var S1=R(a[4],6)^R(a[4],11)^R(a[4],25),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[i]+w[i])|0,S0=R(a[0],2)^R(a[0],13)^R(a[0],22),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
+        a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];
+      }
+      for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;
+    }
+    var o='';for(i=0;i<8;i++)o+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return o;
+  }
+  function hashPw(user,pw){return sha256('pp|'+String(user||'').trim().toLowerCase()+'|'+pw)}
+  function call(params){
+    return new Promise(function(resolve){
+      if(!URL_USER){resolve(null);return}
+      var cb='_ppcb_'+Date.now()+'_'+Math.floor(Math.random()*1e6),done=false,sc=document.createElement('script');
+      var tm=setTimeout(function(){fin(null)},12000);
+      function fin(d){if(done)return;done=true;clearTimeout(tm);try{delete window[cb]}catch(e){window[cb]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc);resolve(d)}
+      window[cb]=function(d){fin(d||null)};
+      var q=[];for(var k in params)q.push(encodeURIComponent(k)+'='+encodeURIComponent(params[k]));
+      sc.src=URL_USER+'?'+q.join('&')+'&callback='+cb;sc.onerror=function(){fin(null)};document.body.appendChild(sc);
+    });
+  }
+  return{
+    get url(){return URL_USER},
+    sha256:sha256,
+    hashPw:hashPw,
+    call:call,
+    login:function(user,pw){return call({action:'login',u:String(user).trim().toLowerCase(),p:hashPw(user,pw)})}
+  };
+})();
+</script>
+<script>
 (function(){
   var H=2998845077603307;
   function h(s){var M=4294967295,a=(0xdeadbeef)>>>0,b=(0x41c6ce57)>>>0;for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);a=Math.imul(a^c,2654435761)>>>0;b=Math.imul(b^c,1597334677)>>>0}
@@ -235,9 +282,17 @@
   $('lgF').onsubmit=async function(e){e.preventDefault();
     var nama=$('lgN').value.trim().replace(/\s+/g,' ');
     if(!nama){$('lgR').textContent='Nama harus diisi';$('lgN').focus();return}
-    if(!validName(nama)){$('lgR').textContent='Masukkan nama lengkap yang benar (minimal 2 kata, hanya huruf).';$('lgN').focus();return}
-    if(h($('lgP').value)!==H){$('lgR').textContent='Password salah';$('lgP').select();return}
     var btn=$('lgF').querySelector('button.go');
+    if(PPAuth.url){
+      btn.disabled=true;$('lgR').textContent='Memeriksa akun...';
+      var _a=await PPAuth.login(nama,$('lgP').value);
+      if(!_a){$('lgR').textContent='Tidak bisa menghubungi server akun. Coba lagi.';btn.disabled=false;return}
+      if(!_a.ok){$('lgR').textContent=_a.msg||'Username atau password salah';btn.disabled=false;$('lgP').select();return}
+      nama=_a.nama||nama;
+    }else{
+      if(!validName(nama)){$('lgR').textContent='Masukkan nama lengkap yang benar (minimal 2 kata, hanya huruf).';$('lgN').focus();return}
+      if(h($('lgP').value)!==H){$('lgR').textContent='Password salah';$('lgP').select();return}
+    }
     btn.disabled=true;$('lgR').textContent='Memeriksa perangkat...';
     var pwTyped=$('lgP').value;
     var _devChk=await _cekPerangkat(nama,CABANG_NAME,APPS_SCRIPT_URL);
@@ -587,49 +642,64 @@ function cellDisp(v, k) {
   return v;
 }
 
-/* ---------- Kelola User (khusus admin; hanya lihat) ---------- */
-const ADMIN_HASH = 8752479653367978;
-const KELOLA = { perangkat: '', log: '' };   /* isi dengan link CSV sheet KelolaPerangkat dan KelolaLog yang sudah dipublikasikan */
-const KL = { p: null, l: null, err: '', busy: false };
-const admOk = () => { try { return sessionStorage.getItem('pl_adm') === '1'; } catch (e) { return false; } };
-function admHash(s) { let a = 0xdeadbeef >>> 0, b = 0x41c6ce57 >>> 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761) >>> 0; b = Math.imul(b ^ c, 1597334677) >>> 0; } a = (Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)) >>> 0; b = (Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)) >>> 0; return 4294967296 * (2097151 & b) + a; }
-async function klFetch(u) { const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return parseCsv(await r.text()); }
-async function klLoad() {
-  if (KL.busy) return; KL.busy = true; KL.err = '';
-  try {
-    if (KELOLA.perangkat) KL.p = await klFetch(KELOLA.perangkat);
-    if (KELOLA.log) KL.l = await klFetch(KELOLA.log);
-  } catch (e) { KL.err = 'Gagal mengambil data: ' + e.message; }
-  KL.busy = false; if (state.tab === 'users') renderSheet();
+/* ---------- Kelola User (khusus admin: daftarkan username & password) ---------- */
+const KU = { rows: null, err: '', busy: false };
+const admKey = () => { try { return sessionStorage.getItem('pl_admk') || ''; } catch (e) { return ''; } };
+async function kuLoad() {
+  if (KU.busy) return; KU.busy = true; KU.err = ''; renderUsers();
+  const r = await PPAuth.call({ action: 'list', a: admKey() });
+  KU.busy = false;
+  if (!r) KU.err = 'Tidak bisa menghubungi server akun.';
+  else if (!r.ok) { KU.err = r.msg || 'Ditolak server.'; if (/admin/i.test(KU.err)) { try { sessionStorage.removeItem('pl_admk'); } catch (e) {} } }
+  else KU.rows = r.users || [];
+  if (state.tab === 'users') { renderUsers(); doFilter($('sheet'), $('q').value, $('qn')); }
 }
-function klTable(rows, rev) {
-  if (!rows || rows.length < 2) return '<div class="hint">Belum ada data.</div>';
-  const hd = rows[0], body = rows.slice(1).filter(r => r.some(c => String(c).trim()));
-  if (rev) body.reverse();
-  const cell = c => { const v = String(c == null ? '' : c), l = v.toLowerCase(); const k = /^(disetujui|berhasil)/.test(l) ? 'st-ok' : /^(ditolak|gagal)/.test(l) ? 'st-no' : /^(menunggu|pending)/.test(l) ? 'st-wt' : ''; return '<td' + (k ? ' class="' + k + '"' : '') + '>' + esc(v) + '</td>'; };
-  return '<table><thead><tr><th>No</th>' + hd.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>' + body.map((r, i) => '<tr><td>' + (i + 1) + '</td>' + hd.map((_, j) => cell(r[j])).join('') + '</tr>').join('') + '</tbody></table>';
+async function kuAct(params, okMsg) {
+  KU.busy = true; KU.err = ''; renderUsers();
+  const r = await PPAuth.call(Object.assign({ a: admKey() }, params));
+  KU.busy = false;
+  if (!r) KU.err = 'Tidak bisa menghubungi server akun.'; else if (!r.ok) KU.err = r.msg || 'Gagal.'; else KU.err = okMsg || '';
+  await kuLoad();
 }
 function renderUsers() {
   const el = $('sheet');
-  if (!admOk()) {
+  if (!PPAuth.url) { el.innerHTML = '<div class="kl"><div class="hint">Server akun belum dipasang. Deploy <b>Kelola_User.gs</b> sebagai web app, lalu isi <b>URL_USER</b> di HTML. Sebelum itu login masih memakai password bersama.</div></div>'; return; }
+  if (!admKey()) {
     el.innerHTML = '<form class="adm" id="admF"><h3>Kelola User</h3><input id="admP" type="password" placeholder="Password admin" autocomplete="off"><button type="submit">Buka</button><div class="er" id="admR"></div></form>';
-    $('admF').onsubmit = e => { e.preventDefault(); if (admHash($('admP').value) !== ADMIN_HASH) { $('admR').textContent = 'Password admin salah'; $('admP').select(); return; } try { sessionStorage.setItem('pl_adm', '1'); } catch (x) {} renderSheet(); klLoad(); };
+    $('admF').onsubmit = async e => {
+      e.preventDefault(); $('admR').textContent = 'Memeriksa…';
+      const k = PPAuth.hashPw('admin', $('admP').value), r = await PPAuth.call({ action: 'list', a: k });
+      if (!r) { $('admR').textContent = 'Tidak bisa menghubungi server akun.'; return; }
+      if (!r.ok) { $('admR').textContent = 'Password admin salah'; $('admP').select(); return; }
+      try { sessionStorage.setItem('pl_admk', k); } catch (x) {}
+      KU.rows = r.users || []; renderSheet();
+    };
     return;
   }
-  const f1 = "=QUERY(Perangkat!A:G;\"select D,E,C,F,G where E = 'Laporan Piutang' and D is not null label D 'Nama', E 'Cabang / Dashboard', C 'Status', F 'Pertama Diminta', G 'Diputuskan Pada'\";1)";
-  const f2 = "=QUERY(Log!A:O;\"select A,B,C,K,L,J where E = 'Laporan Piutang' and B is not null label A 'Waktu', B 'Nama', C 'Status', K 'Perangkat', L 'Browser', J 'Kota'\";1)";
-  let h = '<div class="kl"><div class="klh"><button class="primary" id="klR">Muat ulang</button><span>' + (KL.busy ? 'Memuat…' : esc(KL.err)) + '</span></div>';
-  if (!KELOLA.perangkat && !KELOLA.log) {
-    h += '<div class="hint">Data user belum terhubung. Di spreadsheet "Log Login Dashboard" buat sheet <b>KelolaPerangkat</b> dan <b>KelolaLog</b> (Device ID dan Token sengaja tidak ikut), isi sel A1 dengan rumus di bawah, lalu File &gt; Bagikan &gt; Publikasikan ke web (hanya sheet itu, format CSV), dan tempel linknya di KELOLA pada HTML.</div><h4>KelolaPerangkat A1</h4><pre>' + esc(f1) + '</pre><h4>KelolaLog A1</h4><pre>' + esc(f2) + '</pre>';
-  } else {
-    h += '<h4>Perangkat yang meminta akses' + (KL.p ? ' (' + Math.max(0, KL.p.length - 1) + ')' : '') + '</h4>' + (KELOLA.perangkat ? klTable(KL.p, false) : '') +
-         '<h4>Riwayat login terbaru' + (KL.l ? ' (' + Math.max(0, KL.l.length - 1) + ')' : '') + '</h4>' + (KELOLA.log ? klTable(KL.l, true) : '');
-  }
-  el.innerHTML = h + '</div>';
-  $('klR').onclick = klLoad;
-  if (!KL.p && !KL.l && (KELOLA.perangkat || KELOLA.log)) klLoad();
+  if (!KU.rows && !KU.busy) { kuLoad(); }
+  const rows = KU.rows || [];
+  let h = '<div class="kl"><div class="klh"><button class="primary" id="kuR">Muat ulang</button><span>' + (KU.busy ? 'Memproses…' : esc(KU.err)) + '</span></div>' +
+    '<form class="klf" id="kuF"><b>Daftarkan user baru</b><input id="kuU" placeholder="Username" autocomplete="off"><input id="kuP" type="text" placeholder="Password (min. 6 karakter)" autocomplete="off"><button type="submit" class="primary">Tambah</button></form>' +
+    '<h4>User terdaftar (' + rows.length + ')</h4>';
+  h += '<table><thead><tr><th>No</th><th>Username</th><th>Status</th><th>Dibuat</th><th>Login terakhir</th><th>Aksi</th></tr></thead><tbody>' +
+    rows.map((u, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(u.user) + '</td><td class="' + (u.status === 'Aktif' ? 'st-ok' : 'st-no') + '">' + esc(u.status) + '</td><td>' + esc(u.dibuat) + '</td><td>' + esc(u.terakhir) + '</td><td class="acts">' +
+      '<button data-k="st" data-u="' + esc(u.user) + '" data-s="' + (u.status === 'Aktif' ? 'Nonaktif' : 'Aktif') + '">' + (u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
+      '<button data-k="rs" data-u="' + esc(u.user) + '">Reset password</button><button data-k="dl" data-u="' + esc(u.user) + '">Hapus</button></td></tr>').join('') + '</tbody></table></div>';
+  el.innerHTML = h;
+  $('kuR').onclick = () => { KU.rows = null; kuLoad(); };
+  $('kuF').onsubmit = e => {
+    e.preventDefault(); const u = $('kuU').value.trim().toLowerCase(), p = $('kuP').value;
+    if (!/^[a-z0-9._-]{3,30}$/.test(u)) { KU.err = 'Username 3-30 karakter: huruf, angka, titik, strip.'; renderUsers(); return; }
+    if (p.length < 6) { KU.err = 'Password minimal 6 karakter.'; renderUsers(); return; }
+    kuAct({ action: 'add', u, p: PPAuth.hashPw(u, p) }, 'User ' + u + ' ditambahkan.');
+  };
+  el.querySelectorAll('.acts button').forEach(b => b.onclick = () => {
+    const u = b.dataset.u, k = b.dataset.k;
+    if (k === 'st') kuAct({ action: 'status', u, s: b.dataset.s }, 'Status ' + u + ' diubah.');
+    else if (k === 'dl') { if (confirm('Hapus user ' + u + '?')) kuAct({ action: 'del', u }, 'User ' + u + ' dihapus.'); }
+    else { const p = prompt('Password baru untuk ' + u + ' (min. 6 karakter):'); if (p && p.length >= 6) kuAct({ action: 'reset', u, p: PPAuth.hashPw(u, p) }, 'Password ' + u + ' diganti.'); else if (p) alert('Minimal 6 karakter.'); }
+  });
 }
-
 function renderSheet() { if (state.tab === 'users') { renderUsers(); doFilter($('sheet'), $('q').value, $('qn')); return; } renderSheet0(); doFilter($('sheet'), $('q').value, $('qn')); }
 function renderSheet0() {
   const r = state.res; let h = '';
