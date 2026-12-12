@@ -355,6 +355,7 @@ const SHEET_ID='1aeMvDIm9Cgi1mCXVIZglkneN7c1qWBkSbY1OnMstguY',RANGE='Flamboyan!A
 const RENUM=true;
 const nb=s=>String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase();
 const bname=()=>state.branch||'Flamboyan';
+const ALL='Semua Cabang';
 /*PURE*/
 function pnum(s){s=(s==null?'':String(s)).trim();if(!s||s==='-')return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?0:n}
 const COLN={8:'Harga Perolehan awal',9:'Penambahan',10:'Pengurangan',11:'Harga Perolehan akhir',12:'Penyusutan s/d tahun lalu',13:'Nilai Buku Awal',14:'Penyusutan tahun berjalan',15:'Pengurangan akumulasi',16:'Akumulasi akhir',17:'Nilai Buku akhir'};
@@ -690,13 +691,20 @@ function setData(vals,src,when,upd){
  const bl=branchList(vals),u=parseUpdate(upd);
  state.branchNames=bl.length?bl.map(b=>b.label):[''];
  state.byBranch={};state.sheetYearsBy={};state.updSkip=[];
+ const keys=new Set(bl.map(b=>b.key));
+ const pick=(rows,ok)=>{let pend=null;const out=[];rows.forEach(r=>{if(r.kind==='sec'){pend=r;return}if(!ok(r))return;if(pend){out.push(pend);pend=null}out.push(r)});return out};
  (bl.length?bl:[{label:'',key:undefined}]).forEach(b=>{
   const yrs=parse(vals,b.key);state.sheetYearsBy[b.label]=new Set(Object.keys(yrs));
-  for(const y in u){let pend=null;const mine=[];u[y].forEach(r=>{if(b.key===undefined){mine.push(r);return}if(r.kind==='sec'){pend=r;return}if(nb(r.c[18])!==b.key)return;if(pend){mine.push(pend);pend=null}mine.push(r)});if(mine.length)yrs[y]=(yrs[y]||[]).concat(mine)}
+  for(const y in u){const mine=b.key===undefined?u[y]:pick(u[y],r=>nb(r.c[18])===b.key);if(mine.length)yrs[y]=(yrs[y]||[]).concat(mine)}
   state.byBranch[b.label]=yrs;
  });
+ /* tab gabungan: seluruh baris sheet (dengan subtotal dan total di sheet) + baris Update yang cabangnya dikenal */
+ if(bl.length>1){
+  const all=parse(vals);state.sheetYearsBy[ALL]=new Set(Object.keys(all));
+  for(const y in u){const mine=pick(u[y],r=>keys.has(nb(r.c[18])));if(mine.length)all[y]=(all[y]||[]).concat(mine)}
+  state.byBranch[ALL]=all;state.branchNames.unshift(ALL);
+ }
  /* baris Update yang tidak bisa dipetakan ke cabang mana pun */
- const keys=new Set(bl.map(b=>b.key));
  for(const y in u)u[y].forEach(r=>{if(r.kind!=='item')return;const k=nb(r.c[18]);if(bl.length&&!keys.has(k))state.updSkip.push({name:r.c[1],y,cab:r.c[18]})});
  if(!state.branch||!state.byBranch[state.branch])state.branch=state.branchNames[0];
  state.upd=upd||null;state.src=src;state.when=when;
@@ -1090,7 +1098,7 @@ function expHead(Y){
   top:['No.','JENIS AKTIVA','Tahun Perolehan','Unit','Masa Manfaat',null,null,null,'Harga Perolehan Per 01/01/'+Y,'Penambahan '+Y,'Pengurangan '+Y,'Harga Perolehan Per 31/12/'+Y,'Penyusutan S/d '+(Y-1),'Nilai Buku Awal '+Y,'Akumulasi Penyusutan',null,null,'Nilai Buku Per 31/12/'+Y,'Cabang','Bulan','Tahun'],
   sub:[null,null,null,null,'Gol','Max','s/d '+(Y-1),'Sisa',null,null,null,null,null,null,'Penambahan','Pengurangan','Per 31/12/'+Y,null,null,null,null]};
 }
-function perText(Y){return 'Cabang '+bname()+' · Per 31 Desember '+Y+' · ( Dalam Rupiah )'}
+function perText(Y){return (bname()===ALL?'':'Cabang ')+bname()+' · Per 31 Desember '+Y+' · ( Dalam Rupiah )'}
 function fnDate(){const d=new Date(),p=x=>String(x).padStart(2,'0');return p(d.getDate())+p(d.getMonth()+1)+p(d.getFullYear()%100)}
 function stamp(){return 'Dicetak '+fmtTime(new Date())}
 async function exportXlsx(Y,R){
