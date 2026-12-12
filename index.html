@@ -545,14 +545,14 @@ function rollFrom(p){
    items:g.items.map(it=>({key:it.key,c:it.c.slice(),F:it.F,T:it.T,Yr:it.Yr,I:it.v.L,J:0,K:0,M:it.v.Q,P:0}))}))};
 }
 const normT=t=>{const x=String(t||'').replace(/^[IVX]+\.\s*/i,'').trim().toLowerCase();for(const k of ['tanah','bangunan','inventaris','equipment','sst','kenderaan|kendaraan']){if(new RegExp(k).test(x))return k.split('|')[0]}return x};
-function overlay(p,tm){
+function overlay(p,tm,Yo){
  const base=rollFrom(p);base.overlay=true;
  tm.groups.forEach(tg=>{
   let gi=base.groups.findIndex(g=>normT(g.title)===normT(tg.title));
   if(gi<0){base.groups.push({title:tg.title,let:'N'+base.groups.length,typedSub:null,items:[]});gi=base.groups.length-1}
   const bg=base.groups[gi];
   tg.items.forEach(r=>{
-   const key=bg.let+'-'+r.c[0],ex=bg.items.find(i=>i.key===key);
+   const upd0=!!(r.typed&&r.typed.upd),key=bg.let+'-'+(upd0?'U'+Yo+'-':'')+r.c[0],ex=upd0?null:bg.items.find(i=>i.key===key);
    if(ex){if(r.J)ex.J=r.J;if(r.K)ex.K=r.K;if(r.P)ex.P=r.P;if(r.F)ex.F=r.F;if(r.T)ex.T=r.T}
    else{
     const up=!!(r.typed&&r.typed.upd),cc=r.c.slice();
@@ -571,7 +571,7 @@ function build(years,edits,added,y){
   const tm=typedModel(years[y]);
   const n=tm.groups.reduce((a,g)=>a+g.items.length,0),pn=prevM?prevM.groups.reduce((a,g)=>a+g.items.length,0):0;
   const onlyUpd=years[y].filter(r=>r.kind==='item').every(r=>r.upd);
-  if(prevM&&(onlyUpd||n<0.5*pn))base=overlay(prevM,tm);else{base=tm;base.from=y}
+  if(prevM&&(onlyUpd||n<0.5*pn))base=overlay(prevM,tm,y);else{base=tm;base.from=y}
  }else{
   if(!prevM)return null;
   base=rollFrom(prevM);
