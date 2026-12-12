@@ -415,7 +415,9 @@ function branchList(vals){
  const cm=columnMap(vals[hi],vals[hi+1]),seen={},out=[];
  for(let i=hi+2;i<vals.length;i++){const r=vals[i];if(!r||!r.length)continue;const w=classify(r,cm.map);
   if(w.kind==='item'&&w.c[18]){const k=nb(w.c[18]);if(!seen[k]){seen[k]=1;out.push({key:k,label:w.c[18].replace(/\s+/g,' ').trim()})}}}
- return out;
+ /* urutan tab cabang dikunci; cabang lain (bila ada) menyusul di belakang sesuai urutan sheet */
+ const ORD=['flamboyan','gagakhitam','grflamboyan','bodyrepair'],rk=x=>{const i=ORD.indexOf(String(x.key).replace(/[^a-z]/gi,'').toLowerCase());return i<0?99:i};
+ return out.map((x,i)=>({x,i})).sort((p,q)=>rk(p.x)-rk(q.x)||p.i-q.i).map(p=>p.x);
 }
 function parse(vals,bf){
  const hi=vals.findIndex(r=>r&&r.some(x=>/JENIS AKTIVA/i.test(x||'')));
