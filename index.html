@@ -593,8 +593,13 @@ function rowsOf(m){
  m.groups.forEach(g=>{
   const sc=new Array(21).fill('');sc[1]=g.title;
   rows.push({kind:'sec',title:g.title,c:sc,n:[]});
-  /* tab Semua Cabang: baris dikelompokkan per cabang dengan urutan tetap Flamboyan, Gagak Hitam, GR Flamboyan, Body Repair */
-  const ordItems=bname()===ALL?g.items.map((x,i)=>({x,i})).sort((p,q)=>brRank(p.x.c[18])-brRank(q.x.c[18])||p.i-q.i).map(p=>p.x):g.items;
+  /* tab Semua Cabang: urutan asli dari sheet tidak diubah; aktiva dari tab Update ditaruh di belakangnya, urut tahun perolehan lalu cabang (Flamboyan, Gagak Hitam, GR Flamboyan, Body Repair) */
+  let ordItems=g.items;
+  if(bname()===ALL){
+   const isU=it=>/-U/.test(String(it.key||'')),yr=it=>+(it.Yr||it.c[20]||0);
+   const orig=g.items.filter(it=>!isU(it)),upd=g.items.map((x,i)=>({x,i})).filter(p=>isU(p.x)).sort((p,q)=>yr(p.x)-yr(q.x)||brRank(p.x.c[18])-brRank(q.x.c[18])||p.i-q.i).map(p=>p.x);
+   ordItems=orig.concat(upd);
+  }
   ordItems.forEach((it,ix)=>{
    const c=it.c.slice();if(RENUM)c[0]=String(ix+1);
    c[5]=it.F?String(it.F):'';c[6]=it.F?String(it.v.G):'';c[7]=it.F?String(it.v.H):'';
