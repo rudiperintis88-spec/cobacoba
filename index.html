@@ -416,7 +416,7 @@ function branchList(vals){
  for(let i=hi+2;i<vals.length;i++){const r=vals[i];if(!r||!r.length)continue;const w=classify(r,cm.map);
   if(w.kind==='item'&&w.c[18]){const k=nb(w.c[18]);if(!seen[k]){seen[k]=1;out.push({key:k,label:w.c[18].replace(/\s+/g,' ').trim()})}}}
  /* urutan tab cabang dikunci; cabang lain (bila ada) menyusul di belakang sesuai urutan sheet */
- const ORD=['flamboyan','gagakhitam','grflamboyan','bodyrepair'],rk=x=>{const i=ORD.indexOf(String(x.key).replace(/[^a-z]/gi,'').toLowerCase());return i<0?99:i};
+ const rk=x=>brRank(x.key);
  return out.map((x,i)=>({x,i})).sort((p,q)=>rk(p.x)-rk(q.x)||p.i-q.i).map(p=>p.x);
 }
 function parse(vals,bf){
@@ -586,12 +586,16 @@ function build(years,edits,added,y){
  return base;
 }
 function nArr(v){const n=new Array(21).fill(0);for(const k in KIDX)n[KIDX[k]]=v[k];return n}
+const BR_ORD=['flamboyan','gagakhitam','grflamboyan','bodyrepair'];
+function brRank(x){const i=BR_ORD.indexOf(String(x||'').replace(/[^a-z]/gi,'').toLowerCase());return i<0?99:i}
 function rowsOf(m){
  const rows=[];
  m.groups.forEach(g=>{
   const sc=new Array(21).fill('');sc[1]=g.title;
   rows.push({kind:'sec',title:g.title,c:sc,n:[]});
-  g.items.forEach((it,ix)=>{
+  /* tab Semua Cabang: baris dikelompokkan per cabang dengan urutan tetap Flamboyan, Gagak Hitam, GR Flamboyan, Body Repair */
+  const ordItems=bname()===ALL?g.items.map((x,i)=>({x,i})).sort((p,q)=>brRank(p.x.c[18])-brRank(q.x.c[18])||p.i-q.i).map(p=>p.x):g.items;
+  ordItems.forEach((it,ix)=>{
    const c=it.c.slice();if(RENUM)c[0]=String(ix+1);
    c[5]=it.F?String(it.F):'';c[6]=it.F?String(it.v.G):'';c[7]=it.F?String(it.v.H):'';
    for(const k in KIDX)c[KIDX[k]]=String(it.v[k]);
