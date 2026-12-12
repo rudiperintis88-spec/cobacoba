@@ -946,6 +946,7 @@ function table(Y,gs,extra){
    if(k>=8&&k<=17){cl='n';if(cls==='prior'&&k===17)v='';if(v!==''){const x=r.n[k];if(x===0){v='–';cl+=' z'}else v=fmt(x)}}
    else if(k===0||k>=3&&k<=7||k>=19)cl='c';
    if(k===1&&label)v=label;
+   if(cls==='prior'&&k===4)v='';
    if(k===0)cl+=' s1';if(k===1)cl+=' s2';
    const td=el('td',cl.trim());
    td.textContent=v;
