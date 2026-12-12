@@ -943,7 +943,7 @@ function table(Y,gs,extra){
   for(let k=0;k<21;k++){
    if(k===4){const tp=el('td','c');const ym=/^item/.test(cls||'')?String(r.c[2]||'').match(/(\d{4})\s*$/):null;tp.textContent=ym?ym[1]:'';tr.append(tp)}
    let v=r.c[k],cl='';
-   if(k>=8&&k<=17){cl='n';if(v!==''){const x=r.n[k];if(x===0){v='–';cl+=' z'}else v=fmt(x)}}
+   if(k>=8&&k<=17){cl='n';if(cls==='prior'&&k===17)v='';if(v!==''){const x=r.n[k];if(x===0){v='–';cl+=' z'}else v=fmt(x)}}
    else if(k===0||k>=3&&k<=7||k>=19)cl='c';
    if(k===1&&label)v=label;
    if(k===0)cl+=' s1';if(k===1)cl+=' s2';
