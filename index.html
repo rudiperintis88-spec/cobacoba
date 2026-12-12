@@ -1126,6 +1126,7 @@ async function exportXlsx(Y,R){
  const colL=i=>{let s='',n=i;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s};
  const styleRow=(rn,o)=>{for(let c=1;c<=22;c++){const x=ws.getCell(rn,c);x.font=Object.assign({name:AR,size:9},o.font||{});if(o.fill)x.fill=fill(o.fill);x.border=BD;if(money.has(c)){x.numFmt=NUM;x.alignment={horizontal:'right',vertical:'middle'}}else if(c===2){x.alignment={vertical:'middle',wrapText:true}}else{x.alignment={horizontal:'center',vertical:'middle'}}}};
  R.rows.forEach(row=>{
+  if(row.kind==='prior')return; /* baris Tahun sebelumnya hanya tampil di dashboard */
   const c=row.c,n=row.n;
   if(row.kind==='sec'){
    ws.mergeCells(r,1,r,22);const x=ws.getCell(r,1);x.value=c[1];x.font={name:AR,size:10,bold:true,color:{argb:'FF2563EB'}};x.fill=fill('FFE8EFFD');x.alignment={vertical:'middle'};ws.getRow(r).height=20;
@@ -1221,6 +1222,7 @@ async function exportPdf(Y,R){
  const body=[],fmtN=v=>v===0?'-':fmt(v),NC=22;
  const sty=(o)=>o;
  R.rows.forEach(row=>{
+  if(row.kind==='prior')return; /* baris Tahun sebelumnya hanya tampil di dashboard */
   const c=row.c,n=row.n;
   if(row.kind==='sec'){body.push([{content:c[1],colSpan:NC,styles:{fillColor:[232,239,253],textColor:[37,99,235],fontStyle:'bold',fontSize:7.5,cellPadding:{top:1.6,bottom:1.6,left:1.5,right:1}}}]);return}
   const cells=[];
