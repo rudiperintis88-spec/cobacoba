@@ -953,12 +953,21 @@ function mkSheet(kind, r, lpk) {
       ws['!cols'][18] = { width: 16 }; ext(18, n1);
     } else {
       const t0 = last + 3, h0 = t0 + 1, f0 = h0 + 1, fl = f0 + LUN_ROWS - 1, S1 = qn('Sheet1'), pl = (c) => S1 + '!' + c + '$7:' + c + '$' + n1;
-      ws['A' + t0] = { t: 's', v: 'Faktur Lunas LPK (belum ada di daftar di atas, otomatis dari Sheet1 + Laporan LPK)', s: Object.assign({}, ST.bold) };
-      ws['G' + t0] = { t: 's', v: 'Total', s: Object.assign({}, ST.bold, { alignment: { horizontal: 'right', vertical: 'top' } }) };
-      ws['H' + t0] = { t: 'n', v: 0, f: 'SUM(H' + f0 + ':H' + fl + ')', z: F_AC, s: Object.assign({}, ST.bold) };
-      ['No', 'No.Cust', 'Nama Debitur', 'No Polisi', 'Faktur No.', 'TOP', 'Tgl.Jto', 'Jumlah', 'Giro', 'S A', 'Nama SA', 'Keterangan', '', 'Ket', 'Pelunasan'].forEach((h, c) => {
-        if (h) ws[XLSX.utils.encode_cell({ r: h0 - 1, c })] = { t: 's', v: h, s: Object.assign({}, ST.hdr) };
+      // judul (tebal) di atas, baris Total di bawah blok dengan gaya yang sama seperti Total tabel utama
+      ws['A' + t0] = { t: 's', v: 'Faktur Lunas LPK (belum ada di daftar di atas)', s: Object.assign({}, ST.bold) };
+      const tr = fl + 1;
+      ws['A' + tr] = { t: 's', v: 'Total:', s: Object.assign({}, ST.totA) };
+      for (let c = 1; c < 6; c++) ws[XLSX.utils.encode_cell({ r: tr - 1, c })] = { t: 's', v: '', s: Object.assign({}, ST.totMid) };
+      ws[XLSX.utils.encode_cell({ r: tr - 1, c: 6 })] = { t: 's', v: '', s: Object.assign({}, ST.totG) };
+      ws['H' + tr] = { t: 'n', v: 0, f: 'SUM(H' + f0 + ':H' + fl + ')', z: F_AC, s: Object.assign({}, ST.boldBox) };
+      ws['I' + tr] = { t: 'n', v: 0, f: 'SUM(I' + f0 + ':I' + fl + ')', z: F_AC, s: Object.assign({}, ST.boldBox) };
+      for (let c = 9; c < 13; c++) ws[XLSX.utils.encode_cell({ r: tr - 1, c })] = { t: 's', v: '', s: Object.assign({}, ST.boldBox) };
+      ws['!merges'].push({ s: { r: tr - 1, c: 0 }, e: { r: tr - 1, c: 6 } });
+      ['No', 'No.Cust', 'Nama Debitur', 'No Polisi', 'Faktur No.', 'TOP', 'Tgl.Jto', 'Jumlah', 'Giro', 'S A', 'Nama SA', 'Keterangan', 'Tgl TTD'].forEach((h, c) => {
+        ws[XLSX.utils.encode_cell({ r: h0 - 1, c })] = { t: 's', v: h, s: Object.assign({}, ST.hdr) };
       });
+      ws['N' + h0] = { t: 's', v: 'Ket', s: Object.assign({}, ST.plain) };
+      ws['O' + h0] = { t: 's', v: 'Pelunasan', s: Object.assign({}, ST.plain), z: F_PEL };
       const map = { B: 'B', C: 'C', D: 'D', E: 'E', F: 'F', G: 'G', H: 'H', I: 'I', J: 'J', K: 'K', N: 'N' };
       for (let i = f0; i <= fl; i++) {
         const p = 'MATCH(ROWS(S$' + f0 + ':S' + i + '),' + S1 + '!$S$7:$S$' + n1 + ',0)';
@@ -966,14 +975,14 @@ function mkSheet(kind, r, lpk) {
         ws['A' + i] = { t: 's', v: '', f: 'IF($S' + i + '="","",ROWS(A$' + f0 + ':A' + i + '))', s: Object.assign({}, ST.box), z: '0' };
         Object.keys(map).forEach(c => {
           const z = (c === 'F' || c === 'H' || c === 'I') ? F_AC : c === 'G' ? F_JTO : undefined;
-          ws[c + i] = { t: 's', v: '', f: 'IF($S' + i + '="","",INDEX(' + S1 + '!' + c + '$7:' + c + '$' + n1 + ',$S' + i + ')' + ('FGHI'.indexOf(c) < 0 ? '&""' : '') + ')', s: Object.assign({}, ST.box), z };
+          ws[c + i] = { t: 's', v: '', f: 'IF($S' + i + '="","",INDEX(' + S1 + '!' + c + '$7:' + c + '$' + n1 + ',$S' + i + ')' + ('FGHI'.indexOf(c) < 0 ? '&""' : '') + ')', s: Object.assign({}, c === 'N' ? ST.plain : ST.box), z };
         });
         ws['O' + i] = { t: 's', v: '', f: 'IF($S' + i + '="","",IFERROR(VLOOKUP(E' + i + ",'Laporan LPK'!B:C,2,FALSE),\"\"))", s: Object.assign({}, ST.plain), z: 'dd/mm/yyyy;@' };
         ws['L' + i] = { t: 's', v: '', f: 'IF(O' + i + '="","","Lunas LPK "&TEXT(DAY(O' + i + '),"00")&"/"&TEXT(MONTH(O' + i + '),"00")&"/"&YEAR(O' + i + '))', s: Object.assign({}, ST.box) };
         ws['M' + i] = { t: 's', v: '', s: Object.assign({}, ST.box) };
       }
       ws['S' + h0] = { t: 's', v: 'Baris Sheet1 (bantu)', s: Object.assign({}, ST.bold) };
-      ws['!cols'][18] = { width: 16 }; ext(18, fl);
+      ws['!cols'][18] = { width: 16 }; ext(18, fl + 1);
       ws['!lunas'] = { f0, fl };
     }
   }
@@ -1038,8 +1047,10 @@ function mkPri(r, chk) {
   if (chk) {
     const nm = qn(chk.name), t0 = nr + 3, f0 = t0 + 2, fl = f0 + LUN_ROWS - 1, pf = chk.lunF0;
     ws['A' + t0] = { t: 's', v: 'Faktur Lunas LPK (belum ada di daftar di atas)', s: Object.assign({}, ST.bold) };
-    ws['B' + t0] = { t: 's', v: 'Total', s: Object.assign({}, ST.bold) };
-    ws['C' + t0] = { t: 'n', v: 0, f: 'SUM(C' + f0 + ':C' + fl + ')', z: F_AC, s: Object.assign({}, ST.bold) };
+    const tr = fl + 1;
+    ws['B' + tr] = { t: 's', v: 'Total', s: Object.assign({}, ST.bold) };
+    ws['C' + tr] = { t: 'n', v: 0, f: 'SUM(C' + f0 + ':C' + fl + ')', z: F_AC, s: Object.assign({}, ST.bold) };
+    ws['D' + tr] = { t: 'n', v: 0, f: 'SUM(D' + f0 + ':D' + fl + ')', z: F_AC, s: Object.assign({}, ST.bold) };
     ['No Customer', 'Nama Customer', 'Nilai', 'Giro', 'Keterangan'].forEach((h, c) => { ws[cc[c] + (t0 + 1)] = { t: 's', v: h, s: Object.assign({}, ST.hdrNb) }; });
     for (let i = f0; i <= fl; i++) {
       const j = pf + (i - f0), pr = x => 'IF(' + nm + '!$S' + j + '="","",' + x + ')';
@@ -1049,7 +1060,7 @@ function mkPri(r, chk) {
       ws['D' + i] = { t: 's', v: '', f: pr('0'), s: Object.assign({}, ST.plain), z: F_AC };
       ws['E' + i] = { t: 's', v: '', f: pr(nm + '!L' + j), s: Object.assign({}, ST.none) };
     }
-    const d = XLSX.utils.decode_range(ws['!ref']); d.e.r = Math.max(d.e.r, fl); ws['!ref'] = XLSX.utils.encode_range(d);
+    const d = XLSX.utils.decode_range(ws['!ref']); d.e.r = Math.max(d.e.r, fl + 1); ws['!ref'] = XLSX.utils.encode_range(d);
   }
   return ws;
 }
