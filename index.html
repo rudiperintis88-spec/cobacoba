@@ -185,7 +185,7 @@
     <div class="tab" data-t="pri">Piutang Customer Pribadi</div>
     <span class="tabtools">
       <span class="exp"><button id="bPdf" class="primary">Export PDF &#9662;</button><div class="menu"><a data-x="pdf" data-s="tab">Tab ini</a><a data-x="pdf" data-s="all">Semua tab</a></div></span>
-      <span class="exp"><button id="bXlsx" class="primary">Export Excel &#9662;</button><div class="menu"><a data-x="xlsx" data-s="tab">Tab ini</a><a data-x="xlsx" data-s="all">Semua tab</a></div></span>
+      <span class="exp"><button id="bXlsx" class="primary">Export Excel &#9662;</button><div class="menu"><a data-x="xlsx" data-s="tab">Tab ini</a><a data-x="xlsx" data-s="all">Semua tab</a><a data-x="xlsx" data-s="audit">Periksa piutang</a></div></span>
     </span>
   </div>
   <div class="srch noprint"><input id="q" type="search" placeholder="Cari di tab ini (nama, no. faktur, no polisi, keterangan, nilai…)" autocomplete="off"><span class="qn" id="qn"></span></div>
@@ -1272,14 +1272,19 @@ function exportPdf(scope) {
 function exportXlsx(scope) {
   if (state.tab === 'users' && scope !== 'all') { alert('Tab Kelola User tidak bisa diexport.'); return; }
   const r = state.res, wb = XLSX.utils.book_new();
-  const all = scope === 'all', cur = state.tab;
+  const audit = scope === 'audit', all = scope === 'all' || audit, cur = state.tab; // audit = Periksa piutang (rumus LPK); all = Semua tab sesuai dashboard
   HASPKB = r.nPkb > 0;
-  if (all) { // susunan: Laporan LPK (tempel data), Database, Sheet1, PKS/Per Customer, Piutang Customer Pribadi
+  if (audit) { // susunan: Laporan LPK (tempel data), Database, Sheet1, PKS/Per Customer, Piutang Customer Pribadi
     XLSX.utils.book_append_sheet(wb, mkLpk(), 'Laporan LPK');
     XLSX.utils.book_append_sheet(wb, mkRaw('db'), 'Database');
     XLSX.utils.book_append_sheet(wb, mkSheet('s1', r, true), 'Sheet1');
     XLSX.utils.book_append_sheet(wb, mkSheet('pks', r, true), pksSheetName());
     XLSX.utils.book_append_sheet(wb, mkPri(r, { name: pksSheetName(), tot: 7 + r.pks.length, last: 6 + r.pks.length, lunF0: 7 + r.pks.length + 5 }), 'Piutang Customer Pribadi');
+  } else if (all) { // sesuai dashboard (Fisik Ada tetap tampil), susunan & gaya terbaru
+    XLSX.utils.book_append_sheet(wb, mkRaw('db'), 'Database');
+    XLSX.utils.book_append_sheet(wb, mkSheet('s1', r), 'Sheet1');
+    XLSX.utils.book_append_sheet(wb, mkSheet('pks', r), pksSheetName());
+    XLSX.utils.book_append_sheet(wb, mkPri(r), 'Piutang Customer Pribadi');
   } else {
     if (cur === 'data') XLSX.utils.book_append_sheet(wb, mkRaw('data'), 'Data');
     if (cur === 'db') XLSX.utils.book_append_sheet(wb, mkRaw('db'), 'Database');
@@ -1288,12 +1293,12 @@ function exportXlsx(scope) {
     if (cur === 'pri') XLSX.utils.book_append_sheet(wb, mkPri(r), 'Piutang Customer Pribadi');
   }
   const specs = {};
-  if (all) {
+  if (audit) {
     const p = wb.Sheets[pksSheetName()], q = wb.Sheets['Piutang Customer Pribadi'];
     if (p && p['!cf']) specs[pksSheetName()] = p['!cf'];
     if (q && q['!cfb']) specs['Piutang Customer Pribadi'] = q['!cfb'];
   }
-  saveXlsx(wb, 'Laporan Piutang ' + curB().name + ' ' + (all ? 'Semua tab ' + allTag() : wb.SheetNames[0] + ' ' + tabTag()) + '.xlsx', specs);
+  saveXlsx(wb, 'Laporan Piutang ' + curB().name + ' ' + (audit ? 'Periksa piutang ' + allTag() : all ? 'Semua tab ' + allTag() : wb.SheetNames[0] + ' ' + tabTag()) + '.xlsx', specs);
 }
 document.querySelectorAll('.exp > button').forEach(b => b.onclick = e => { e.stopPropagation(); const m = b.nextElementSibling, on = m.classList.contains('on'); document.querySelectorAll('.exp .menu').forEach(x => x.classList.remove('on')); if (!on) m.classList.add('on'); });
 document.querySelectorAll('.exp .menu a').forEach(a => a.onclick = () => { document.querySelectorAll('.exp .menu').forEach(x => x.classList.remove('on')); (a.dataset.x === 'pdf' ? exportPdf : exportXlsx)(a.dataset.s); });
