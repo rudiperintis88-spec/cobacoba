@@ -1086,6 +1086,9 @@ async function exportPeriksa() {
     // Per Tgl WO: tanggal sama diurutkan menurut No WO
     perTgl.rows.sort((a, c) => { const x = tm(a[1]), y = tm(c[1]); if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; return x !== y ? x - y : String(a[3]).localeCompare(String(c[3])); });
     perTgl.rows.forEach((r, n) => { r[0] = n + 1; });
+    // Sheet1 dan Per Tgl WO: kolom Keterangan, Fisik SIKK, Tgl Keluar Mobil, Kolom P berupa rumus yang membaca sheet Per No SIKK
+    const lk = { sheet: 'Per No SIKK', n: perSikk.rows.length, cols: [12, 13, 14, 15] };
+    sh.lookup = lk; perTgl.lookup = lk;
     const items = [db, sh, perSikk, perTgl, recheckItem(), exportItem('ba', false)];
     const base = 'SIKK_' + br.name.replace(/\s+/g, '_') + '_Periksa_SIKK' + (periodLabel() ? '_' + periodLabel().replace(/\s+/g, '_') : '') + '_' + stamp();
     await exportXLS(items, 'all', base);
@@ -1130,6 +1133,7 @@ function exportPDF(items, scope, base) {
 
 /* Export Excel yang memuat Berita Acara: ditulis dengan ExcelJS supaya tampilannya sama dengan sheet "Hasil" di Excel
    (Times New Roman judul, header abu-abu, Arial 10 isi, garis tipis, Grand Total digabung A:B dengan rumus SUM). */
+function XLSX_COL(c) { let n = c + 1, s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 function xlRecheck(ws, it) {      // satu sheet berisi dua tabel (SIKK No tanpa Vhc Out, lalu Work In Process) dengan jarak di antaranya
   const THIN = { style: 'thin', color: { argb: 'FF000000' } }, BOX = { top: THIN, left: THIN, bottom: THIN, right: THIN };
   const YEL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
@@ -1175,6 +1179,7 @@ function xlRecheck(ws, it) {      // satu sheet berisi dua tabel (SIKK No tanpa 
 }
 async function exportXLSX(items, scope, base) {
   const wb = new ExcelJS.Workbook();
+  wb.calcProperties = { fullCalcOnLoad: true };      // rumus langsung dihitung saat file dibuka
   const THIN = { style: 'thin', color: { argb: 'FF000000' } }, BOX = { top: THIN, left: THIN, bottom: THIN, right: THIN };
   const ACC = '_(* #,##0_);_(* \\(#,##0\\);_(* "-"_);_(@_)';
   items.forEach(it => {
@@ -1258,7 +1263,12 @@ async function exportXLSX(items, scope, base) {
         }
         if (v === null && !hasHead[c]) continue;            // kolom tanpa judul: tanpa garis (isinya, bila ada, tetap ditulis)
         const x = row.getCell(c + 1);
-        if (v !== null) x.value = v;
+        if (it.lookup && !info && it.lookup.cols.includes(c)) {
+          // isi diambil dari sheet 'Per No SIKK' (yang diedit manual) lewat No WO, jadi cukup edit di satu sheet
+          const L = XLSX_COL(c), rg = "'" + it.lookup.sheet + "'!";
+          const pick = 'INDEX(' + rg + '$' + L + '$8:$' + L + '$' + (7 + it.lookup.n) + ',MATCH($D' + (r0 + 1 + ri) + ',' + rg + '$D$8:$D$' + (7 + it.lookup.n) + ',0))';
+          x.value = { formula: 'IF($D' + (r0 + 1 + ri) + '="","",IFERROR(IF(' + pick + '="","",' + pick + '),""))', result: v === null ? '' : (v instanceof Date ? v.getTime() / 86400000 + 25569 : v) };
+        } else if (v !== null) x.value = v;
         x.font = F10; x.alignment = TOP; if (hasHead[c]) x.border = BOX;
         if (colFmt[c] && v instanceof Date) x.numFmt = colFmt[c];
       }
