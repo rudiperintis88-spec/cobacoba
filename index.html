@@ -956,8 +956,9 @@ function mkSheet(kind, r, lpk) {
       ws['O' + i] = { t: 's', v: '', f: 'IF(TRIM(E' + i + ')="","",IFERROR(VLOOKUP(E' + i + ',\'Laporan LPK\'!B:C,2,FALSE),""))', z: 'dd/mm/yyyy' };
       if (kind === 'pks') {
         // Keterangan: bila ada di LPK -> "Lunas LPK dd/mm/yyyy", selain itu keterangan semula
-        // Keterangan: awalnya kosong; terisi "Lunas LPK dd/mm/yyyy" otomatis hanya bila Pelunasan (O) ada tanggal. Bila kosong, bebas diketik sendiri (menimpa rumus).
-        ws['L' + i] = { t: 's', v: '', f: 'IF(O' + i + '<>"","Lunas LPK "&' + tx(i) + ',"")' };
+        // Keterangan: bila ada di LPK -> "Lunas LPK dd/mm/yyyy", selain itu keterangan semula; "Fisik Ada" dikosongkan (data mau diperiksa kembali)
+        const ket0 = x.ket || '', ket = /^\s*fisik\s*ada/i.test(ket0) ? '' : ket0;
+        if (ket.length < 240) ws['L' + i] = { t: 's', v: ket, f: 'IF(O' + i + '<>"","Lunas LPK "&' + tx(i) + ',"' + qs(ket) + '")' };
         // Tgl TTD: dikosongkan bila sudah Lunas LPK, selain itu tanggal semula
         if (typeof x.tgl === 'number') ws['M' + i] = { t: 'n', v: x.tgl, f: 'IF(O' + i + '<>"","",' + x.tgl + ')', z: 'dd/mm/yyyy' };
       }
