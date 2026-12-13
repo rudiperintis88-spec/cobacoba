@@ -1005,6 +1005,7 @@ function mkRaw(tab) {
     if (v == null || v === '') return '';
     if (k === 'd') { const s = PL.parseDate(v); return s != null ? s : v; }
     if (k === 'n') return typeof v === 'number' || /^[\d.,\s-]+$/.test(String(v)) ? PL.parseNum(v) : v;
+    if ((c === 0 || /^TOP$/i.test(String(h).trim())) && /^\d{1,6}$/.test(String(v).trim())) return +String(v).trim(); // No & TOP jadi angka (rata kanan)
     return v;
   })));
   const ws = XLSX.utils.aoa_to_sheet(A);
