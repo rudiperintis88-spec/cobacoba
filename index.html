@@ -233,6 +233,7 @@
     <button id="periodReset" hidden>Reset</button>
     <button id="btnPdf" disabled>Export PDF</button>
     <button id="btnXls" disabled>Export Excel</button>
+    <button id="btnPeriksa" disabled>Export Periksa SIKK</button>
     <span class="pi" id="periodInfo"></span>
   </div>
 
@@ -769,7 +770,7 @@ function render() {
   const isOut = OUTLIKE.includes(S.tab);
   ['fSrc', 'fAdv', 'fP'].forEach(id => { $(id).style.display = isOut ? '' : 'none'; });
   $('q').style.display = S.tab === 'ba' ? 'none' : '';
-  $('btnPdf').disabled = !hasData; $('btnXls').disabled = !hasData;
+  $('btnPdf').disabled = !hasData; $('btnXls').disabled = !hasData; $('btnPeriksa').disabled = !hasData;
 
   $('baDetail').innerHTML = '';
   if (hasData && S.tab === 'ba') {
@@ -1067,6 +1068,30 @@ function recheckItem() {         // SIKK No terisi tapi Vhc Out kosong, dan Unit
     { label: 'Unit PKB/WO Work In Process', rows: wip < 0 ? [] : d.out.filter(r => baIdx(r) === wip).map(fmt) }
   ] };
 }
+/* Export Periksa SIKK: hanya Database, Sheet1 (= Data Terbaru), Per No SIKK, Per Tgl WO, Recheck dan Berita Acara */
+function sortedItem(src, tab, title, keyOf) {
+  const keys = src.rows.map((r, i) => ({ r, i, k: keyOf(r) }));
+  keys.sort((a, b) => (a.k === b.k ? a.i - b.i : a.k === null ? 1 : b.k === null ? -1 : a.k - b.k));
+  return { tab, title, head: src.head, rows: keys.map((x, n) => { const r = x.r.slice(); r[0] = n + 1; return r; }) };
+}
+async function exportPeriksa() {
+  const b = $('btnPeriksa'), t0 = b.textContent; b.disabled = true; b.textContent = 'Menyiapkan...';
+  await new Promise(r => setTimeout(r, 40));
+  try {
+    const br = BR.find(x => x.key === S.cur);
+    const db = exportItem('db', false), sh = exportItem('out', false); sh.title = 'Sheet1';
+    const tm = v => { const p = parseTgl(v); return p ? Date.UTC(p.y, p.m - 1, p.d, p.hh || 0, p.mi || 0, p.ss || 0) : null; };
+    const perSikk = sortedItem(sh, 'persikk', 'Per No SIKK', r => val(r[8]) ? (tm(r[7]) === null ? 1e15 : tm(r[7])) : null);   // urut SIKK Tgl; tanpa SIKK No di bawah
+    const perTgl = sortedItem(sh, 'pertgl', 'Per Tgl WO', r => { const x = tm(r[1]); return x === null ? null : x; });
+    // Per Tgl WO: tanggal sama diurutkan menurut No WO
+    perTgl.rows.sort((a, c) => { const x = tm(a[1]), y = tm(c[1]); if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; return x !== y ? x - y : String(a[3]).localeCompare(String(c[3])); });
+    perTgl.rows.forEach((r, n) => { r[0] = n + 1; });
+    const items = [db, sh, perSikk, perTgl, recheckItem(), exportItem('ba', false)];
+    const base = 'SIKK_' + br.name.replace(/\s+/g, '_') + '_Periksa_SIKK' + (periodLabel() ? '_' + periodLabel().replace(/\s+/g, '_') : '') + '_' + stamp();
+    await exportXLS(items, 'all', base);
+  } catch (e) { $('note').textContent = 'Gagal export Periksa SIKK: ' + e.message; }
+  b.textContent = t0; b.disabled = false;
+}
 function stamp() { const a = new Date(); return a.getFullYear() + pad(a.getMonth() + 1) + pad(a.getDate()) + '_' + pad(a.getHours()) + pad(a.getMinutes()); }
 function fileBase(scope) { const br = BR.find(b => b.key === S.cur); return 'SIKK_' + br.name.replace(/\s+/g, '_') + '_' + (scope === 'all' ? 'Semua_Tab' : TAB_LABEL[S.tab].replace(/\s+/g, '_')) + (periodLabel() ? '_' + periodLabel().replace(/\s+/g, '_') : '') + '_' + stamp(); }
 
@@ -1239,7 +1264,7 @@ async function exportXLSX(items, scope, base) {
       }
     });
     const dInfo = (S.data[S.cur] || {}).info;                // baris penjelasan "Jumlah WO/SIKK/Vehicle Out" seperti di bawah sheet Excel
-    if (dInfo && dInfo.length && ['prev', 'db', 'out'].includes(it.tab)) dInfo.forEach((t, i) => { const x = ws.getCell(r0 + 1 + it.rows.length + i, 2); x.value = t; x.font = F10; x.alignment = TOP; });
+    if (dInfo && dInfo.length && ['prev', 'db', 'out', 'persikk', 'pertgl'].includes(it.tab)) dInfo.forEach((t, i) => { const x = ws.getCell(r0 + 1 + it.rows.length + i, 2); x.value = t; x.font = F10; x.alignment = TOP; });
     ws.views = lay === 'sa' ? [{ state: 'frozen', ySplit: 1 }] : [{ state: 'frozen', ySplit: 7 }];
   });
   const buf = await wb.xlsx.writeBuffer();
@@ -1332,6 +1357,7 @@ $('periodReset').onclick = () => { S.year = ''; S.month = ''; S.page = 0; render
 $('btnRefresh').onclick = () => loadBranch(S.cur);
 $('btnPdf').onclick = () => openExport('pdf');
 $('btnXls').onclick = () => openExport('xls');
+$('btnPeriksa').onclick = exportPeriksa;
 $('mCancel').onclick = () => { $('modal').hidden = true; };
 $('mGo').onclick = doExport;
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') $('modal').hidden = true; });
