@@ -380,6 +380,10 @@ function parseTgl(v) {   // -> {d,m,y,t:'hh:mm[:ss]'|''} atau null bila bukan ta
   const hh = hm[0] != null ? +hm[0] : null, mi = hm[1] != null ? +hm[1] : 0, ss = hm[2] != null ? +hm[2] : null;
   return { d, m: mo, y, hh, mi, ss };
 }
+function fmtTglD(v) {    // DD/MM/YYYY saja, jam (bila ada) dibuang; bukan tanggal -> apa adanya
+  const t = String(v == null ? '' : v).trim(); const p = parseTgl(t); if (!p) return t;
+  return pad(p.d) + '/' + pad(p.m) + '/' + p.y;
+}
 function fmtTgl(v) {     // DD/MM/YYYY (bila ada jam: DD/MM/YYYY HH:MM[:SS]); bukan tanggal -> apa adanya
   const t = String(v == null ? '' : v).trim(); const p = parseTgl(t); if (!p) return t;
   let o = pad(p.d) + '/' + pad(p.m) + '/' + p.y;
@@ -478,11 +482,15 @@ function build(d, br, sb, am, sa) {
     const adv = val(r[A.adv]);
     let advName = saMap.get(norm(adv)) || '';
     if (!advName && m && T.namaAdv >= 0) advName = val(m[T.namaAdv]);   // cadangan: dari SB bila tidak ada di Data SA
+    let ket = m ? val(m[T.ket]) : '';
+    // SA THS (GR Adam Malik: Fahmi Siregar, GR Flamboyan: Ade Tri Syahputra): Keterangan kosong dan belum ada SIKK No -> langsung diisi
+    const thsRe = (BA_CFG[br.key] || {}).ths;
+    if (!ket && !sn && thsRe && thsRe.test(norm(adv) + ' ' + norm(advName))) ket = 'Unit THS Tidak Masuk Bengkel';
     const row = [
       A.no >= 0 ? val(r[A.no]) : String(out.length + 1),
       val(r[A.tglWO]), fmtPol(r[A.pol]), wn, adv, advName, val(r[A.nama]),
       val(r[A.sikkTgl]), sn, val(r[A.out]), val(r[A.sat]) || (m && T.satSb >= 0 ? val(m[T.satSb]) : ''), val(r[A.op]),
-      m ? val(m[T.ket]) : '', m ? val(m[T.fisik]) : '', m ? fmtTgl(val(m[T.keluar])) : '', m ? fmtTgl(val(m[T.p])) : '',
+      ket, (m ? val(m[T.fisik]) : '') || (ket ? '-' : ''), (m ? fmtTglD(val(m[T.keluar])) : '') || (parseTgl(r[A.out]) ? fmtTglD(r[A.out]) : '') || (ket ? '-' : ''), m ? fmtTgl(val(m[T.p])) : '',
       src
     ];
     out.push(row); dbSat.push(val(r[A.sat]));
@@ -505,7 +513,7 @@ function build(d, br, sb, am, sa) {
   d.noket = out.filter(r => !r[12]);     // belum ada Keterangan
   d.both = out.filter(r => !r[8] && !r[12]);   // belum ada No SIKK dan belum ada Keterangan
   const fx = [T.keluar, T.p].filter(i => i >= 0);   // Data Sebelumnya apa adanya, hanya kolom Tgl Keluar & kolom P dirapikan ke DD/MM/YYYY
-  sb = sb.map((r, i) => { if (!i) return r; const c = r.slice(); fx.forEach(k => { if (c[k] != null) c[k] = fmtTgl(c[k]); }); return c; });
+  sb = sb.map((r, i) => { if (!i) return r; const c = r.slice(); fx.forEach(k => { if (c[k] != null) c[k] = k === T.keluar ? fmtTglD(c[k]) : fmtTgl(c[k]); }); return c; });
   d.sb = sb; d.am = am; d.sa = sa; d.out = out; d.head = head; d.stat = stat; d.info = info;
 }
 
