@@ -876,6 +876,8 @@ function styleMain(ws, kind, r, last, lr) {
   ws['!rows'] = rows;
   ws['!ref'] = 'A1:' + cl(nCol - 1) + (ws['A' + (last + 1)] ? last + 1 : last);
 }
+const LUN_ROWS = 150; // kapasitas blok "Faktur Lunas LPK"
+const qn = n => "'" + String(n).replace(/'/g, "''") + "'";
 const LPK_ROWS = 30000; // jumlah baris rumus siap pakai di sheet Laporan LPK
 const pksSheetName = () => cur === 'am' ? 'PKS & Customer' : 'Per Customer';
 function mkLpk() {
@@ -938,6 +940,43 @@ function mkSheet(kind, r, lpk) {
     const rg = XLSX.utils.decode_range(ws['!ref']); rg.e.r = Math.max(rg.e.r, last); ws['!ref'] = XLSX.utils.encode_range(rg);
   }
   styleMain(ws, kind, r, last, lr);
+  if (lpk && r.s1.length) {
+    const n1 = 6 + r.s1.length, pkE = r.pks.length ? qn(pksSheetName()) + '!$E$7:$E$' + (6 + r.pks.length) : null;
+    const ext = (rg, row) => { const d = XLSX.utils.decode_range(ws['!ref']); d.e.r = Math.max(d.e.r, row); d.e.c = Math.max(d.e.c, rg); ws['!ref'] = XLSX.utils.encode_range(d); };
+    if (kind === 's1') {
+      // kolom bantu S: nomor urut faktur yang sudah ada di Laporan LPK tetapi belum ada di PKS & Customer
+      ws['S6'] = { t: 's', v: 'Lunas LPK (bantu)', s: Object.assign({}, ST.bold) };
+      for (let i = 7; i <= n1; i++) {
+        const lp = "COUNTIF('Laporan LPK'!$B$2:$B$30001,E" + i + ")>0", nd = pkE ? ',COUNTIF(' + pkE + ',E' + i + ')=0' : '';
+        ws['S' + i] = { t: 's', v: '', f: 'IF(AND(TRIM(E' + i + ')<>"",' + lp + nd + '),MAX(S$6:S' + (i - 1) + ')+1,"")', s: Object.assign({}, ST.plain) };
+      }
+      ws['!cols'][18] = { width: 16 }; ext(18, n1);
+    } else {
+      const t0 = last + 3, h0 = t0 + 1, f0 = h0 + 1, fl = f0 + LUN_ROWS - 1, S1 = qn('Sheet1'), pl = (c) => S1 + '!' + c + '$7:' + c + '$' + n1;
+      ws['A' + t0] = { t: 's', v: 'Faktur Lunas LPK (belum ada di daftar di atas, otomatis dari Sheet1 + Laporan LPK)', s: Object.assign({}, ST.bold) };
+      ws['G' + t0] = { t: 's', v: 'Total', s: Object.assign({}, ST.bold, { alignment: { horizontal: 'right', vertical: 'top' } }) };
+      ws['H' + t0] = { t: 'n', v: 0, f: 'SUM(H' + f0 + ':H' + fl + ')', z: F_AC, s: Object.assign({}, ST.bold) };
+      ['No', 'No.Cust', 'Nama Debitur', 'No Polisi', 'Faktur No.', 'TOP', 'Tgl.Jto', 'Jumlah', 'Giro', 'S A', 'Nama SA', 'Keterangan', '', 'Ket', 'Pelunasan'].forEach((h, c) => {
+        if (h) ws[XLSX.utils.encode_cell({ r: h0 - 1, c })] = { t: 's', v: h, s: Object.assign({}, ST.hdr) };
+      });
+      const map = { B: 'B', C: 'C', D: 'D', E: 'E', F: 'F', G: 'G', H: 'H', I: 'I', J: 'J', K: 'K', N: 'N' };
+      for (let i = f0; i <= fl; i++) {
+        const p = 'MATCH(ROWS(S$' + f0 + ':S' + i + '),' + S1 + '!$S$7:$S$' + n1 + ',0)';
+        ws['S' + i] = { t: 's', v: '', f: 'IFERROR(' + p + ',"")', s: Object.assign({}, ST.plain) };
+        ws['A' + i] = { t: 's', v: '', f: 'IF($S' + i + '="","",ROWS(A$' + f0 + ':A' + i + '))', s: Object.assign({}, ST.box), z: '0' };
+        Object.keys(map).forEach(c => {
+          const z = (c === 'F' || c === 'H' || c === 'I') ? F_AC : c === 'G' ? F_JTO : undefined;
+          ws[c + i] = { t: 's', v: '', f: 'IF($S' + i + '="","",INDEX(' + S1 + '!' + c + '$7:' + c + '$' + n1 + ',$S' + i + ')' + ('FGHI'.indexOf(c) < 0 ? '&""' : '') + ')', s: Object.assign({}, ST.box), z };
+        });
+        ws['O' + i] = { t: 's', v: '', f: 'IF($S' + i + '="","",IFERROR(VLOOKUP(E' + i + ",'Laporan LPK'!B:C,2,FALSE),\"\"))", s: Object.assign({}, ST.plain), z: 'dd/mm/yyyy;@' };
+        ws['L' + i] = { t: 's', v: '', f: 'IF(O' + i + '="","","Lunas LPK "&TEXT(DAY(O' + i + '),"00")&"/"&TEXT(MONTH(O' + i + '),"00")&"/"&YEAR(O' + i + '))', s: Object.assign({}, ST.box) };
+        ws['M' + i] = { t: 's', v: '', s: Object.assign({}, ST.box) };
+      }
+      ws['S' + h0] = { t: 's', v: 'Baris Sheet1 (bantu)', s: Object.assign({}, ST.bold) };
+      ws['!cols'][18] = { width: 16 }; ext(18, fl);
+      ws['!lunas'] = { f0, fl };
+    }
+  }
   return ws;
 }
 // rumus catatan (kolom Keterangan) Piutang Customer Pribadi, dibaca dari sheet PKS/Per Customer
@@ -996,6 +1035,22 @@ function mkPri(r, chk) {
     }
   }
   ws['!rows'] = rows; ws['!cols'] = xwid('pri');
+  if (chk) {
+    const nm = qn(chk.name), t0 = nr + 3, f0 = t0 + 2, fl = f0 + LUN_ROWS - 1, pf = chk.lunF0;
+    ws['A' + t0] = { t: 's', v: 'Faktur Lunas LPK (belum ada di daftar di atas)', s: Object.assign({}, ST.bold) };
+    ws['B' + t0] = { t: 's', v: 'Total', s: Object.assign({}, ST.bold) };
+    ws['C' + t0] = { t: 'n', v: 0, f: 'SUM(C' + f0 + ':C' + fl + ')', z: F_AC, s: Object.assign({}, ST.bold) };
+    ['No Customer', 'Nama Customer', 'Nilai', 'Giro', 'Keterangan'].forEach((h, c) => { ws[cc[c] + (t0 + 1)] = { t: 's', v: h, s: Object.assign({}, ST.hdrNb) }; });
+    for (let i = f0; i <= fl; i++) {
+      const j = pf + (i - f0), pr = x => 'IF(' + nm + '!$S' + j + '="","",' + x + ')';
+      ws['A' + i] = { t: 's', v: '', f: pr(nm + '!B' + j), s: Object.assign({}, ST.plain) };
+      ws['B' + i] = { t: 's', v: '', f: pr(nm + '!C' + j), s: Object.assign({}, ST.plain) };
+      ws['C' + i] = { t: 's', v: '', f: pr(nm + '!H' + j), s: Object.assign({}, ST.plain), z: F_AC };
+      ws['D' + i] = { t: 's', v: '', f: pr('0'), s: Object.assign({}, ST.plain), z: F_AC };
+      ws['E' + i] = { t: 's', v: '', f: pr(nm + '!L' + j), s: Object.assign({}, ST.none) };
+    }
+    const d = XLSX.utils.decode_range(ws['!ref']); d.e.r = Math.max(d.e.r, fl); ws['!ref'] = XLSX.utils.encode_range(d);
+  }
   return ws;
 }
 function mkRaw(tab) {
@@ -1180,7 +1235,7 @@ function exportXlsx(scope) {
     XLSX.utils.book_append_sheet(wb, mkRaw('db'), 'Database');
     XLSX.utils.book_append_sheet(wb, mkSheet('s1', r, true), 'Sheet1');
     XLSX.utils.book_append_sheet(wb, mkSheet('pks', r, true), pksSheetName());
-    XLSX.utils.book_append_sheet(wb, mkPri(r, { name: pksSheetName(), tot: 7 + r.pks.length, last: 6 + r.pks.length }), 'Piutang Customer Pribadi');
+    XLSX.utils.book_append_sheet(wb, mkPri(r, { name: pksSheetName(), tot: 7 + r.pks.length, last: 6 + r.pks.length, lunF0: 7 + r.pks.length + 5 }), 'Piutang Customer Pribadi');
   } else {
     if (cur === 'data') XLSX.utils.book_append_sheet(wb, mkRaw('data'), 'Data');
     if (cur === 'db') XLSX.utils.book_append_sheet(wb, mkRaw('db'), 'Database');
