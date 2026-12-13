@@ -886,7 +886,7 @@ function mkLpk() {
   }
   ws['!ref'] = 'A1:Q' + (LPK_ROWS + 1);
   for (let c = 0; c < 15; c++) xcell(ws, XLSX.utils.encode_col(c) + '1', ST.plain);
-  for (let i = 2; i <= LPK_ROWS + 1; i++) { ws['A' + i].s = Object.assign({}, ST.plain); ws['B' + i].s = Object.assign({}, ST.plain); }
+  for (let i = 2; i <= LPK_ROWS + 1; i++) { ws['A' + i].s = Object.assign({}, ST.plain); ws['B' + i].s = Object.assign({}, ST.plain); ws['C' + i] = { t: 's', v: '', s: Object.assign({}, ST.plain), z: 'dd/mm/yyyy' }; }
   ws['!cols'] = xwid('lpk');
   return ws;
 }
