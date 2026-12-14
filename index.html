@@ -240,7 +240,7 @@ body.locked .layout{display:none}
       <dt>Tautan</dt><dd id="m-url"></dd>
       <dt>Status</dt><dd>Aktif</dd>
     </dl>
-    <div class="foot"><button class="txt t-ghost" id="m-close">Tutup</button><button class="txt t-ghost" id="m-copy">Salin tautan</button><a class="txt t-red" id="m-open" target="_self">Buka aplikasi</a></div>
+    <div class="foot"><button class="txt t-ghost" id="m-close">Tutup</button><button class="txt t-ghost" id="m-copy">Salin tautan</button><a class="txt t-red" id="m-open" target="_blank" rel="noopener">Buka aplikasi</a></div>
   </div>
 </div>
 <div class="toast" id="toast">Tautan disalin</div>
@@ -340,12 +340,12 @@ function render(){
   <div class="grid row">
     <div class="app"><div class="aicon" style="background:${ICBG[a.ic]}">${svg(GROUPS[a.g].icon)}</div><div style="min-width:0"><b>${a.n}</b><span>${a.d}</span></div></div>
     <div><span class="chip ${GROUPS[a.g].chip}">${GROUPS[a.g].name}</span></div>
-    <a class="url" href="${a.u}" target="_self">${host(a.u)}</a>
+    <a class="url" href="${a.u}" target="_blank" rel="noopener">${host(a.u)}</a>
     <div><span class="ok"><i></i>Aktif</span></div>
     <div class="acts">
       <button class="btn b-view" data-i="${a.i}" aria-label="Detail ${a.n}">${svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',16)}</button>
       <button class="btn b-copy" data-c="${a.i}" aria-label="Salin tautan ${a.n}">${svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',16)}</button>
-      <a class="btn b-go" href="${a.u}" target="_self" aria-label="Buka ${a.n}">${svg('<path d="M7 17 17 7M8 7h9v9"/>',16)}</a>
+      <a class="btn b-go" href="${a.u}" target="_blank" rel="noopener" aria-label="Buka ${a.n}">${svg('<path d="M7 17 17 7M8 7h9v9"/>',16)}</a>
     </div>
   </div>`).join('');
   el.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>openModal(APPS[b.dataset.i])));
