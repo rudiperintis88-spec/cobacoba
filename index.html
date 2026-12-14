@@ -25,6 +25,35 @@
   nav button.on{background:var(--navy);color:#fff;font-weight:600}
   main{max-width:1500px;margin:0 auto;padding:26px 28px 50px}
   [hidden]{display:none!important}
+
+  /* Kelola User */
+  .uv{max-width:1100px;margin:0 auto;padding:26px 28px 50px}
+  .uv h1{font-size:26px}
+  .uv .ubar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .uv .ubtn{border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;cursor:pointer}
+  .uv .ubtn:hover{background:#f2f4f7}
+  .uv .ubtn.pri{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+  .uv .ubtn.red{color:var(--red);border-color:#f3c4c0}
+  .uv .ubtn:disabled{opacity:.55;cursor:default}
+  .uv .ucard{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0 18px}
+  .uv .ucard h3{margin:0 0 12px;font-size:15px}
+  .uv .urow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .uv input[type=text],.uv input[type=password]{font:inherit;padding:8px 12px;border:1px solid #cfd4dc;border-radius:8px;min-width:210px}
+  .uv .ugrp{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin:4px 0;font-size:13px}
+  .uv .ugrp b{font-weight:600;min-width:58px}
+  .uv .ugrp label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+  .uv .umsg{min-height:18px;font-size:13px;margin-top:8px}
+  .uv .umsg.err{color:var(--red)}.uv .umsg.ok{color:var(--green)}
+  .uv table{border-collapse:collapse;width:100%;table-layout:auto;white-space:normal}
+  .uv th,.uv td{overflow:visible;text-overflow:clip}
+  .uv th,.uv td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;font-size:12.5px;vertical-align:middle}
+  .uv th{background:#f7f8fa;font-weight:600}
+  .uv .ust{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+  .uv .ust.a{background:#dcf5e4;color:#15803d}.uv .ust.n{background:#fbdedb;color:#b42318}
+  .uv td.ak{white-space:nowrap}
+  .uv td.ak .ubtn{padding:4px 10px;font-size:12px;margin-right:4px}
+  .uv .tbl{overflow-x:auto}
+  .uv .uerr{color:var(--red);font-size:13px;margin:8px 0}
   .head{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
   h1{margin:0;font:700 28px/1.15 var(--sans);letter-spacing:-.3px}
   .k .yr{margin-top:8px}
@@ -174,7 +203,7 @@
 <div class="gate" id="gate">
   <form class="gbox" id="gform" autocomplete="off" novalidate>
     <h2>SIKK Group</h2>
-    <input id="gName" type="text" placeholder="Nama" aria-label="Nama" autocomplete="off">
+    <input id="gName" type="text" placeholder="Nama / Username" aria-label="Nama atau username" autocomplete="off">
     <div class="gpw">
       <input id="gPw" type="password" placeholder="Masukkan password" aria-label="Password" autocomplete="off">
       <button type="button" id="gEye" aria-label="Tampilkan password" title="Tampilkan / sembunyikan password">
@@ -248,6 +277,39 @@
   <div class="note" id="note"></div>
 </main>
 
+<section class="uv" id="usrView" hidden>
+  <div class="ubar">
+    <div><h1>Kelola User</h1><div class="per">Daftarkan akun login untuk SIKK Group dan atur cabang serta tab yang boleh dibuka.</div></div>
+    <button class="ubtn" id="uReload">Muat ulang</button>
+  </div>
+  <div class="uerr" id="uErr"></div>
+  <div class="ucard">
+    <h3>Daftarkan user baru</h3>
+    <div class="urow">
+      <input type="text" id="uNew" placeholder="Username" autocomplete="off">
+      <input type="password" id="uPw" placeholder="Password (min. 6 karakter)" autocomplete="new-password">
+      <button class="ubtn pri" id="uAdd">Tambah</button>
+    </div>
+    <div class="ugrp" id="uCab"><b>Cabang:</b></div>
+    <div class="ugrp" id="uTab"><b>Tab:</b></div>
+    <div class="ugrp uexp"></div>
+    <div class="umsg" id="uMsg"></div>
+  </div>
+  <h3 id="uHead" style="margin:0 0 8px;font-size:15px">User terdaftar</h3>
+  <div class="tbl"><table id="uTbl"></table></div>
+</section>
+
+<div class="modal" id="uModal" hidden>
+  <div class="mbox">
+    <h3 id="uMT">Atur akses</h3>
+    <p class="mp" id="uMP"></p>
+    <div id="uMPw" hidden><input type="password" id="uMPwIn" placeholder="Password baru (min. 6 karakter)" autocomplete="new-password" style="font:inherit;padding:8px 12px;border:1px solid #cfd4dc;border-radius:8px;width:100%"></div>
+    <div id="uMAk" hidden><div class="ugrp" id="uMCab"><b>Cabang:</b></div><div class="ugrp" id="uMTab"><b>Tab:</b></div><div class="ugrp uexp"></div></div>
+    <div class="mnote" id="uMNote"></div>
+    <div class="mbtn"><button id="uMCancel">Batal</button><button id="uMGo" class="go">Simpan</button></div>
+  </div>
+</div>
+
 <div class="modal" id="modal" hidden>
   <div class="mbox">
     <h3 id="mTitle">Export</h3>
@@ -296,10 +358,12 @@ const sheetUrl = n => 'https://docs.google.com/spreadsheets/d/' + FILE_ID +
 const $ = id => document.getElementById(id);
 const norm = s => String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, ' ');
 const val = s => String(s == null ? '' : s).trim();
+function SI() { const d = S.data && S.data[S.cur]; return d && d.head ? d.head.length - 1 : 16; }   // posisi kolom Sumber (terakhir); kolom P = satu sebelumnya
 const fnum = n => Number(n).toLocaleString('id-ID');
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const pad = n => String(n).padStart(2, '0');
 
+let ACC = null, ADM = false, ADMH = '';   // ACC = {b:[kode cabang], t:[kode tab]} bila akses dibatasi; ADM = login master
 const S = { cur: 'AM', tab: 'out', page: 0, loading: false, data: {}, sort: {}, memo: null, year: '', month: '' };
 const OUTLIKE = ['out', 'nosikk', 'noket', 'both'];     // tab yang memakai susunan kolom Data Terbaru
 
@@ -388,7 +452,7 @@ function fmtTglD(v) {    // DD/MM/YYYY saja, jam (bila ada) dibuang; bukan tangg
 function fmtTgl(v) {     // DD/MM/YYYY (bila ada jam: DD/MM/YYYY HH:MM[:SS]); bukan tanggal -> apa adanya
   const t = String(v == null ? '' : v).trim(); const p = parseTgl(t); if (!p) return t;
   let o = pad(p.d) + '/' + pad(p.m) + '/' + p.y;
-  if (p.hh != null) o += ' ' + pad(p.hh) + ':' + pad(p.mi) + (p.ss != null ? ':' + pad(p.ss) : '');
+  if (p.hh != null && (p.hh || p.mi || p.ss)) o += ' ' + pad(p.hh) + ':' + pad(p.mi) + (p.ss != null ? ':' + pad(p.ss) : '');   // jam 00:00:00 tidak ditampilkan
   return o;
 }
 
@@ -428,7 +492,9 @@ function build(d, br, sb, am, sa) {
     keluar: need(colStarts(sbH, 'Tgl Keluar'), 'Tgl Keluar', br.sb),
     namaAdv: colIdx(sbH, 'Nama Advisor')
   };
-  T.p = T.keluar + 1;   // kolom P (tanpa judul) = kolom setelah Tgl Keluar
+  // kolom P (tanpa judul) = kolom setelah Tgl Keluar; bila kolom itu sudah dipakai judul Tgl Pelunasan (Otoxpert), kolom P bergeser ke kolom sesudahnya
+  T.pel = /pelunasan/i.test(val(sbH[T.keluar + 1])) ? T.keluar + 1 : -1;
+  T.p = T.pel >= 0 ? T.keluar + 2 : T.keluar + 1;
 
   const sikk1 = new Map(), sikk2 = new Map(), wo1 = new Map(), wo2 = new Map();
   for (let i = 1; i < sb.length; i++) {
@@ -459,10 +525,10 @@ function build(d, br, sb, am, sa) {
     op: need(colIdx(amH, 'Operator'), 'Operator', br.am)
   };
 
-  const pHead = val(sbH[T.p]) || 'Kolom P';
+  const pHead = val(sbH[T.p]) || (T.pel >= 0 ? 'Kolom Q' : 'Kolom P');   // Otoxpert: catatan ada di kolom Q
   const head = ['No', 'TglWO', 'NoPolisi', 'No WO', 'Advisor', 'Nama Advisor', 'Nama',
     'SIKK Tgl', 'SIKK No', 'Vhc Out', 'Satpam', 'Operator',
-    val(sbH[T.ket]), val(sbH[T.fisik]), val(sbH[T.keluar]), pHead, 'Sumber'];
+    val(sbH[T.ket]), val(sbH[T.fisik]), val(sbH[T.keluar])].concat(T.pel >= 0 ? [val(sbH[T.pel])] : [], [pHead, 'Sumber']);
 
   const out = [], dbSat = [];   // dbSat: Satpam asli sheet AM untuk tab Database
   const stat = { total: 0, sikk: 0, wo: 0, none: 0, advMiss: 0, pFill: 0, years: {}, yd: {}, latest: null };
@@ -491,14 +557,12 @@ function build(d, br, sb, am, sa) {
       A.no >= 0 ? val(r[A.no]) : String(out.length + 1),
       val(r[A.tglWO]), fmtPol(r[A.pol]), wn, adv, advName, val(r[A.nama]),
       val(r[A.sikkTgl]), sn, val(r[A.out]), val(r[A.sat]) || (m && T.satSb >= 0 ? val(m[T.satSb]) : ''), val(r[A.op]),
-      ket, (m ? val(m[T.fisik]) : '') || (ket ? '-' : ''), (m ? fmtTglD(val(m[T.keluar])) : '') || (parseTgl(r[A.out]) ? fmtTglD(r[A.out]) : '') || (ket ? '-' : ''), m ? fmtTgl(val(m[T.p])) : '',
-      src
-    ];
+      ket, (m ? val(m[T.fisik]) : '') || (ket ? '-' : ''), (m ? fmtTglD(val(m[T.keluar])) : '') || (parseTgl(r[A.out]) ? fmtTglD(r[A.out]) : '') || (ket ? '-' : '')].concat(T.pel >= 0 ? [m ? fmtTgl(val(m[T.pel])) : ''] : [], [m ? fmtTgl(val(m[T.p])) : '', src]);
     out.push(row); dbSat.push(val(r[A.sat]));
     stat.total++;
     if (src === 'SIKK') stat.sikk++; else if (src === 'WO') stat.wo++; else stat.none++;
     if (!advName) stat.advMiss++;
-    if (row[15]) stat.pFill++;
+    if (row[row.length - 2]) stat.pFill++;
     const dt = dmy(r[A.tglWO]);
     if (dt) { stat.years[dt.y] = (stat.years[dt.y] || 0) + 1; const q = stat.yd[dt.y] || (stat.yd[dt.y] = { sikk: 0, wo: 0, none: 0 }); if (src === 'SIKK') q.sikk++; else if (src === 'WO') q.wo++; else q.none++; }
     const ds = dmy(r[A.sikkTgl]) || dt;
@@ -513,7 +577,7 @@ function build(d, br, sb, am, sa) {
   d.nosikk = out.filter(r => !r[8]);     // belum ada No SIKK
   d.noket = out.filter(r => !r[12]);     // belum ada Keterangan
   d.both = out.filter(r => !r[8] && !r[12]);   // belum ada No SIKK dan belum ada Keterangan
-  const fx = [T.keluar, T.p].filter(i => i >= 0);   // Data Sebelumnya apa adanya, hanya kolom Tgl Keluar & kolom P dirapikan ke DD/MM/YYYY
+  const fx = [T.keluar, T.pel, T.p].filter(i => i >= 0);   // Data Sebelumnya apa adanya, hanya kolom Tgl Keluar & kolom P dirapikan ke DD/MM/YYYY
   sb = sb.map((r, i) => { if (!i) return r; const c = r.slice(); fx.forEach(k => { if (c[k] != null) c[k] = k === T.keluar ? fmtTglD(c[k]) : fmtTgl(c[k]); }); return c; });
   d.sb = sb; d.am = am; d.sa = sa; d.out = out; d.head = head; d.stat = stat; d.info = info;
 }
@@ -547,13 +611,14 @@ function inPeriod(tgl) {
   return true;
 }
 function statOf(rows) {
+  const si = SI();
   const s = { total: 0, sikk: 0, wo: 0, none: 0, advMiss: 0, pFill: 0, years: {}, yd: {}, latest: null };
   for (const r of rows) {
     s.total++;
-    if (r[16] === 'SIKK') s.sikk++; else if (r[16] === 'WO') s.wo++; else s.none++;
+    if (r[si] === 'SIKK') s.sikk++; else if (r[si] === 'WO') s.wo++; else s.none++;
     if (!r[5]) s.advMiss++;
-    if (r[15]) s.pFill++;
-    const dt = dmy(r[1]); if (dt) { s.years[dt.y] = (s.years[dt.y] || 0) + 1; const q = s.yd[dt.y] || (s.yd[dt.y] = { sikk: 0, wo: 0, none: 0 }); if (r[16] === 'SIKK') q.sikk++; else if (r[16] === 'WO') q.wo++; else q.none++; }
+    if (r[si - 1]) s.pFill++;
+    const dt = dmy(r[1]); if (dt) { s.years[dt.y] = (s.years[dt.y] || 0) + 1; const q = s.yd[dt.y] || (s.yd[dt.y] = { sikk: 0, wo: 0, none: 0 }); if (r[si] === 'SIKK') q.sikk++; else if (r[si] === 'WO') q.wo++; else q.none++; }
     const ds = dmy(r[7]) || dt;
     if (ds) { const t = Date.UTC(ds.y, ds.m - 1, ds.d); if (!s.latest || t > s.latest.t) s.latest = { t, d: ds.d, m: ds.m, y: ds.y }; }
   }
@@ -595,9 +660,9 @@ function filteredRaw() {
   if (OUTLIKE.includes(S.tab)) {
     const fs = $('fSrc').value, fa = $('fAdv').value, fp = $('fP').value;
     if (fs || fa || fp) rows = rows.filter(r => {
-      if (fs && r[16] !== fs) return false;
+      if (fs && r[SI()] !== fs) return false;
       if (fa === 'MISS' && r[5]) return false;
-      if (fp === 'FILLED' && !r[15]) return false;
+      if (fp === 'FILLED' && !r[SI() - 1]) return false;
       return true;
     });
   }
@@ -640,7 +705,7 @@ function widthsFor(tab) {
       const s = r[c] == null ? '' : String(r[c]);
       if (s.length >= mx - 2 && s.length > 0) { cell = Math.max(cell, meas(s)); if (++seen >= 12) break; }
     }
-    if (base === 'out' && c === 16) cell = Math.max(cell, 96);          // label Sumber (tag)
+    if (base === 'out' && c === SI()) cell = Math.max(cell, 96);          // label Sumber (tag)
     const head = meas(h, true) + 24;                                    // judul + panah urut
     return Math.min(420, Math.max(64, Math.ceil(Math.max(cell, head)) + 32));
   });
@@ -692,7 +757,7 @@ function render() {
       ? 'Menampilkan ' + fnum(d.out.length) + ' dari ' + fnum(raw.out.length) + ' baris (berdasarkan TglWO)' : '';
   }
 
-  $('nav').innerHTML = BR.map(b => '<button data-k="' + b.key + '" class="' + (b.key === S.cur ? 'on' : '') + '">' + esc(b.name) + '</button>').join('');
+  $('nav').innerHTML = allowedBR().map(b => '<button data-k="' + b.key + '" class="' + (b.key === S.cur && !usrOn ? 'on' : '') + '">' + esc(b.name) + '</button>').join('') + (ADM ? '<button data-u="1" class="' + (usrOn ? 'on' : '') + '">Kelola User</button>' : '');
   $('title').textContent = 'SIKK ' + br.name;
   document.title = 'SIKK ' + br.name;
   $('btnRefresh').disabled = S.loading;
@@ -763,14 +828,15 @@ function render() {
       ['sa', SHEET_SA + ' (' + cnt(d.sa) + ')'],
       ['ba', 'Berita Acara']
     ];
-    pl.innerHTML = tabs.map(t => '<button data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + esc(t[1]) + '</button>').join('');
+    pl.innerHTML = tabs.filter(t => tabOk(t[0])).map(t => '<button data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + esc(t[1]) + '</button>').join('');
   } else pl.innerHTML = '';
 
   $('tools').hidden = !hasData;
   const isOut = OUTLIKE.includes(S.tab);
   ['fSrc', 'fAdv', 'fP'].forEach(id => { $(id).style.display = isOut ? '' : 'none'; });
   $('q').style.display = S.tab === 'ba' ? 'none' : '';
-  $('btnPdf').disabled = !hasData; $('btnXls').disabled = !hasData; $('btnPeriksa').disabled = !hasData;
+  $('btnPdf').disabled = !hasData; $('btnXls').disabled = !hasData; $('btnPeriksa').disabled = !hasData || !['db', 'out', 'ba'].every(tabOk);
+  ['btnPdf', 'btnXls', 'btnPeriksa', 'pPdf', 'pXls'].forEach(id => { $(id).style.display = canExp() ? '' : 'none'; });
 
   $('baDetail').innerHTML = '';
   if (hasData && S.tab === 'ba') {
@@ -783,7 +849,7 @@ function render() {
     const so = S.sort[S.tab];
     let h = '<thead><tr>' + v.head.map((t, i) => {
       const on = so && so.c === i;
-      return '<th data-c="' + i + '" class="sortable' + (isOut && i === 15 ? ' p' : '') + (on ? ' sorted' : '') +
+      return '<th data-c="' + i + '" class="sortable' + (isOut && i === SI() - 1 ? ' p' : '') + (on ? ' sorted' : '') +
         '" title="Klik untuk mengurutkan"><span class="ht">' + esc(t) + '</span><span class="arr">' +
         (on ? (so.dir === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;') + '</span></th>';
     }).join('') + '</tr></thead><tbody>';
@@ -793,7 +859,7 @@ function render() {
       h += '<tr>'; rn++;
       for (let i = 0; i < v.head.length; i++) {
         const c = (i === 0 && numNo) ? base + rn : (r[i] == null ? '' : r[i]);
-        if (isOut && i === 16) h += '<td><span class="tag ' + (c === 'SIKK' ? 'sikk' : c === 'WO' ? 'wo' : 'none') + '">' +
+        if (isOut && i === SI()) h += '<td><span class="tag ' + (c === 'SIKK' ? 'sikk' : c === 'WO' ? 'wo' : 'none') + '">' +
           (c === 'SIKK' ? 'SIKK No' : c === 'WO' ? 'No WO' : 'Tidak ketemu') + '</span></td>';
         else if (isOut && i === 5 && !c) h += '<td class="miss"></td>';
         else h += '<td>' + esc(c) + '</td>';
@@ -831,7 +897,7 @@ function render() {
    t = judul baris, r = kata kunci (huruf kecil) di Keterangan, ev = urutan pemeriksaan baris r (yang pertama cocok dipakai). */
 const WIPRE = /work\s+in\s+(process|progress)|\bwip\b/;
 const BA_CFG = {
-  AM: { title: 'GR Adam Malik', ths: /fahmi\s+siregar/, thsLine: 1, blank: 4, lines: [
+  AM: { title: 'GR Adam Malik', ths: /fahmi\s+siregar/, thsLine: 1, blank: -1, lines: [
     { t: 'Cetak SIKK' },
     { t: 'Unit THS Tidak Masuk Bengkel', r: /ths\s+tidak\s+masuk/ },
     { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', r: /pecah\s*billing|penambahan\s+pengerjaan/ },
@@ -847,7 +913,7 @@ const BA_CFG = {
     { t: 'Unit PKB/WO Buka Data PSO', r: /\bpso\b/ },
     { t: 'Unit PKB/WO Mobil Keluar Tanpa SIKK', r: /keluar\s+tanpa\s+sikk/ }
   ], ev: [5, 1, 7, 8, 6, 9, 10, 11, 12, 13, 2, 3, 4] },
-  PF: { title: 'GR Flamboyan', ths: /ade\s+tri/, thsLine: 1, blank: 4, lines: [
+  PF: { title: 'GR Flamboyan', ths: /ade\s+tri/, thsLine: 1, blank: -1, lines: [
     { t: 'Cetak SIKK' },
     { t: 'Unit THS Tidak Masuk Bengkel', r: /ths\s+tidak\s+masuk/ },
     { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing TWC/ penambahan pengerjaan)', r: /pecah\s*billing|penambahan\s+pengerjaan/ },
@@ -862,7 +928,7 @@ const BA_CFG = {
     { t: 'Unit PKB/WO Pembelian Sparepart Melalui Sales', r: /sparepart/ },
     { t: 'Unit PKB/WO Mobil Keluar Tanpa SIKK', r: /keluar\s+tanpa\s+sikk/ }
   ], ev: [1, 2, 3, 9, 4, 5, 6, 7, 8, 10, 11, 12] },
-  BP: { title: 'BP Flamboyan', blank: 12, lines: [
+  BP: { title: 'BP Flamboyan', blank: -1, lines: [
     { t: 'Cetak SIKK' },
     { t: 'Unit PKB/WO WIP (Work In Progress/ gantung belum billing)', r: WIPRE },
     { t: 'Unit yang memiliki PKB/WO lebih dari 1 (pecah billing)', r: /pecah\s*billing/ },
@@ -874,17 +940,25 @@ const BA_CFG = {
     { t: 'Unit PKB/WO Batal', r: /batal/ },
     { t: 'Unit PKB/WO Pembelian sparepart tagih vendor/ SA', r: /tagihan\s+(vendor|sa)\b/ },
     { t: 'Unit PKB/WO Keluar Tanpa SIKK', r: /keluar\s+tanpa\s+sikk/ },
-    { t: 'Unit PKB/WO Ditarik Pihak Asuransi TLO', r: /asuransi\s+tlo/ },
-    { t: 'Unit PKB/WO Tunggu Penjelasan SA' }
+    { t: 'Unit PKB/WO Ditarik Pihak Asuransi TLO', r: /asuransi\s+tlo/ }
   ], ev: [2, 4, 3, 5, 6, 7, 8, 9, 10, 11, 1] },
-  OX: { title: 'Otoxpert Tritura', blank: 1, lines: [
+  OX: { title: 'Otoxpert Tritura', blank: -1, lines: [
     { t: 'Cetak SIKK' },
     { t: 'Unit PKB/WO Work In Process', r: WIPRE },
     { t: 'Unit PKB/WO Batal (Klaim Free Carwash)', r: /car\s*wash|klaim\s+free/ },
     { t: 'Unit PKB/WO Batal', r: /batal/ }
   ], ev: [2, 3, 1] }
 };
-function baCfg() { return BA_CFG[S.cur] || BA_CFG.AM; }
+/* Aturan lama (sama dengan sheet Hasil Excel) dipakai untuk export biasa/Semua tab: baris kosong masuk Work In Process (Body Repair: Tunggu Penjelasan SA),
+   semua baris tampil termasuk yang 0. Dashboard dan Export Periksa SIKK memakai aturan baru (baris kosong = Belum terklasifikasi). */
+const BA_CFG_LEG = {
+  AM: Object.assign({}, BA_CFG.AM, { blank: 4 }),
+  PF: Object.assign({}, BA_CFG.PF, { blank: 4 }),
+  BP: Object.assign({}, BA_CFG.BP, { blank: 12, lines: BA_CFG.BP.lines.concat([{ t: 'Unit PKB/WO Tunggu Penjelasan SA' }]) }),
+  OX: Object.assign({}, BA_CFG.OX, { blank: 1 })
+};
+let BA_LEG = false;
+function baCfg() { const c = BA_CFG[S.cur] || BA_CFG.AM; return BA_LEG ? (BA_CFG_LEG[S.cur] || c) : c; }
 const BA_INFO = /^\s*jumlah\s+(wo|sikk|vehicle\s*out)\b/i;   // baris keterangan di sheet ("Jumlah WO : 18.577"), bukan data
 function baIsInfo(r) { return BA_INFO.test(r[1] || '') || BA_INFO.test(r[2] || '') || BA_INFO.test(r[3] || ''); }
 function baIdx(r) {
@@ -899,20 +973,20 @@ function baIdx(r) {
 const BA_MEMO = { out: null, v: null };
 function baCompute() {
   const d = scoped(); if (!d || !d.out) return null;
-  if (BA_MEMO.out === d.out) return BA_MEMO.v;
+  if (BA_MEMO.out === d.out && BA_MEMO.leg === BA_LEG) return BA_MEMO.v;
   const cnt = new Array(baCfg().lines.length).fill(0); let un = 0; const unTxt = new Map(), combo = new Map();
   const gen = x => val(x).replace(/\d{1,2}\/\d{1,2}\/\d{4}(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?/g, '<tgl>').replace(/\d{3,}\/[A-Za-z]+\/[A-Za-z]+\/\d+(?:\/\d+)?/g, '<no>').replace(/\d{3,}/g, '<n>');
   let skip = 0;
   for (const r of d.out) {
     const i = baIdx(r);
     if (i === -2) { skip++; continue; }
-    const ck = gen(r[12]) + '\u0001' + gen(r[13]) + '\u0001' + gen(r[15]) + '\u0001' + (r[8] ? 'ada' : 'kosong') + '\u0001' + ((baCfg().ths && baCfg().ths.test(norm(r[4]) + ' ' + norm(r[5]))) ? 'THS' : '');
+    const ck = gen(r[12]) + '\u0001' + gen(r[13]) + '\u0001' + gen(r[SI() - 1]) + '\u0001' + (r[8] ? 'ada' : 'kosong') + '\u0001' + ((baCfg().ths && baCfg().ths.test(norm(r[4]) + ' ' + norm(r[5]))) ? 'THS' : '');
     const cc = combo.get(ck); if (cc) cc.n++; else combo.set(ck, { n: 1, i });
     if (i >= 0) cnt[i]++;
     else { un++; const k = (val(r[12]) || '(kosong)') + '  |  ' + (val(r[13]) || '(kosong)'); unTxt.set(k, (unTxt.get(k) || 0) + 1); }
   }
   const v = { cnt, un, combo: Array.from(combo.entries()).sort((a, b) => b[1].n - a[1].n), total: d.out.length - skip, unTop: Array.from(unTxt.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8) };
-  BA_MEMO.out = d.out; BA_MEMO.v = v; return v;
+  BA_MEMO.out = d.out; BA_MEMO.leg = BA_LEG; BA_MEMO.v = v; return v;
 }
 function baTitle() {
   let a = null;                                  // tanggal = TglWO paling baru di Data Terbaru (seluruh data, tidak ikut filter periode)
@@ -921,12 +995,14 @@ function baTitle() {
   if (!a) a = new Date();
   return 'Opname di PT. Perintis Perkasa (' + baCfg().title + ') Per ' + pad(a.getDate()) + ' ' + MONTHS[a.getMonth()] + ' ' + a.getFullYear();
 }
-function baView() {
+function baView(all) {      // baris berjumlah 0 tidak ditampilkan (nomor tetap berurutan); all = tampilkan semua baris (untuk Export Periksa SIKK yang berumus)
   const b = baCompute(); if (!b) return { head: [], rows: [] };
-  const rows = baCfg().lines.map((ln, i) => [i + 1, ln.t, b.cnt[i]]);
-  if (b.un) rows.push(['', 'Belum terklasifikasi', b.un]);
-  rows.push(['', 'Grand Total', b.total]);
-  return { head: ['No', 'Description', 'Jumlah'], rows, pre: ['BERITA ACARA', baTitle() + (periodLabel() ? ' | Periode ' + periodLabel() : '')] };
+  const rows = [], idx = [];
+  const leg = BA_LEG;
+  baCfg().lines.forEach((ln, i) => { if (all || leg || b.cnt[i] > 0) { rows.push([all ? i + 1 : rows.length + 1, ln.t, b.cnt[i]]); idx.push(i); } });
+  if (b.un) { rows.push([leg ? '' : (all ? baCfg().lines.length + 1 : rows.length + 1), 'Belum terklasifikasi', b.un]); idx.push(null); }
+  rows.push(['', 'Grand Total', b.total]); idx.push(null);
+  return { idx, head: ['No', 'Description', 'Jumlah'], rows, pre: ['BERITA ACARA', baTitle() + (periodLabel() ? ' | Periode ' + periodLabel() : '')] };
 }
 function renderBA() {
   const v = baView(), b = baCompute();
@@ -934,7 +1010,7 @@ function renderBA() {
     '<thead><tr><th style="width:70px">No.</th><th>Description</th><th class="r" style="width:140px">Jumlah</th></tr></thead><tbody>';
   v.rows.forEach((r, i) => {
     const last = i === v.rows.length - 1, un = r[1] === 'Belum terklasifikasi';
-    const key = last ? '' : (un ? 'bax' : 'ba' + (r[0] - 1));
+    const key = last ? '' : (un ? 'bax' : 'ba' + v.idx[i]);
     h += '<tr' + (key ? ' class="clkrow" data-ba="' + key + '" title="Klik untuk melihat daftar barisnya"' : ' class="batotal"') + '>' +
       '<td class="r">' + (r[0] === '' ? '' : r[0]) + '</td><td' + (un ? ' class="miss"' : '') + '>' + esc(r[1]) + '</td><td class="r">' + fnum(r[2]) + '</td></tr>';
   });
@@ -960,9 +1036,9 @@ function renderBA() {
 
 /* ---------- Popup detail kartu ---------- */
 const POP = {
-  sikk: { t: 'Cocok via SIKK No', f: r => r[16] === 'SIKK', fs: 'SIKK' },
-  wo:   { t: 'Cocok via No WO', f: r => r[16] === 'WO', fs: 'WO' },
-  none: { t: 'Tidak ketemu di Data Sebelumnya', f: r => r[16] === 'NONE', fs: 'NONE' },
+  sikk: { t: 'Cocok via SIKK No', f: r => r[SI()] === 'SIKK', fs: 'SIKK' },
+  wo:   { t: 'Cocok via No WO', f: r => r[SI()] === 'WO', fs: 'WO' },
+  none: { t: 'Tidak ketemu di Data Sebelumnya', f: r => r[SI()] === 'NONE', fs: 'NONE' },
   adv:  { t: 'Nama Advisor kosong', f: r => !r[5], fa: 'MISS' }
 };
 for (let i = 0; i < 20; i++) POP['ba' + i] = { t: 'Berita Acara', f: ((k) => r => baIdx(r) === k)(i), ba: true };
@@ -989,7 +1065,7 @@ function drawPop() {
   const view = rows.slice(P.page * PAGE, P.page * PAGE + PAGE);
   let h = '<thead><tr>' + d.head.map((t, i) => {
     const on = P.sort && P.sort.c === i;
-    return '<th data-c="' + i + '" class="sortable' + (i === 15 ? ' p' : '') + (on ? ' sorted' : '') + '"><span class="ht">' + esc(t) +
+    return '<th data-c="' + i + '" class="sortable' + (i === SI() - 1 ? ' p' : '') + (on ? ' sorted' : '') + '"><span class="ht">' + esc(t) +
       '</span><span class="arr">' + (on ? (P.sort.dir === 'asc' ? '&#9650;' : '&#9660;') : '&#8597;') + '</span></th>';
   }).join('') + '</tr></thead><tbody>';
   if (!view.length) h += '<tr><td colspan="' + d.head.length + '" class="empty">Tidak ada data.</td></tr>';
@@ -998,7 +1074,7 @@ function drawPop() {
     h += '<tr>'; pn++;
     for (let i = 0; i < d.head.length; i++) {
       const c = (i === 0 && d.head[0] === 'No') ? P.page * PAGE + pn : (r[i] == null ? '' : r[i]);
-      if (i === 16) h += '<td><span class="tag ' + (c === 'SIKK' ? 'sikk' : c === 'WO' ? 'wo' : 'none') + '">' + (SRC_TXT[c] || c) + '</span></td>';
+      if (i === SI()) h += '<td><span class="tag ' + (c === 'SIKK' ? 'sikk' : c === 'WO' ? 'wo' : 'none') + '">' + (SRC_TXT[c] || c) + '</span></td>';
       else if (i === 5 && !c) h += '<td class="miss"></td>';
       else h += '<td>' + esc(c) + '</td>';
     }
@@ -1017,14 +1093,15 @@ function openPop(kind) {
   $('pOpen').hidden = !!POP[kind].ba;
   $('pop').hidden = false; drawPop();
 }
-function popExport(kind) {       // export isi popup yang sedang tampil (ikut pencarian dan urutan popup)
+function popExport(kind) {
+  if (!canExp()) return;       // export isi popup yang sedang tampil (ikut pencarian dan urutan popup)
   try {
     const d = scoped(), def = POP[P.kind], br = BR.find(b => b.key === S.cur);
     const head = d.head.slice(), rows = popRows().map((r, ri) => head.map((_, i) => {
       const c = (i === 0 && head[0] === 'No') ? ri + 1 : (r[i] == null ? '' : r[i]);
-      return i === 16 ? (SRC_TXT[c] || c) : c;
+      return i === SI() ? (SRC_TXT[c] || c) : c;
     }));
-    head[16] = 'Sumber Data';
+    head[SI()] = 'Sumber Data';
     const item = { tab: 'pop', title: def.t.replace(/^Berita Acara - /, 'BA - '), head, rows };
     const base = 'SIKK_' + br.name.replace(/\s+/g, '_') + '_' + def.t.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + (periodLabel() ? '_' + periodLabel().replace(/\s+/g, '_') : '') + '_' + stamp();
     if (kind === 'pdf') exportPDF([item], 'cur', base); else exportXLS([item], 'cur', base);
@@ -1040,12 +1117,16 @@ function popToTab() {            // tutup popup dan tampilkan daftar yang sama d
 
 /* ---------- Export PDF & Excel (langsung unduh, tanpa dialog cetak) ---------- */
 const TAB_LABEL = { prev: 'Data Sebelumnya', db: 'Database', out: 'Data Terbaru', nosikk: 'Belum Ada No SIKK', noket: 'Belum Ada Keterangan', both: 'Tanpa No SIKK & Keterangan', sa: SHEET_SA, ba: 'Berita Acara' };
-const TAB_ORDER = ['prev', 'db', 'out', 'nosikk', 'noket', 'both', 'sa', 'ba'];
+const TAB_ORDER_ALL = ['prev', 'db', 'out', 'nosikk', 'noket', 'both', 'sa', 'ba'];
+function canExp() { return !ACC || ACC.x !== false; }
+function allowedBR() { return ACC ? BR.filter(b => ACC.b.includes(b.key)) : BR; }
+function tabOk(t) { return !ACC || ACC.t.includes(t); }
+const TAB_ORDER = TAB_ORDER_ALL.slice();   // dipersempit sesuai akses saat login
 const SRC_TXT = { SIKK: 'SIKK No', WO: 'No WO', NONE: 'Tidak ketemu' };
 const PDF_MAX = 5000;
 
-function exportItem(tab, active) {        // active = ikut filter, pencarian dan urutan tab yang sedang dibuka
-  if (tab === 'ba') { const b = baView(); return { tab, title: TAB_LABEL.ba, head: b.head, rows: b.rows.concat(b.extra ? [['', '', '']].concat(b.extra) : []), pre: b.pre }; }
+function exportItem(tab, active, periksa) {        // active = ikut filter, pencarian dan urutan tab yang sedang dibuka
+  if (tab === 'ba') { let b; BA_LEG = !periksa; try { b = baView(BA_LEG); } finally { BA_LEG = false; } return { tab, title: TAB_LABEL.ba, head: b.head, rows: b.rows.concat(b.extra ? [['', '', '']].concat(b.extra) : []), pre: b.pre }; }
   const keep = S.tab; S.tab = tab;
   try {
     const v = active ? filtered() : curView();
@@ -1053,19 +1134,32 @@ function exportItem(tab, active) {        // active = ikut filter, pencarian dan
     const numNo = head[0] === 'No';
     const rows = v.rows.map((r, ri) => head.map((_, i) => {
       const c = (i === 0 && numNo) ? ri + 1 : (r[i] == null ? '' : r[i]);
-      return (OUTLIKE.includes(tab) && i === 16) ? (SRC_TXT[c] || c) : c;
+      return (OUTLIKE.includes(tab) && i === SI()) ? (SRC_TXT[c] || c) : c;
     }));
-    if (OUTLIKE.includes(tab)) head[16] = 'Sumber Data';
+    if (OUTLIKE.includes(tab)) head[SI()] = 'Sumber Data';
     return { tab, title: TAB_LABEL[tab], head, rows };
   } finally { S.tab = keep; }
 }
 function recheckItem() {         // SIKK No terisi tapi Vhc Out kosong, dan Unit PKB/WO Work In Process (ikut periode yang dipilih)
-  const d = scoped(), head = d.head.slice(); head[16] = 'Sumber Data';
+  const d = scoped(), head = d.head.slice(); head[SI()] = 'Sumber Data';
   const wip = baCfg().lines.findIndex(l => /work\s+in\s+(process|progress)/i.test(l.t));
-  const fmt = r => r.map((x, i) => i === 16 ? (SRC_TXT[x] || x) : (x == null ? '' : x));
+  const fmt = r => r.map((x, i) => i === SI() ? (SRC_TXT[x] || x) : (x == null ? '' : x));
+  const tm = v => { const p = parseTgl(v); return p ? Date.UTC(p.y, p.m - 1, p.d, p.hh || 0, p.mi || 0, p.ss || 0) : null; };
+  const cmpT = (x, y) => (x === y ? 0 : x === null ? 1 : y === null ? -1 : x - y);        // tanggal kosong di bawah
+  const cmpS = (x, y) => { x = String(x == null ? '' : x).trim(); y = String(y == null ? '' : y).trim(); return x === y ? 0 : !x ? 1 : !y ? -1 : x.localeCompare(y, 'id', { sensitivity: 'base' }); };
+  const sorted = (rows, cmp) => rows.map((r, i) => ({ r, i })).sort((a, c) => cmp(a.r, c.r) || a.i - c.i).map(x => x.r);
+  const t1 = sorted(d.out.filter(r => val(r[8]) && !val(r[9]) && !val(r[10])), (a, c) => cmpT(tm(a[7]), tm(c[7])) || cmpS(a[8], c[8]));      // urut SIKK Tgl lalu SIKK No
+  const cfgB = baCfg();
+  // Work In Process = baris WIP di Berita Acara, ditambah baris tanpa Keterangan dan tanpa SIKK No yang di Berita Acara tidak masuk baris Work In Process (Body Repair: Belum terklasifikasi)
+  const isWip = r => { const i = baIdx(r); return i === wip || (i === cfgB.blank && !val(r[12]) && !val(r[8])); };
+  const t2 = sorted(wip < 0 ? [] : d.out.filter(isWip), (a, c) => cmpS(a[5], c[5]) || cmpT(tm(a[1]), tm(c[1])) || cmpS(a[3], c[3]));   // urut Nama Advisor lalu TglWO
+  // bulan berjalan = bulan TglWO paling baru di seluruh data; khusus tabel SIKK No tanpa Vhc Out, TglWO di luar bulan itu dianggap sudah diperiksa
+  let cur = null; const all = S.data[S.cur] && S.data[S.cur].out;
+  if (all) for (const r of all) { const q = parseTgl(r[1]); if (q) { const k = q.y * 12 + q.m; if (cur === null || k > cur) cur = k; } }
+  const oldOf = rows => rows.map(r => { const q = parseTgl(r[1]); return !!q && cur !== null && q.y * 12 + q.m !== cur; });
   return { tab: 'recheck', title: 'Recheck', head, blocks: [
-    { label: 'SIKK No tanpa Vhc Out', rows: d.out.filter(r => val(r[8]) && !val(r[9])).map(fmt) },
-    { label: 'Unit PKB/WO Work In Process', rows: wip < 0 ? [] : d.out.filter(r => baIdx(r) === wip).map(fmt) }
+    { label: 'SIKK No tanpa Vhc Out', rows: t1.map(fmt), old: oldOf(t1) },   // Vhc Out diutamakan; bila kosong, Satpam terisi juga dianggap sudah keluar
+    { label: 'Unit PKB/WO Work In Process', rows: t2.map(fmt) }
   ] };
 }
 /* Export Periksa SIKK: hanya Database, Sheet1 (= Data Terbaru), Per No SIKK, Per Tgl WO, Recheck dan Berita Acara */
@@ -1075,6 +1169,7 @@ function sortedItem(src, tab, title, keyOf) {
   return { tab, title, head: src.head, rows: keys.map((x, n) => { const r = x.r.slice(); r[0] = n + 1; return r; }) };
 }
 async function exportPeriksa() {
+  if (!canExp()) return;
   const b = $('btnPeriksa'), t0 = b.textContent; b.disabled = true; b.textContent = 'Menyiapkan...';
   await new Promise(r => setTimeout(r, 40));
   try {
@@ -1087,9 +1182,34 @@ async function exportPeriksa() {
     perTgl.rows.sort((a, c) => { const x = tm(a[1]), y = tm(c[1]); if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1; return x !== y ? x - y : String(a[3]).localeCompare(String(c[3])); });
     perTgl.rows.forEach((r, n) => { r[0] = n + 1; });
     // Sheet1 dan Per Tgl WO: kolom Keterangan, Fisik SIKK, Tgl Keluar Mobil, Kolom P berupa rumus yang membaca sheet Per No SIKK
-    const lk = { sheet: 'Per No SIKK', n: perSikk.rows.length, cols: [12, 13, 14, 15] };
-    sh.lookup = lk; perTgl.lookup = lk;
-    const items = [db, sh, perSikk, perTgl, recheckItem(), exportItem('ba', false)];
+    const lk = { sheet: 'Per No SIKK', n: perSikk.rows.length, cols: Array.from({ length: SI() - 12 }, (_, i) => 12 + i) };
+    // Otoxpert: kolom Satpam (10) di Sheet1 dan Per Tgl WO juga berupa rumus dari Per No SIKK (Recheck tetap memakai lk)
+    const lkS = S.cur === 'OX' ? { sheet: lk.sheet, n: lk.n, cols: [10].concat(lk.cols) } : lk;
+    sh.lookup = lkS; perTgl.lookup = lkS;
+    const rc = recheckItem(); rc.lookup = lk;
+    { const b0 = rc.blocks[0], keep = b0.rows.map(r => !val(r[12]));      // SIKK No tanpa Vhc Out: hanya yang Keterangannya kosong yang perlu dicek; yang sudah terisi tidak ditampilkan dan tetap utuh di Per No SIKK
+      b0.old = b0.old.filter((_, i) => keep[i]); b0.rows = b0.rows.filter((_, i) => keep[i]).map((r, i) => { r = r.slice(); r[0] = i + 1; return r; }); }
+    // Per No SIKK: baris yang masuk daftar Recheck dikosongkan (Keterangan, Fisik SIKK, Tgl Keluar Mobil, Tgl Pelunasan) untuk diisi;
+    // baris di luar bulan berjalan pada tabel SIKK No tanpa Vhc Out tidak dikosongkan karena sudah dianggap diperiksa
+    const blankWO = new Set();
+    rc.blocks.forEach((bl, bi) => bl.rows.forEach((r, i) => { if (bi === 0 && val(r[12])) return;   // SIKK No tanpa Vhc Out yang Keterangannya sudah terisi: tetap di Per No SIKK (otomatis berstatus Sudah diperiksa)
+      if (!(bl.old && bl.old[i]) && val(r[3])) blankWO.add(String(r[3]).trim()); }));
+    const klSnap = [];      // (tidak dipakai lagi) sel Per No SIKK yang kosong dihitung sebagai Keterangan kosong
+    perSikk.rows.forEach((r, i) => { klSnap[i] = null; if (blankWO.has(String(r[3]).trim())) { for (let c = 12; c < SI() - 1; c++) r[c] = ''; } });
+    const baIt = exportItem('ba', false, true); baIt.rows = baView(true).rows.slice();      // semua baris (termasuk yang 0) karena angkanya berumus dan bisa berubah
+    if (!baIt.rows.some(r => r[1] === 'Belum terklasifikasi')) { const gi = baIt.rows.findIndex(r => r[1] === 'Grand Total'); baIt.rows.splice(gi < 0 ? baIt.rows.length : gi, 0, [baCfg().lines.length + 1, 'Belum terklasifikasi', 0]); }
+    baIt.baF = { n: perSikk.rows.length, col: XLSX_COL(3 + baCfg().ev.length) };     // kolom hasil di sheet Klasifikasi
+    const klIt = { tab: 'klas', title: 'Klasifikasi', head: [], rows: [], n: perSikk.rows.length, snap: klSnap };
+    rc.title = 'Recheck Data';      // sheet sumber; sheet "Recheck" (tampilan) mengambil dari sini dengan rumus
+    const rcvA = { tab: 'recheckview', part: 'A', title: 'Recheck SIKK', src: rc }, rcvB = { tab: 'recheckview', part: 'B', title: 'Recheck WIP', src: rc }, rcvC = { tab: 'recheckview', part: 'C', title: 'Sudah Diperiksa', src: rc };
+    const items = [db, sh, perTgl, perSikk, rcvA, rcvB, rcvC, baIt, klIt, rc];
+    // tanpa kolom Sumber Data, dan kolom P (indeks 15) tanpa garis
+    items.forEach(it => {
+      if (it.tab === 'ba' || it.tab === 'db' || it.tab === 'klas' || it.tab === 'recheckview') return;
+      const si = SI(); it.head = it.head.slice(0, si); it.noBorder = [si - 1];
+      if (it.rows) it.rows = it.rows.map(r => r.slice(0, si));
+      if (it.blocks) it.blocks.forEach(bl => { bl.rows = bl.rows.map(r => r.slice(0, si)); });
+    });
     const base = 'SIKK_' + br.name.replace(/\s+/g, '_') + '_Periksa_SIKK' + (periodLabel() ? '_' + periodLabel().replace(/\s+/g, '_') : '') + '_' + stamp();
     await exportXLS(items, 'all', base);
   } catch (e) { $('note').textContent = 'Gagal export Periksa SIKK: ' + e.message; }
@@ -1109,7 +1229,9 @@ function exportPDF(items, scope, base) {
   items.forEach((it, idx) => {
     if (idx > 0) doc.addPage();
     const cut = it.rows.length > PDF_MAX;
-    const body = cut ? it.rows.slice(0, PDF_MAX) : it.rows;
+    let body = cut ? it.rows.slice(0, PDF_MAX) : it.rows;
+    const isBA = it.tab === 'ba';
+    if (isBA) body = body.map(r => [r[0], r[1], (r[2] === '' || r[2] == null || isNaN(+r[2])) ? (r[2] == null ? '' : r[2]) : fnum(+r[2])]);      // Berita Acara: angka berpemisah ribuan (15.736)
     doc.setFontSize(15); doc.setTextColor(22, 32, 46);
     doc.text('SIKK ' + br.name + ' - ' + it.title, 10, 13);
     doc.setFontSize(9); doc.setTextColor(102, 112, 133);
@@ -1120,6 +1242,8 @@ function exportPDF(items, scope, base) {
       styles: { fontSize: 6.5, cellPadding: 1.1, overflow: 'ellipsize' },
       headStyles: { fillColor: [27, 53, 86], textColor: 255, fontSize: 6.8 },
       alternateRowStyles: { fillColor: [247, 249, 252] },
+      columnStyles: isBA ? { 0: { halign: 'right', cellWidth: 20 }, 2: { halign: 'right', cellWidth: 40 } } : {},
+      didParseCell: isBA ? (d => { if (d.section === 'head' && (d.column.index === 0 || d.column.index === 2)) d.cell.styles.halign = 'right'; }) : undefined,
       margin: { left: 10, right: 10, top: 14, bottom: 12 }
     });
   });
@@ -1134,6 +1258,128 @@ function exportPDF(items, scope, base) {
 /* Export Excel yang memuat Berita Acara: ditulis dengan ExcelJS supaya tampilannya sama dengan sheet "Hasil" di Excel
    (Times New Roman judul, header abu-abu, Arial 10 isi, garis tipis, Grand Total digabung A:B dengan rumus SUM). */
 function XLSX_COL(c) { let n = c + 1, s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+const ARIAL_W = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];   // lebar huruf Arial (per 1000 em) untuk karakter ASCII 32..126
+function xlFit(head, rows) {       // lebar kolom = teks terpanjang di kolom itu (judul maupun isi), tanpa kelebihan
+  const px = (t, k) => { let n = 0; for (const ch of String(t)) { const c = ch.charCodeAt(0); n += (c >= 32 && c <= 126 ? ARIAL_W[c - 32] : 640) / 1000 * 13.33; } return n * k; };   // piksel pada Arial 10
+  return head.map((h, c) => {
+    let m = px(h == null ? '' : h, 1.1);                      // judul tebal sedikit lebih lebar
+    for (const r of rows) { const v = r[c]; if (v == null || v === '') continue; const l = px(v, 1); if (l > m) m = l; }
+    const hn = String(h == null ? '' : h).trim();
+    const lo = /^(sikk tgl|vhc out)$/i.test(hn) ? 21 : /^(tglwo|tgl keluar mobil|tgl pelunasan)$/i.test(hn) ? 12 : 6;   // kolom tanggal minimal muat formatnya
+    return Math.min(160, Math.max(lo, Math.ceil(m / 7 + 1.3)));
+  });
+}
+/* Berita Acara berumus (Export Periksa SIKK): sheet bantu "Klasifikasi" mengulang aturan baIdx dengan rumus Excel,
+   sehingga angka Berita Acara dihitung ulang otomatis begitu Per No SIKK diisi/diubah.
+   a = frasa di teks Keterangan (spasi sudah dirapikan); w = kata utuh (\b); e = frasa yang harus berakhir di batas kata. */
+const XL_KW = {
+  AM: { 1: { a: ['ths tidak masuk'] }, 2: { a: ['pecah billing', 'pecahbilling', 'penambahan pengerjaan'] }, 3: { a: ['sikk manual'] }, 4: { a: ['work in process', 'work in progress'], w: ['wip'] },
+        5: { a: ['batal'] }, 6: { a: ['claim twc', 'claimtwc', 'klaim twc', 'klaimtwc', 'mobil baru'] }, 7: { a: ['komple', 'kompla'] }, 8: { a: ['pengganti'] }, 9: { a: ['body repair', 'bodyrepair', 'sikk bp'] },
+        10: { a: ['car wash', 'carwash'] }, 11: { a: ['fiktif'] }, 12: { w: ['pso'] }, 13: { a: ['keluar tanpa sikk'] } },
+  PF: { 1: { a: ['ths tidak masuk'] }, 2: { a: ['pecah billing', 'pecahbilling', 'penambahan pengerjaan'] }, 3: { a: ['sikk body repair'] }, 4: { a: ['work in process', 'work in progress'], w: ['wip'] },
+        5: { a: ['tagihan body repair', 'tagihan bp'] }, 6: { a: ['batal'] }, 7: { a: ['kupon'] }, 8: { a: ['klaim service'] }, 9: { a: ['sikk manual'] }, 10: { a: ['inventaris'] }, 11: { a: ['sparepart'] }, 12: { a: ['keluar tanpa sikk'] } },
+  BP: { 1: { a: ['work in process', 'work in progress'], w: ['wip'] }, 2: { a: ['pecah billing', 'pecahbilling'] }, 3: { gr: true }, 4: { a: ['sikk manual', 'adam malik'] }, 5: { a: ['mobil baru'] }, 6: { a: ['inventaris'] },
+        7: { a: ['pembelian sparepart', 'tidak bawa mobil'] }, 8: { a: ['batal'] }, 9: { e: ['tagihan vendor', 'tagihan sa'] }, 10: { a: ['keluar tanpa sikk'] }, 11: { a: ['asuransi tlo'] } },
+  OX: { 1: { a: ['work in process', 'work in progress'], w: ['wip'] }, 2: { a: ['car wash', 'carwash', 'klaim free'] }, 3: { a: ['batal'] } }
+};
+function xlKlas(ws, it) {      // sheet bantu Klasifikasi: baris sejajar dengan sheet Per No SIKK (baris 8 dst)
+  const cfg = baCfg(), kw = XL_KW[S.cur] || {}, n = it.n, PS = "'Per No SIKK'!";
+  const CL = c => XLSX_COL(c - 1);
+  const evs = cfg.ev, kcol = i => 4 + i;                 // kolom posisi pertama = D
+  const cls = 4 + evs.length;
+  const q = s => '"' + s.replace(/"/g, '""') + '"';
+  ws.getCell('A1').value = 'KLASIFIKASI BERITA ACARA (sheet bantu, jangan dihapus)'; ws.getCell('A1').font = { name: 'Arial', size: 12, bold: true };
+  ws.getCell('A2').value = 'Dibaca dari sheet Per No SIKK (SIKK No, Keterangan, Advisor). Kolom ' + CL(cls) + ' = nomor baris Berita Acara (0 = Cetak SIKK, -1 = belum terklasifikasi). Berita Acara menghitung dari kolom ini.';
+  ws.getCell('A2').font = { name: 'Arial', size: 10 };
+  const heads = ['No WO', 'Teks Keterangan', 'Teks (tanda baca jadi spasi)'].concat(evs.map(i => 'Posisi: ' + cfg.lines[i].t), ['Baris Berita Acara']);
+  heads.forEach((h, c) => { const x = ws.getCell(7, c + 1); x.value = h; x.font = { name: 'Arial', size: 10, bold: true }; x.alignment = { wrapText: true, vertical: 'top' }; });
+  ws.getColumn(1).width = 22; ws.getColumn(2).width = 40; ws.getColumn(3).width = 40; for (let c = 4; c <= cls; c++) ws.getColumn(c).width = c === cls ? 18 : 16;
+  const punct = ['.', ',', ';', ':', '(', ')', '[', ']', '/', '-', '_', "'", '"', '+', '*', '&', '%', '#', '!', '?', '=', '<', '>', '|', '\\', '@', '~', '^', '{', '}'];
+  const idxArr = '{' + evs.join(',') + '}';
+  for (let k = 0; k < n; k++) {
+    const r = 8 + k, I = PS + 'I' + r, D = PS + 'D' + r;
+    const M = it.snap && it.snap[k] != null ? 'IF(TRIM(' + PS + 'M' + r + ')="",' + q(it.snap[k]) + ',' + PS + 'M' + r + ')' : PS + 'M' + r;   // isi sel; bila baris Recheck masih kosong, pakai Keterangan asli
+    ws.getCell(r, 1).value = { formula: 'IF(' + D + '="","",' + D + ')' };
+    let inner = M;
+    ['CHAR(10)', 'CHAR(13)', 'CHAR(9)', 'CHAR(160)'].forEach(ch => { inner = 'SUBSTITUTE(' + inner + ',' + ch + '," ")'; });
+    ws.getCell(r, 2).value = { formula: '" "&LOWER(TRIM(' + inner + '))&" "' };
+    let pc = '$B' + r; punct.forEach(ch => { pc = 'SUBSTITUTE(' + pc + ',' + q(ch) + '," ")'; });
+    ws.getCell(r, 3).value = { formula: pc };
+    evs.forEach((li, j) => {
+      const d = kw[li] || {}, parts = [];
+      (d.a || []).forEach(f => parts.push('IFERROR(SEARCH(' + q(f) + ',$B' + r + '),1E9)'));
+      (d.w || []).forEach(f => parts.push('IFERROR(SEARCH(' + q(' ' + f + ' ') + ',$C' + r + ')+1,1E9)'));
+      (d.e || []).forEach(f => parts.push('IFERROR(SEARCH(' + q(f + ' ') + ',$C' + r + '),1E9)'));
+      if (d.gr) parts.push('IFERROR(SEARCH("sikk gr",SUBSTITUTE($B' + r + ',"sikk gr adam","xxxxxxxxxxxx")),1E9)');
+      ws.getCell(r, kcol(j)).value = { formula: parts.length ? (parts.length > 1 ? 'MIN(' + parts.join(',') + ')' : parts[0]) : '1E9' };
+    });
+    const rng = '$' + CL(kcol(0)) + r + ':$' + CL(kcol(evs.length - 1)) + r;
+    const thsC = cfg.ths ? 'ISNUMBER(SEARCH(' + q(cfg.ths.source.replace(/\\s\+/g, ' ')) + ',TRIM(' + PS + 'E' + r + '&" "&' + PS + 'F' + r + ')))' : 'FALSE';
+    ws.getCell(r, cls).value = { formula: 'IF(' + D + '="","",IF(TRIM(' + I + ')<>"",0,IF(TRIM(' + M + ')="",' + (cfg.ths ? 'IF(' + thsC + ',' + cfg.thsLine + ',-1)' : '-1') + ',IF(MIN(' + rng + ')>=1E9,-1,INDEX(' + idxArr + ',MATCH(MIN(' + rng + '),' + rng + ',0))))))' };
+  }
+  ws.views = [{ state: 'frozen', ySplit: 7 }];
+  return CL(cls);
+}
+function xlPick(lk, c, row) {      // INDEX/MATCH ke sheet Per No SIKK berdasarkan No WO (kolom D) baris ini
+  const L = XLSX_COL(c), rg = "'" + lk.sheet + "'!";
+  return 'INDEX(' + rg + '$' + L + '$8:$' + L + '$' + (7 + lk.n) + ',MATCH($D' + row + ',' + rg + '$D$8:$D$' + (7 + lk.n) + ',0))';
+}
+function recheckPrep(it) {      // Status Periksa menempati kolom P (Otoxpert: Q); Kolom P (catatan) bergeser satu kolom ke kanan. Keduanya tanpa garis
+  if (it.prepped) return; it.prepped = true; it.stIdx = -1;
+  if (it.lookup) {
+    const k = it.head.length - 1; it.stIdx = k;
+    it.head = it.head.slice(0, k).concat(['Status Periksa', it.head[k]]);
+    it.blocks.forEach(bl => { bl.rows = bl.rows.map(r => r.slice(0, k).concat(['', r[k]])); });
+    it.noBorder = [k, k + 1];
+  }
+}
+/* Sheet "Recheck" (Export Periksa SIKK): tabel Belum diperiksa (SIKK No tanpa Vhc Out, Work In Process) dan di bawahnya satu tabel Sudah diperiksa.
+   Isinya diambil dengan rumus dari sheet sumber "Recheck Data", jadi baris berpindah sendiri begitu Per No SIKK diisi. */
+function xlRecheckView(ws, vi) {
+  const it = vi.src; recheckPrep(it);
+  const THIN = { style: 'thin', color: { argb: 'FF000000' } }, BOX = { top: THIN, left: THIN, bottom: THIN, right: THIN };
+  const YEL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
+  const F10 = { name: 'Arial', size: 10 }, F10B = { name: 'Arial', size: 10, bold: true };
+  const nc = it.head.length, st = it.stIdx, hasHead = it.head.map(h => !(h === '' || h == null));
+  const DT = /^(tglwo|tgl keluar mobil|tgl pelunasan)$/i, DTT = /^(sikk tgl|vhc out)$/i;
+  const fmts = it.head.map((h, c) => { const hn = String(h).trim(); return DT.test(hn) ? 'dd/mm/yyyy' : DTT.test(hn) ? 'dd/mm/yyyy  hh:mm:ss' : ((it.lookup && c !== st && it.lookup.cols.includes(c > st ? c - 1 : c) && (c > st ? c - 1 : c) >= 14) ? 'dd/mm/yyyy' : null); });
+  const FW = xlFit(it.head, [].concat(...it.blocks.map(b => b.rows)));
+  FW.forEach((w, c) => { ws.getColumn(c + 1).width = w; });
+  const n1 = it.blocks[0].rows.length, n2 = it.blocks[1].rows.length;
+  const SRC = "'Recheck Data'!";
+  const s1 = 5, e1 = 4 + n1, s2 = 10 + n1, e2 = 9 + n1 + n2;
+  const rk = (col, a, b) => SRC + '$' + col + '$' + a + ':$' + col + '$' + b;
+  const RB = XLSX_COL(nc + 2), RD = XLSX_COL(nc + 3);                                 // kolom peringkat di sheet sumber
+  const HS = nc + 3, hs = XLSX_COL(HS - 1);                                           // kolom bantu (disembunyikan): posisi baris sumber
+  ws.getColumn(HS).hidden = true;
+  const bordCols = []; for (let c = 0; c < nc; c++) if (hasHead[c] && !(it.noBorder || []).includes(c)) bordCols.push(c);
+  // satu tabel per sheet: judul dan kepala tabel tulisan biasa, isi diambil dari sheet "Recheck Data"; baris yang sudah diperiksa hilang dari bagian bawah tabel
+  const part = vi.part, n = part === 'A' ? n1 : part === 'B' ? n2 : n1 + n2;
+  const title = part === 'A' ? it.blocks[0].label + ' - belum diperiksa' : part === 'B' ? it.blocks[1].label + ' - belum diperiksa' : 'Sudah diperiksa';
+  const posF = k => part === 'A' ? 'MATCH(' + k + ',' + rk(RB, s1, e1) + ',0)' : part === 'B' ? 'MATCH(' + k + ',' + rk(RB, s2, e2) + ',0)+' + (s2 - s1) : 'MATCH(' + k + ',' + rk(RD, s1, e2) + ',0)';
+  ws.getCell('A1').value = title.toUpperCase(); ws.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
+  it.head.forEach((h, c) => {
+    if (!hasHead[c]) return;
+    const x = ws.getCell(3, c + 1); x.value = h; x.font = F10B; x.alignment = { horizontal: 'center', vertical: 'top' };
+    if (!(it.noBorder || []).includes(c)) { x.fill = YEL; x.border = BOX; }
+  });
+  for (let k = 1; k <= n; k++) {
+    const r = 3 + k;
+    ws.getCell(hs + r).value = { formula: 'IFERROR(' + posF(k) + ',"")' };
+    for (let c = 0; c < nc; c++) {
+      if (!hasHead[c]) continue;
+      const col = rk(XLSX_COL(c), s1, e2);
+      const f = 'IF($' + hs + r + '="","",' + (c === 0 ? k : 'IF(INDEX(' + col + ',$' + hs + r + ')="","",INDEX(' + col + ',$' + hs + r + '))') + ')';
+      const x = ws.getCell(r, c + 1); x.value = { formula: f }; x.font = c === st ? F10B : F10; x.alignment = { vertical: 'top' };
+      if (fmts[c]) x.numFmt = fmts[c];
+    }
+  }
+  if (n) {
+    bordCols.forEach(c => ws.addConditionalFormatting({ ref: XLSX_COL(c) + '4:' + XLSX_COL(c) + (3 + n), rules: [{ type: 'expression', formulae: ['$' + hs + '4<>""'], priority: 1, style: { border: BOX } }] }));
+    ws.addConditionalFormatting({ ref: XLSX_COL(st) + '4:' + XLSX_COL(st) + (3 + n), rules: [{ type: 'cellIs', operator: 'equal', formulae: ['"Sudah diperiksa"'], priority: 2, style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFEBF1DE' } } } }] });
+  }
+  ws.views = [{ state: 'frozen', ySplit: 3 }];
+}
 function xlRecheck(ws, it) {      // satu sheet berisi dua tabel (SIKK No tanpa Vhc Out, lalu Work In Process) dengan jarak di antaranya
   const THIN = { style: 'thin', color: { argb: 'FF000000' } }, BOX = { top: THIN, left: THIN, bottom: THIN, right: THIN };
   const YEL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFF00' } };
@@ -1141,9 +1387,12 @@ function xlRecheck(ws, it) {      // satu sheet berisi dua tabel (SIKK No tanpa 
   const W = { AM: [8.7, 17.5, 18.4, 23.5, 8.4, 23.5, 41.3, 18.8, 19.1, 18.8, 27.2, 8.1, 16, 27.6, 14.9, 13.1, 14],
               PF: [8.7, 17.5, 18.4, 23.5, 8.4, 23.5, 41.3, 18.8, 19.1, 18.8, 27.2, 8.1, 16, 27.6, 14.9, 13.1, 14],
               BP: [8.7, 16.4, 17.4, 22.5, 10.1, 20.8, 40.9, 18.8, 19.1, 18.8, 27.2, 8.1, 60, 25.9, 14.9, 13.1, 14],
-              OX: [8.7, 16.4, 17.4, 19, 7, 35.2, 42.4, 18.8, 19.4, 7.3, 11.9, 8.5, 84.5, 31.6, 14.9, 13.1, 14] }[S.cur] || [];
+              OX: [8.7, 16.4, 17.4, 19, 7, 35.2, 42.4, 18.8, 19.4, 7.3, 11.9, 8.5, 84.5, 31.6, 14.9, 14.9, 13.1, 14] }[S.cur] || [];
+  recheckPrep(it); const stIdx = it.stIdx;
+  const sc = c => (stIdx >= 0 && c > stIdx) ? c - 1 : c;      // kolom asal di sheet Per No SIKK
   const nc = it.head.length, hasHead = it.head.map(h => !(h === '' || h == null));
-  it.head.forEach((h, c) => { ws.getColumn(c + 1).width = W[c] || 14; });
+  const FW = xlFit(it.head, [].concat(...it.blocks.map(b => b.rows)));
+  it.head.forEach((h, c) => { ws.getColumn(c + 1).width = FW[c]; });
   const DT = /^(tglwo|tgl keluar mobil|tgl pelunasan)$/i, DTT = /^(sikk tgl|vhc out)$/i;
   const colFmt = it.head.map(h => { const hn = String(h).trim(); return DT.test(hn) ? 'dd/mm/yyyy' : DTT.test(hn) ? 'dd/mm/yyyy  hh:mm:ss' : null; });
   ws.getCell('A1').value = 'RECHECK'; ws.getCell('A1').font = { name: 'Arial', size: 14, bold: true };
@@ -1154,11 +1403,25 @@ function xlRecheck(ws, it) {      // satu sheet berisi dua tabel (SIKK No tanpa 
     r++;
     it.head.forEach((h, c) => {
       if (!hasHead[c]) return;
-      const x = ws.getCell(r, c + 1); x.value = h; x.font = F10B; x.fill = YEL; x.alignment = { horizontal: 'center', vertical: 'top' }; x.border = BOX;
+      const x = ws.getCell(r, c + 1); x.value = h;
+      if ((it.noBorder || []).includes(c)) { x.font = F10B; x.alignment = { horizontal: 'center', vertical: 'top' }; return; }
+      x.font = F10B; x.fill = YEL; x.alignment = { horizontal: 'center', vertical: 'top' }; x.border = BOX;
     });
+    const rStart = r + 1;
     bl.rows.forEach((row, ri) => {
       r++;
+      // Keterangan, Fisik SIKK, Tgl Keluar Mobil (dan Tgl Pelunasan bila ada) dikosongkan di Recheck; baru terisi bila diubah di sheet Per No SIKK
+      const noteSrc = it.lookup ? Math.max(...it.lookup.cols) : -1;
+      const isEdit = c => it.lookup && c !== stIdx && it.lookup.cols.includes(sc(c)) && sc(c) !== noteSrc;
+      const litOf = raw => {
+        const t = String(raw == null ? '' : raw).trim(), q = typeof raw === 'string' ? parseTgl(t) : null;
+        if (q) return { num: true, lit: String(Date.UTC(q.y, q.m - 1, q.d, q.hh || 0, q.hh != null ? q.mi : 0, q.hh != null ? (q.ss || 0) : 0) / 86400000 + 25569) };
+        return { num: false, lit: '"' + t.replace(/"/g, '""') + '"' };
+      };
+      // sel di Per No SIKK untuk baris Recheck dikosongkan saat export, jadi terisi apa pun (termasuk teks yang sama dengan isi lama) = sudah diperiksa
+      const chg = c => { const pk = xlPick(it.lookup, sc(c), r), L = litOf(row[c]); return L.num ? '(' + pk + '<>"")' : '(TRIM(' + pk + ')<>"")'; };
       for (let c = 0; c < nc; c++) {
+        if (c === stIdx) continue;                          // diisi rumus Status Periksa di bawah
         let v = row[c];
         if (v === '' || v == null) v = null;
         else if (c === 0) v = ri + 1;
@@ -1168,14 +1431,47 @@ function xlRecheck(ws, it) {      // satu sheet berisi dua tabel (SIKK No tanpa 
         }
         if (v === null && !hasHead[c]) continue;
         const x = ws.getCell(r, c + 1);
-        if (v !== null) x.value = v;
-        x.font = F10; x.alignment = TOP; if (hasHead[c]) x.border = BOX;
-        if (colFmt[c] && v instanceof Date) x.numFmt = colFmt[c];
+        const old = !!(bl.old && bl.old[ri]);
+        if (isEdit(c) && old) {      // di luar bulan berjalan: ikut keterangan sebelumnya (isi apa adanya)
+          if (v !== null) x.value = v;
+        } else if (isEdit(c)) {      // menampilkan isi saat export; bila diubah di Per No SIKK, berganti ke isi barunya
+          const SL = litOf(row[c]).lit;      // isi saat export tetap tampil; berganti ke isi baru bila Per No SIKK diubah
+          x.value = { formula: 'IF($D' + r + '="","",IFERROR(IF(' + chg(c) + ',' + xlPick(it.lookup, sc(c), r) + ',' + SL + '),' + SL + '))', result: v === null ? '' : (v instanceof Date ? v.getTime() / 86400000 + 25569 : v) };
+        } else if (it.lookup && it.lookup.cols.includes(sc(c))) {      // Kolom P (catatan): selalu tampil, mengikuti Per No SIKK
+          const pk = xlPick(it.lookup, sc(c), r);
+          x.value = { formula: 'IF($D' + r + '="","",IFERROR(IF(' + pk + '="","",' + pk + '),""))', result: v === null ? '' : (v instanceof Date ? v.getTime() / 86400000 + 25569 : v) };
+        } else if (v !== null) x.value = v;
+        x.font = F10; x.alignment = TOP; if (hasHead[c] && !(it.noBorder || []).includes(c)) x.border = BOX;
+        if (colFmt[c]) x.numFmt = colFmt[c];                  // kolom tanggal: format mengikuti judul kolom, juga untuk sel yang nanti Anda isi
+        else if (it.lookup && sc(c) >= 14 && it.lookup.cols.includes(sc(c))) x.numFmt = 'dd/mm/yyyy';
+        else if (v instanceof Date) x.numFmt = (v.getUTCHours() || v.getUTCMinutes() || v.getUTCSeconds()) ? 'dd/mm/yyyy  hh:mm:ss' : 'dd/mm/yyyy';
+      }
+      if (it.lookup) {      // tanda: Keterangan di Per No SIKK sudah terisi dan berbeda dari isi saat diexport = sudah diperiksa
+        const x = ws.getCell(r, stIdx + 1);
+        const conds = []; for (let c = 0; c < nc; c++) if (isEdit(c)) conds.push(chg(c));
+        if (bl.old && bl.old[ri]) x.value = 'Sudah diperiksa';      // di luar bulan berjalan: otomatis dianggap sudah diperiksa
+        else x.value = { formula: 'IF($D' + r + '="","",IFERROR(IF(OR(' + conds.join(',') + '),"Sudah diperiksa",""),""))', result: '' };
+        x.font = F10B; x.alignment = TOP;
       }
     });
+    if (it.lookup && bl.rows.length) {       // tulisan "Sudah diperiksa" diberi warna hijau muda
+      const L = ws.getColumn(stIdx + 1).letter;
+      ws.addConditionalFormatting({ ref: L + rStart + ':' + L + (rStart + bl.rows.length - 1), rules: [{ type: 'cellIs', operator: 'equal', formulae: ['"Sudah diperiksa"'], priority: 1, style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFEBF1DE' } } } }] });
+    }
+    if (it.lookup && bl.rows.length) {       // kolom bantu (disembunyikan): peringkat baris belum diperiksa / sudah diperiksa, dipakai sheet "Recheck"
+      const PS = XLSX_COL(stIdx), kb = nc + 3, kd = nc + 4, n = bl.rows.length;
+      ws.getColumn(kb).hidden = true; ws.getColumn(kd).hidden = true;
+      for (let i = 0; i < n; i++) {
+        const rr = rStart + i, st = PS + rr;
+        ws.getCell(rr, kb).value = { formula: 'IF(' + st + '="",SUMPRODUCT(--(' + PS + '$' + rStart + ':' + st + '="")),"")' };
+        ws.getCell(rr, kd).value = { formula: 'IF(' + st + '<>"",' + (bi === 0 ? '' : '$' + XLSX_COL(kd - 1) + '$1+') + 'SUMPRODUCT(--(' + PS + '$' + rStart + ':' + st + '<>"")),"")' };
+      }
+      if (bi === 0) ws.getCell(1, kd).value = { formula: 'SUMPRODUCT(--(' + PS + '$' + rStart + ':' + PS + (rStart + n - 1) + '<>""))' };      // jumlah sudah diperiksa di tabel 1
+    }
     r++;
   });
-  ws.views = [{ state: 'frozen', ySplit: 1 }];
+  if (it.lookup && it.blocks[0].rows.length === 0) ws.getCell(1, nc + 4).value = 0;
+  ws.views = [{ state: 'frozen', ySplit: 4 }];             // beku sampai baris judul kolom pertama
 }
 async function exportXLSX(items, scope, base) {
   const wb = new ExcelJS.Workbook();
@@ -1185,6 +1481,8 @@ async function exportXLSX(items, scope, base) {
   items.forEach(it => {
     const ws = wb.addWorksheet(String(it.title).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31));
     if (it.tab === 'recheck') { xlRecheck(ws, it); return; }
+    if (it.tab === 'klas') { xlKlas(ws, it); return; }
+    if (it.tab === 'recheckview') { xlRecheckView(ws, it); return; }
     if (it.pre) {
       ws.getColumn(1).width = 9.18; ws.getColumn(2).width = 81.27; ws.getColumn(3).width = 19.45;
       ws.mergeCells('A2:C2');
@@ -1202,6 +1500,7 @@ async function exportXLSX(items, scope, base) {
         const row = 7 + i;
         const a = ws.getCell(row, 1), b = ws.getCell(row, 2), c = ws.getCell(row, 3);
         a.value = r[0] === '' ? null : +r[0]; b.value = r[1]; c.value = +r[2];
+        if (it.baF) { const cl = it.baF.col; c.value = { formula: 'COUNTIF(Klasifikasi!$' + cl + '$8:$' + cl + '$' + (7 + it.baF.n) + ',' + (r[1] === 'Belum terklasifikasi' ? -1 : i) + ')', result: +r[2] }; }
         [a, b, c].forEach(x => { x.font = { name: 'Arial', size: 10 }; x.alignment = { vertical: 'top' }; x.border = BOX; });
         c.numFmt = ACC;
       });
@@ -1236,14 +1535,16 @@ async function exportXLSX(items, scope, base) {
     it.head.forEach((h, c) => {
       if (h === '' || h == null) return;                  // kolom tanpa judul: polos
       const x = ws.getCell(r0, c + 1); x.value = h;
+      if ((it.noBorder || []).includes(c)) { x.font = F10B; x.alignment = { horizontal: 'center', vertical: 'top' }; return; }   // tanpa warna dan garis
       x.font = F10B; x.fill = YEL; x.alignment = { horizontal: 'center', vertical: 'top' }; x.border = BOX;
     });
     const W1 = { AM: [8.7, 17.5, 18.4, 23.5, 8.4, 23.5, 41.3, 18.8, 19.1, 18.8, 27.2, 8.1, 16, 27.6, 14.9, 13.1, 14],
                  PF: [8.7, 17.5, 18.4, 23.5, 8.4, 23.5, 41.3, 18.8, 19.1, 18.8, 27.2, 8.1, 16, 27.6, 14.9, 13.1, 14],
                  BP: [8.7, 16.4, 17.4, 22.5, 10.1, 20.8, 40.9, 18.8, 19.1, 18.8, 27.2, 8.1, 60, 25.9, 14.9, 13.1, 14],
-                 OX: [8.7, 16.4, 17.4, 19, 7, 35.2, 42.4, 18.8, 19.4, 7.3, 11.9, 8.5, 84.5, 31.6, 14.9, 13.1, 14] }[S.cur] || [];
+                 OX: [8.7, 16.4, 17.4, 19, 7, 35.2, 42.4, 18.8, 19.4, 7.3, 11.9, 8.5, 84.5, 31.6, 14.9, 14.9, 13.1, 14] }[S.cur] || [];
     const WDB = [8.7, 16.4, 17.4, 19, 7, 35.2, 42.4, 18.8, 19.4, 7.3, 7, 8.1];
-    it.head.forEach((h, c) => { ws.getColumn(c + 1).width = lay === 'db' ? (WDB[c] || 12) : lay === 'sheet1' ? (W1[c] || 14) : Math.min(40, Math.max(12, String(h).length + 4)); });
+    const FW = xlFit(it.head, it.rows);
+    it.head.forEach((h, c) => { ws.getColumn(c + 1).width = FW[c]; });
     const numCols = []; it.head.forEach((h, c) => { if (String(h).trim() === 'No') numCols.push(c); });
     const INFO = /^\s*jumlah\s+(wo|sikk|vehicle\s*out)\b/i;
     // gaya dipasang per sel data saja (bukan per kolom) supaya baris kosong dan baris judul tidak ikut bergaris
@@ -1269,8 +1570,10 @@ async function exportXLSX(items, scope, base) {
           const pick = 'INDEX(' + rg + '$' + L + '$8:$' + L + '$' + (7 + it.lookup.n) + ',MATCH($D' + (r0 + 1 + ri) + ',' + rg + '$D$8:$D$' + (7 + it.lookup.n) + ',0))';
           x.value = { formula: 'IF($D' + (r0 + 1 + ri) + '="","",IFERROR(IF(' + pick + '="","",' + pick + '),""))', result: v === null ? '' : (v instanceof Date ? v.getTime() / 86400000 + 25569 : v) };
         } else if (v !== null) x.value = v;
-        x.font = F10; x.alignment = TOP; if (hasHead[c]) x.border = BOX;
-        if (colFmt[c] && v instanceof Date) x.numFmt = colFmt[c];
+        x.font = F10; x.alignment = TOP; if (hasHead[c] && !(it.noBorder || []).includes(c)) x.border = BOX;
+        if (colFmt[c]) x.numFmt = colFmt[c];                  // kolom tanggal: format mengikuti judul kolom, juga untuk sel yang nanti Anda isi
+        else if (it.lookup && c >= 14 && it.lookup.cols.includes(c)) x.numFmt = 'dd/mm/yyyy';   // hasil rumus dari Per No SIKK: tanggal tetap tampil DD/MM/YYYY
+        else if (v instanceof Date) x.numFmt = (v.getUTCHours() || v.getUTCMinutes() || v.getUTCSeconds()) ? 'dd/mm/yyyy  hh:mm:ss' : 'dd/mm/yyyy';
       }
     });
     const dInfo = (S.data[S.cur] || {}).info;                // baris penjelasan "Jumlah WO/SIKK/Vehicle Out" seperti di bawah sheet Excel
@@ -1289,7 +1592,7 @@ function exportXLS(items, scope, base) {
   if (typeof ExcelJS !== 'undefined') return exportXLSX(items, scope, base);
   if (typeof XLSX === 'undefined') throw new Error('Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
   const wb = XLSX.utils.book_new();
-  items.filter(it => it.tab !== 'recheck').forEach(it => {
+  items.filter(it => it.tab !== 'recheck' && it.tab !== 'klas' && it.tab !== 'recheckview').forEach(it => {
     const off = it.pre ? it.pre.length + 1 : 0;   // baris judul di atas tabel (Berita Acara)
     const ws = XLSX.utils.aoa_to_sheet((it.pre ? it.pre.map(x => [x]).concat([[]]) : []).concat([it.head], it.rows));
     // sel kosong benar-benar dikosongkan (teks "" dihitung Excel sebagai terisi saat kolom di-blok)
@@ -1317,6 +1620,7 @@ function exportXLS(items, scope, base) {
 
 let pendingKind = null;
 function openExport(kind) {
+  if (!canExp()) return;
   const d = scoped(); if (!d || !d.out) return;
   pendingKind = kind;
   $('mTitle').textContent = kind === 'pdf' ? 'Export PDF' : 'Export Excel';
@@ -1350,7 +1654,10 @@ async function doExport() {
 
 /* ---------- Event ---------- */
 $('nav').addEventListener('click', e => {
+  const ub = e.target.closest('button[data-u]');
+  if (ub) { if (ADM) showUsers(true); return; }
   const b = e.target.closest('button[data-k]'); if (!b) return;
+  if (usrOn) showUsers(false);
   S.cur = b.dataset.k; S.tab = 'out'; S.page = 0; S.sort = {}; S.year = ''; S.month = '';
   $('q').value = ''; $('fSrc').value = ''; $('fAdv').value = ''; $('fP').value = '';
   render();
@@ -1442,6 +1749,124 @@ function sendLoginNotif(nama, cabang, pwTyped, loc){
   });
 }
 
+/* ---------- Kelola User (akun login lewat Apps Script + sheet "User") ---------- */
+const URL_USER = 'https://script.google.com/macros/s/AKfycbzZXA3LIF9212BCu4F2ZU5PlbcjkbbPuGY2o0ON8aNa5X_5Fs96q88OaVVPqUwYdNbbmw/exec';   // isi dengan URL aplikasi web (berakhiran /exec) dari Code_KelolaUser_SIKK.gs setelah diterapkan
+const ADMIN_USER = 'rudi zhang';   // harus sama dengan NAMA_ADMIN di skrip (huruf kecil)
+const CAB_OPT = [['am', 'GR Adam Malik', 'AM'], ['pf', 'GR Flamboyan', 'PF'], ['bp', 'Body Repair', 'BP'], ['ox', 'Otoxpert', 'OX']];
+const TAB_OPT = [['prev', 'Data Sebelumnya'], ['db', 'Database'], ['out', 'Data Terbaru'], ['nosikk', 'Belum Ada No SIKK'], ['noket', 'Belum Ada Keterangan'], ['both', 'Tanpa No SIKK & Keterangan'], ['sa', 'Data SA'], ['ba', 'Berita Acara']];
+let usrOn = false;
+function usrNorm(n) { return String(n || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+function parseAkses(a) {
+  a = String(a || ''); if (!a) return null;
+  const m = a.split('|'); if (m.length < 2) return { b: [], t: [], x: true };
+  return { b: m[0].split(',').filter(Boolean).map(x => x.toUpperCase()), t: m[1].split(',').filter(Boolean), x: m[2] !== 'noexp' };
+}
+function usrCall(params) {
+  return new Promise((resolve, reject) => {
+    if (!URL_USER) { reject(new Error('URL_USER belum diisi.')); return; }
+    const cb = '_ucb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+    const sc = document.createElement('script'); let done = false;
+    const end = () => { clearTimeout(tm); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (sc.parentNode) sc.parentNode.removeChild(sc); };
+    const tm = setTimeout(() => { if (!done) { done = true; end(); reject(new Error('Server tidak merespons.')); } }, 20000);
+    window[cb] = d => { if (done) return; done = true; end(); resolve(d || { ok: false, msg: 'Respons kosong.' }); };
+    sc.onerror = () => { if (!done) { done = true; end(); reject(new Error('Tidak bisa menghubungi server.')); } };
+    sc.src = URL_USER + '?' + Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&') + '&callback=' + cb;
+    document.body.appendChild(sc);
+  });
+}
+function applyAccess() {
+  TAB_ORDER.length = 0; TAB_ORDER_ALL.filter(tabOk).forEach(t => TAB_ORDER.push(t));
+  const brs = allowedBR();
+  if (brs.length && !brs.some(b => b.key === S.cur)) S.cur = brs[0].key;
+  S.tab = tabOk('out') ? 'out' : (TAB_ORDER[0] || 'out');
+  usrOn = false;
+}
+function showUsers(on) {
+  usrOn = !!on;
+  document.querySelector('main').hidden = usrOn; $('usrView').hidden = !usrOn;
+  render();
+  if (usrOn) { buildChecks('uCab', 'uTab', null); loadUsers(); }
+}
+function buildChecks(cabId, tabId, akses) {
+  const a = parseAkses(akses), all = !a;
+  $(cabId).innerHTML = '<b>Cabang:</b>' + CAB_OPT.map(c => '<label><input type="checkbox" value="' + c[0] + '"' + (all || a.b.includes(c[2]) ? ' checked' : '') + '> ' + esc(c[1]) + '</label>').join('');
+  $(tabId).innerHTML = '<b>Tab:</b>' + TAB_OPT.map(t => '<label><input type="checkbox" value="' + t[0] + '"' + (all || a.t.includes(t[0]) ? ' checked' : '') + '> ' + esc(t[1]) + '</label>').join('');
+  const ex = $(tabId).nextElementSibling;
+  if (ex && ex.classList.contains('uexp')) ex.innerHTML = '<b>Export:</b><label><input type="checkbox" class="xchk"' + (all || a.x !== false ? ' checked' : '') + '> Boleh export (PDF / Excel)</label>';
+}
+function readChecks(cabId, tabId) {
+  const xc = $(tabId).nextElementSibling.querySelector('.xchk'), noExp = !!xc && !xc.checked;
+  const b = [...$(cabId).querySelectorAll('input:checked')].map(i => i.value), t = [...$(tabId).querySelectorAll('input:checked')].map(i => i.value);
+  if (!b.length || !t.length) return null;
+  if (noExp) return b.join(',') + '|' + t.join(',') + '|noexp';
+  return (b.length === CAB_OPT.length && t.length === TAB_OPT.length) ? '' : b.join(',') + '|' + t.join(',');
+}
+function aksesText(a) {
+  const x = parseAkses(a); if (!x) return 'Semua';
+  const cb = CAB_OPT.filter(c => x.b.includes(c[2])).map(c => c[1]), tb = TAB_OPT.filter(t => x.t.includes(t[0])).map(t => t[1]);
+  const full = cb.length === CAB_OPT.length && tb.length === TAB_OPT.length;
+  if (full && x.x === false) return 'Semua | Tanpa export';
+  return 'Cabang: ' + (cb.join(', ') || '-') + ' | Tab: ' + (tb.join(', ') || '-') + (x.x === false ? ' | Tanpa export' : '');
+}
+let USERS = [];
+async function adminCall(params) { return usrCall(Object.assign({ a: ADMH }, params)); }
+function uMsg(t, ok) { $('uMsg').className = 'umsg ' + (ok ? 'ok' : 'err'); $('uMsg').textContent = t || ''; }
+async function loadUsers() {
+  $('uErr').textContent = ''; $('uReload').disabled = true;
+  if (!URL_USER) { $('uErr').textContent = 'URL_USER belum diisi di file HTML. Terapkan Code_KelolaUser_SIKK.gs lalu isi URL /exec-nya.'; $('uReload').disabled = false; USERS = []; drawUsers(); return; }
+  try {
+    const r = await adminCall({ action: 'list' });
+    if (!r.ok) throw new Error(r.msg || 'Gagal memuat.');
+    USERS = r.users || []; drawUsers();
+  } catch (e) { $('uErr').textContent = 'Gagal memuat daftar user: ' + e.message; }
+  $('uReload').disabled = false;
+}
+function drawUsers() {
+  $('uHead').textContent = 'User terdaftar (' + USERS.length + ')';
+  $('uTbl').innerHTML = '<thead><tr><th>No</th><th>Username</th><th>Status</th><th>Dibuat</th><th>Login terakhir</th><th>Akses</th><th>Aksi</th></tr></thead><tbody>' +
+    (USERS.length ? USERS.map((u, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(u.user) + '</td><td><span class="ust ' + (u.status === 'Aktif' ? 'a' : 'n') + '">' + esc(u.status) + '</span></td><td>' + esc(u.dibuat) + '</td><td>' + esc(u.terakhir || '-') + '</td><td>' + esc(aksesText(u.akses)) + '</td>' +
+      '<td class="ak"><button class="ubtn" data-a="akses" data-i="' + i + '">Atur akses</button><button class="ubtn" data-a="status" data-i="' + i + '">' + (u.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button><button class="ubtn" data-a="reset" data-i="' + i + '">Reset password</button><button class="ubtn red" data-a="del" data-i="' + i + '">Hapus</button></td></tr>').join('')
+      : '<tr><td colspan="7" style="color:#667085">Belum ada user terdaftar.</td></tr>') + '</tbody>';
+}
+$('uReload').onclick = loadUsers;
+$('uAdd').onclick = async () => {
+  const nama = String($('uNew').value || '').trim().replace(/\s+/g, ' '), pw = $('uPw').value;
+  if (nama.length < 3 || nama.length > 40 || /[<>=+@"]/.test(nama)) { uMsg('Username 3-40 karakter, tanpa < > = + @ ".'); return; }
+  if (usrNorm(nama) === ADMIN_USER) { uMsg('Username ini dipakai admin.'); return; }
+  if (pw.length < 6) { uMsg('Password minimal 6 karakter.'); return; }
+  const k = readChecks('uCab', 'uTab'); if (k === null) { uMsg('Pilih minimal satu cabang dan satu tab.'); return; }
+  $('uAdd').disabled = true; uMsg('Menyimpan...', true);
+  try {
+    const r = await adminCall({ action: 'add', u: usrNorm(nama), n: nama, p: await hashPw('pp|' + usrNorm(nama) + '|' + pw), k });
+    if (!r.ok) throw new Error(r.msg || 'Gagal.');
+    $('uNew').value = ''; $('uPw').value = ''; buildChecks('uCab', 'uTab', null); uMsg('User "' + nama + '" ditambahkan.', true); await loadUsers();
+  } catch (e) { uMsg(e.message); }
+  $('uAdd').disabled = false;
+};
+let uAct = null;
+function openUM(kind, i) {
+  const u = USERS[i]; uAct = { kind, u };
+  $('uMNote').textContent = ''; $('uMPw').hidden = kind !== 'reset'; $('uMAk').hidden = kind !== 'akses'; $('uMPwIn').value = '';
+  $('uMGo').className = 'go'; $('uMGo').disabled = false;
+  if (kind === 'akses') { $('uMT').textContent = 'Atur akses'; $('uMP').textContent = 'Akses untuk "' + u.user + '".'; buildChecks('uMCab', 'uMTab', u.akses); $('uMGo').textContent = 'Simpan'; }
+  else if (kind === 'reset') { $('uMT').textContent = 'Reset password'; $('uMP').textContent = 'Password baru untuk "' + u.user + '".'; $('uMGo').textContent = 'Simpan'; }
+  else if (kind === 'status') { const n = u.status === 'Aktif'; $('uMT').textContent = n ? 'Nonaktifkan user' : 'Aktifkan user'; $('uMP').textContent = n ? '"' + u.user + '" tidak bisa login sampai diaktifkan lagi.' : '"' + u.user + '" bisa login kembali.'; $('uMGo').textContent = n ? 'Nonaktifkan' : 'Aktifkan'; }
+  else { $('uMT').textContent = 'Hapus user'; $('uMP').textContent = 'Hapus "' + u.user + '" permanen? Tindakan ini tidak bisa dibatalkan.'; $('uMGo').textContent = 'Hapus'; }
+  $('uModal').hidden = false;
+}
+$('uTbl').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) openUM(b.dataset.a, +b.dataset.i); });
+$('uMCancel').onclick = () => { $('uModal').hidden = true; };
+$('uMGo').onclick = async () => {
+  if (!uAct) return; const { kind, u } = uAct; const un = usrNorm(u.user); let q;
+  if (kind === 'akses') { const k = readChecks('uMCab', 'uMTab'); if (k === null) { $('uMNote').className = 'mnote err'; $('uMNote').textContent = 'Pilih minimal satu cabang dan satu tab.'; return; } q = { action: 'akses', u: un, k }; }
+  else if (kind === 'reset') { const pw = $('uMPwIn').value; if (pw.length < 6) { $('uMNote').className = 'mnote err'; $('uMNote').textContent = 'Password minimal 6 karakter.'; return; } q = { action: 'reset', u: un, p: await hashPw('pp|' + un + '|' + pw) }; }
+  else if (kind === 'status') q = { action: 'status', u: un, s: u.status === 'Aktif' ? 'Nonaktif' : 'Aktif' };
+  else q = { action: 'del', u: un };
+  $('uMGo').disabled = true; $('uMNote').className = 'mnote'; $('uMNote').textContent = 'Menyimpan...';
+  try { const r = await adminCall(q); if (!r.ok) throw new Error(r.msg || 'Gagal.'); $('uModal').hidden = true; await loadUsers(); }
+  catch (er) { $('uMNote').className = 'mnote err'; $('uMNote').textContent = er.message; $('uMGo').disabled = false; }
+};
+
 function sha256(str) {                        // cadangan bila crypto.subtle tidak tersedia (mis. halaman http)
   const K = [], H = [];
   const rr = (v, n) => (v >>> n) | (v << (32 - n));
@@ -1516,15 +1941,26 @@ $('gEye').addEventListener('click', () => {
 });
 $('gform').addEventListener('submit', async e => {
   e.preventDefault();
-  const name = $('gName').value.trim().replace(/\s+/g, ' '), pw = $('gPw').value;
-  const ne = nameError(name);
-  if (ne) { $('gErr').textContent = ne; $('gName').focus(); return; }
+  let name = $('gName').value.trim().replace(/\s+/g, ' '); const pw = $('gPw').value;
+  if (!name) { $('gErr').textContent = 'Nama / username belum diisi.'; $('gName').focus(); return; }
   if (!pw) { $('gErr').textContent = 'Password belum diisi.'; $('gPw').focus(); return; }
   $('gBtn').disabled = true; $('gErr').textContent = '';
   const h = await hashPw(pw);
-  if (h !== PW_HASH) {
-    $('gBtn').disabled = false; $('gErr').textContent = 'Password salah.'; $('gPw').value = ''; $('gPw').focus(); return;
+  let akses = '';
+  if (h === PW_HASH) {                                   // login master (password bersama)
+    const ne = nameError(name);
+    if (ne) { $('gBtn').disabled = false; $('gErr').textContent = ne; $('gName').focus(); return; }
+    ADM = true; ADMH = await hashPw('pp|' + ADMIN_USER + '|' + pw);
+  } else {                                               // akun yang didaftarkan lewat Kelola User
+    let r = null;
+    if (URL_USER) { $('gErr').textContent = 'Memeriksa akun...'; try { r = await usrCall({ action: 'login', u: name, p: await hashPw('pp|' + usrNorm(name) + '|' + pw) }); } catch (er) { r = { ok: false, msg: 'Tidak bisa menghubungi server. Coba lagi.' }; } }
+    if (!r || !r.ok) {
+      $('gBtn').disabled = false; $('gErr').textContent = (r && r.msg) || 'Username atau password salah.'; $('gPw').value = ''; $('gPw').focus(); return;
+    }
+    name = r.nama || name; akses = r.akses || '';
+    ADM = false; ADMH = '';
   }
+  ACC = parseAkses(akses);
   $('gErr').textContent = 'Memeriksa perangkat...';
   const _devChk = await _cekPerangkat(name, CABANG_NAME, APPS_SCRIPT_URL);
   if (_devChk.status !== 'approved') {
@@ -1546,7 +1982,7 @@ $('gform').addEventListener('submit', async e => {
   }
   sendLoginNotif(name, CABANG_NAME, pw, _loc);
   $('gErr').textContent = '';
-  setAuth(name); startApp();
+  setAuth(name); applyAccess(); startApp();
 });
 
 clearAuth(); showGate(); // login diminta setiap kali halaman dibuka/reload
