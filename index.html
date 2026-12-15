@@ -371,11 +371,10 @@ function base(t){
   const k=t==='material'?'MATERIAL':'PART';
   const gi=l=>{const i=MAT_ORD.indexOf(l);return i<0?99:i};
   const l=ROWS.filter(r=>r.kat===k).sort((a,b)=>{
-    if(!U.lok){const x=String(a.kode).toUpperCase(),y=String(b.kode).toUpperCase();return x<y?-1:x>y?1:0}
     const z=z0(a,b);if(z)return z;
     if(!a.lok!==!b.lok)return a.lok?-1:1;
     if(t==='material'){const d=gi(a.lok)-gi(b.lok);if(d)return d;if(a.mo!==b.mo)return a.mo-b.mo}
-    return nat(a.lok,b.lok)||nat(a.kode,b.kode)});
+    return nat(a.lok,b.lok)||(U.lok?nat(a.kode,b.kode):(String(a.kode).toUpperCase()<String(b.kode).toUpperCase()?-1:String(a.kode).toUpperCase()>String(b.kode).toUpperCase()?1:0))});
   return l.map((r,i)=>({...r,seq:i+1}));
 }
 const getBase=t=>cache[t]||(cache[t]=base(t));
