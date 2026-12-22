@@ -30,6 +30,7 @@ h1{font:600 42px/1.1 Fraunces,Georgia,serif;margin:0 0 10px;letter-spacing:-.5px
 .btn:hover{background:#e3e8f4}
 .barisSumber{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:12px}
 .barisSumber .sumber{margin-top:0}
+.aksiBaris{display:flex;gap:8px;align-items:flex-start}
 .menuEx{position:relative}
 .listEx{position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #cfd6e4;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:20;min-width:260px}
 .listEx button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:9px 14px;font:14px Inter,sans-serif;color:#222;cursor:pointer;white-space:nowrap}
@@ -93,6 +94,7 @@ select{font:13px Arial,sans-serif;padding:3px}
 .panelUser h2{margin:0 0 12px;font:700 20px Georgia,serif}
 .panelUser .tambah{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .panelUser .tambah input[type=text],.panelUser .tambah input[type=password]{padding:7px 10px;border:1px solid #cfd6e4;border-radius:8px;font:14px Inter,sans-serif}
+.panelUser .menuPil{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;width:100%}.panelUser .menuPil label,.panelUser .kuEdit label{margin-right:10px;white-space:nowrap}.panelUser .kuEdit{font-size:13px;background:#f5f7fc;border:1px solid #d9dde7;border-radius:8px;padding:10px 12px;margin:8px 0;line-height:2}
 .panelUser table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}
 .panelUser th,.panelUser td{border:1px solid #d9dde7;padding:6px 8px;text-align:left}.panelUser th{background:#eef1f8}
 .panelUser td.aksi button{margin:1px 3px 1px 0;padding:3px 8px;border:1px solid #cfd6e4;background:#fff;border-radius:6px;cursor:pointer;font:12px Inter,sans-serif}
@@ -102,11 +104,11 @@ tr.xo{display:none}
 </head>
 <body>
 <div class="gerbang" id="gerbang"><div class="kotak"><h2>Laporan AR</h2><div class="isian"><input id="lgUser" placeholder="Username" autocomplete="username"></div><div class="isian"><input id="lgPass" type="password" placeholder="Password" autocomplete="current-password"><button class="mata" id="lgMata" type="button" title="Tampilkan password"><svg viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="err" id="lgErr"></div><button class="utama" id="lgBtn">Masuk</button></div></div>
-<div class="aksiUser" id="aksiUser"><span id="namaUser"></span><button id="btnKelola" style="display:none">Kelola User</button><button id="btnKeluar">Keluar</button></div>
 <div class="panelUser" id="panelUser"><div class="isi2"><h2>Kelola User</h2>
-<div class="tambah"><input type="text" id="kuU" placeholder="Username baru"><input type="password" id="kuP" placeholder="Password (min. 6)"><label style="font-size:13px"><input type="checkbox" id="kuExp" checked> Boleh export</label><button id="kuTambah" class="kecil">Tambah user</button><button id="kuTutup" class="kecil" style="margin-left:auto">Tutup</button></div>
+<div class="tambah"><input type="text" id="kuU" placeholder="Username baru"><input type="password" id="kuP" placeholder="Password (min. 6)"><button id="kuMata" class="kecil" type="button">Lihat</button><span class="menuPil"><b>Menu:</b> <label><input type="checkbox" class="kuM" value="ar" checked> AR</label><label><input type="checkbox" class="kuM" value="arvs" checked> AR VS Payment Received</label><label><input type="checkbox" class="kuM" value="lpk" checked> LPK</label><label><input type="checkbox" class="kuM" value="bank" checked> Selisih Bank VS Titipan</label></span><label style="font-size:13px"><input type="checkbox" id="kuExp" checked> Boleh export</label><button id="kuTambah" class="kecil">Tambah user</button><button id="kuTutup" class="kecil" style="margin-left:auto">Tutup</button></div>
+<div id="kuEdit" class="kuEdit" style="display:none"></div>
 <div id="kuPesan" style="font-size:13px;min-height:18px"></div>
-<table><thead><tr><th>Username</th><th>Status</th><th>Export</th><th>Dibuat</th><th>Login terakhir</th><th>Aksi</th></tr></thead><tbody id="kuIsi"></tbody></table></div></div>
+<table><thead><tr><th>Username</th><th>Status</th><th>Menu</th><th>Export</th><th>Dibuat</th><th>Login terakhir</th><th>Aksi</th></tr></thead><tbody id="kuIsi"></tbody></table></div></div>
 <div class="tabs" id="tabs"></div>
 <div class="subtabs" id="subtabs"></div>
 <div class="isi">
@@ -117,7 +119,7 @@ tr.xo{display:none}
         <div class="status" id="status"><span class="spin"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span><span id="stTeks">Memuat data live...</span></div>
         <button class="btn" id="btnRefresh"><span class="ik"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span>Refresh</button>
       </div>
-      <div class="barisSumber"><span class="sumber" id="sumber">Sumber: -</span><span id="menuEx" class="menuEx" style="display:none"><button class="kecil" id="btnEx">Export &#9662;</button><div id="listEx" class="listEx" style="display:none"><button id="exXlsIni"></button><button id="exXlsSemua"></button><button id="exPdfIni"></button><button id="exPdfSemua"></button></div></span></div>
+      <div class="barisSumber"><span class="sumber" id="sumber">Sumber: -</span><span class="aksiBaris"><button class="kecil" id="btnKelola" style="display:none">Kelola User</button><span id="menuEx" class="menuEx" style="display:none"><button class="kecil" id="btnEx">Export &#9662;</button><div id="listEx" class="listEx" style="display:none"><button id="exXlsIni"></button><button id="exXlsSemua"></button><button id="exPdfIni"></button><button id="exPdfSemua"></button></div></span></span></div>
     </div>
   </div>
   <hr class="garis">
@@ -966,9 +968,13 @@ function lekat(box){
   const t=box.querySelector('table.ar'); if(!t)return; let top=0;
   [...t.tHead.rows].forEach(tr=>{ if(tr.classList.contains('tj'))return; const h=tr.getBoundingClientRect().height||21; [...tr.cells].forEach(c=>{c.style.position='sticky';c.style.top=top+'px';c.style.zIndex=2;if(!c.style.background)c.style.background='#fff';}); top+=h; });
 }
+/* menu yang boleh dibuka user (null = semua); diatur oleh login */
+window.IZIN_MENU=null;
+function menuOk(k){return !window.IZIN_MENU||window.IZIN_MENU.indexOf(k)>=0;}
 function gambarTabs(){
   const T=$('tabs');T.innerHTML='';
-  GRUP.forEach((g,i)=>{const b=document.createElement('button');b.className='tab'+(i===gA?' aktif':'');b.textContent=g.nama;
+  if(!menuOk(GRUP[gA].kind)){const k=GRUP.findIndex(x=>menuOk(x.kind));if(k>=0){gA=k;sA=0;}}
+  GRUP.forEach((g,i)=>{if(!menuOk(g.kind))return;const b=document.createElement('button');b.className='tab'+(i===gA?' aktif':'');b.textContent=g.nama;
     b.onclick=()=>{gA=i;sA=0;gambarTabs();tampil();};T.appendChild(b);});
   const S=$('subtabs');S.innerHTML='';
   GRUP[gA].sub.forEach((n,i)=>{const b=document.createElement('button');b.className='subtab'+(i===sA?' aktif':'');b.textContent=n;
@@ -1126,10 +1132,10 @@ gambarTabs();tampil();muat();
   function terapkan(){
     const ada=!!sesi;
     $('gerbang').style.display=(aktif&&!ada)?'flex':'none';
-    $('aksiUser').style.display=ada?'flex':'none';
     $('btnKelola').style.display=(ada&&sesi.role==='admin')?'':'none';
-    if(ada)$('namaUser').textContent=sesi.nama;
     window.IZIN_NOEXP=!!(ada&&sesi.role!=='admin'&&/\|noexp$/.test(sesi.akses||''));
+    window.IZIN_MENU=(ada&&sesi.role!=='admin')?parseMenu(sesi.akses):null;
+    if(typeof gambarTabs==='function'){ gambarTabs(); if(ada&&typeof tampil==='function')tampil(); }
     if(typeof aturTombolExport==='function')aturTombolExport();
   }
   function simpan(){ try{ if(sesi)sessionStorage.setItem('lpk_sesi',JSON.stringify(sesi)); else sessionStorage.removeItem('lpk_sesi'); }catch(e){} }
@@ -1172,33 +1178,47 @@ gambarTabs();tampil();muat();
 
   /* ---- panel Kelola User (admin) ---- */
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const AKS_BOLEH='', AKS_TANPA='gt,fl,gh|semua|noexp';
+  /* format akses: '' = semua menu + boleh export; 'm:ar,lpk' = hanya menu itu; akhiran '|noexp' = tidak boleh export */
+  const MENU=[['ar','AR'],['arvs','AR VS Payment Received'],['lpk','LPK'],['bank','Selisih Bank VS Titipan']];
+  function parseMenu(a){ const m=/^m:([a-z,]*)/.exec(String(a||'')); return m?m[1].split(',').filter(Boolean):null; }
+  function bangunAkses(menu,exp){ const semua=menu.length===MENU.length; return (semua?'':'m:'+menu.join(','))+(exp?'':(semua?'':'|')+'noexp'); }
+  const namaMenu=a=>{const m=parseMenu(a);return m?(m.length?MENU.filter(x=>m.indexOf(x[0])>=0).map(x=>x[1]).join(', '):'(tidak ada)'):'Semua menu';};
+  const bolehExp=a=>!/(^|\|)noexp$/.test(String(a||''));
+  const bacaPilihan=(sel)=>[...document.querySelectorAll(sel)].filter(c=>c.checked).map(c=>c.value);
   function pesanPanel(t,salah){ const e=$('kuPesan'); e.textContent=t||''; e.style.color=salah?'#c0392b':'#1e7e34'; }
   function tutupPanel(){ $('panelUser').style.display='none'; }
   async function muatUser(){
-    const tb=$('kuIsi'); tb.innerHTML='<tr><td colspan="6">Memuat...</td></tr>';
+    const tb=$('kuIsi'); tb.innerHTML='<tr><td colspan="7">Memuat...</td></tr>';
     try{
       const r=await adm({action:'list'});
-      if(!r.ok){ tb.innerHTML='<tr><td colspan="6">'+esc(r.msg)+'</td></tr>'; return; }
-      tb.innerHTML=r.users.length?r.users.map(x=>'<tr><td>'+esc(x.user)+'</td><td>'+(x.status==='Aktif'?'<b style="color:#1e7e34">Aktif</b>':'<b style="color:#c0392b">Nonaktif</b>')+'</td><td>'+(/\|noexp$/.test(x.akses||'')?'Tidak':'Boleh')+'</td><td>'+esc(x.dibuat)+'</td><td>'+esc(x.terakhir||'-')+'</td><td class="aksi">'+
+      if(!r.ok){ tb.innerHTML='<tr><td colspan="7">'+esc(r.msg)+'</td></tr>'; return; }
+      tb.innerHTML=r.users.length?r.users.map(x=>'<tr><td>'+esc(x.user)+'</td><td>'+(x.status==='Aktif'?'<b style="color:#1e7e34">Aktif</b>':'<b style="color:#c0392b">Nonaktif</b>')+'</td><td>'+esc(namaMenu(x.akses))+'</td><td>'+(bolehExp(x.akses)?'Boleh':'Tidak')+'</td><td>'+esc(x.dibuat)+'</td><td>'+esc(x.terakhir||'-')+'</td><td class="aksi">'+
         '<button data-a="status" data-u="'+esc(x.user)+'" data-s="'+(x.status==='Aktif'?'Nonaktif':'Aktif')+'">'+(x.status==='Aktif'?'Nonaktifkan':'Aktifkan')+'</button>'+
-        '<button data-a="exp" data-u="'+esc(x.user)+'" data-k="'+(/\|noexp$/.test(x.akses||'')?'boleh':'tanpa')+'">'+(/\|noexp$/.test(x.akses||'')?'Izinkan export':'Larang export')+'</button>'+
+        '<button data-a="edit" data-u="'+esc(x.user)+'" data-k="'+esc(x.akses||'')+'">Atur akses</button>'+
         '<button data-a="reset" data-u="'+esc(x.user)+'">Reset password</button>'+
-        '<button data-a="del" data-u="'+esc(x.user)+'" class="bahaya">Hapus</button></td></tr>').join(''):'<tr><td colspan="6">Belum ada user. Tambahkan di atas.</td></tr>';
-    }catch(x){ tb.innerHTML='<tr><td colspan="6">'+esc(x.message)+'</td></tr>'; }
+        '<button data-a="del" data-u="'+esc(x.user)+'" class="bahaya">Hapus</button></td></tr>').join(''):'<tr><td colspan="7">Belum ada user. Tambahkan di atas.</td></tr>';
+    }catch(x){ tb.innerHTML='<tr><td colspan="7">'+esc(x.message)+'</td></tr>'; }
   }
   async function tambah(){
     const u=norm($('kuU').value), p=$('kuP').value; pesanPanel('');
     if(u.length<3||u.length>40||/[<>=+@"]/.test(u)){pesanPanel('Username 3-40 karakter, tanpa < > = + @ ".',true);return;}
     if(p.length<6){pesanPanel('Password minimal 6 karakter.',true);return;}
-    const r=await adm({action:'add',n:u,u:u,p:hashPw(u,p),k:$('kuExp').checked?AKS_BOLEH:AKS_TANPA});
+    if(!bacaPilihan('.kuM').length){pesanPanel('Pilih minimal satu menu yang boleh diakses.',true);return;}
+    const r=await adm({action:'add',n:u,u:u,p:hashPw(u,p),k:bangunAkses(bacaPilihan('.kuM'),$('kuExp').checked)});
     if(r.ok){ $('kuU').value='';$('kuP').value=''; pesanPanel('User "'+u+'" ditambahkan.'); muatUser(); } else pesanPanel(r.msg,true);
+  }
+  function aturAkses(u,k){
+    const pm=parseMenu(k), box=$('kuEdit'); box.style.display='block';
+    box.innerHTML='<b>Atur akses: '+esc(u)+'</b><br>'+MENU.map(x=>'<label><input type="checkbox" class="kuE" value="'+x[0]+'"'+(!pm||pm.indexOf(x[0])>=0?' checked':'')+'> '+esc(x[1])+'</label>').join('')+'<label><input type="checkbox" id="kuEExp"'+(bolehExp(k)?' checked':'')+'> Boleh export</label> <button id="kuESim" class="kecil">Simpan</button> <button id="kuEBatal" class="kecil">Batal</button>';
+    $('kuEBatal').onclick=()=>{box.style.display='none';};
+    $('kuESim').onclick=async()=>{ const m=bacaPilihan('.kuE'); if(!m.length){pesanPanel('Pilih minimal satu menu.',true);return;}
+      try{ const r=await adm({action:'akses',u:norm(u),k:bangunAkses(m,$('kuEExp').checked)}); if(r&&r.ok){box.style.display='none';pesanPanel('Akses disimpan.');muatUser();} else pesanPanel((r&&r.msg)||'Gagal.',true); }catch(x){pesanPanel(x.message,true);} };
   }
   async function klikTabel(ev){
     const b=ev.target.closest('button[data-a]'); if(!b)return; const u=b.dataset.u, a=b.dataset.a; let r;
     try{
       if(a==='status')r=await adm({action:'status',u:norm(u),s:b.dataset.s});
-      else if(a==='exp')r=await adm({action:'akses',u:norm(u),k:b.dataset.k==='boleh'?AKS_BOLEH:AKS_TANPA});
+      else if(a==='edit'){ aturAkses(u,b.dataset.k); return; }
       else if(a==='reset'){ const p=prompt('Password baru untuk "'+u+'" (min. 6 karakter):'); if(p==null)return; if(p.length<6){pesanPanel('Password minimal 6 karakter.',true);return;} r=await adm({action:'reset',u:norm(u),p:hashPw(u,p)}); }
       else if(a==='del'){ if(!confirm('Hapus user "'+u+'"?'))return; r=await adm({action:'del',u:norm(u)}); }
     }catch(x){ pesanPanel(x.message,true); return; }
@@ -1206,7 +1226,7 @@ gambarTabs();tampil();muat();
   }
 
   $('lgBtn').onclick=masuk; $('lgPass').onkeydown=$('lgUser').onkeydown=e=>{if(e.key==='Enter')masuk();};
-  $('btnKeluar').onclick=keluar;
+  $('kuMata').onclick=()=>{const p=$('kuP');p.type=p.type==='password'?'text':'password';$('kuMata').textContent=p.type==='password'?'Lihat':'Sembunyi';};
   $('lgMata').onclick=()=>{const p=$('lgPass');p.type=p.type==='password'?'text':'password';};
   $('btnKelola').onclick=()=>{ $('panelUser').style.display='flex'; pesanPanel(''); muatUser(); };
   $('kuTutup').onclick=tutupPanel; $('kuTambah').onclick=tambah; $('kuIsi').onclick=klikTabel;
