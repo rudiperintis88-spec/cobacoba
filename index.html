@@ -62,10 +62,12 @@ table.sh td.med{border-bottom:2px solid #000}
 .subtabs{display:flex;gap:8px;padding:12px 24px 0;overflow-x:auto;white-space:nowrap;background:#fafbfd;border-bottom:1px solid var(--garis)}
 .subtab{border:1px solid var(--garis);border-radius:999px;background:#fff;color:var(--abu);font:500 14px Inter,sans-serif;padding:7px 16px;cursor:pointer;margin-bottom:10px}
 .subtab:hover{color:var(--teks)} .subtab.aktif{background:var(--biru);border-color:var(--biru);color:#fff}
-.judulAr{font:13px Arial,sans-serif;margin-bottom:10px;line-height:1.5}
-table.ar th,table.rekap th{padding:3px 8px}
+table.ar th{padding:3px 8px;background:#efefef}
+table.ar tr.tj td{border:0;height:21px;background:#fff}
+table.sh td.garisA{border-top:2px solid #000}
 table.sh .abuMuda,.abuMuda{background:#efefef} table.sh .biruMuda{background:#d9e2f3}
 table.sh tr.kuningmuda td{background:#fff2cc} table.sh tr.tebal td{font-weight:700}
+.kertas{max-height:75vh}
 select{font:13px Arial,sans-serif;padding:3px}
 </style>
 </head>
@@ -299,22 +301,76 @@ function rekapBank(bank,lpkh){
   return {kunci,per,perBank};
 }
 
+/* ===== Rekap Saldo ===== */
+const BLN3={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,agt:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
+/* tanggal MULAI dari "Per: 01-Nov-2026 s/d ..." -> 'yyyymmdd' atau '' */
+function parsePeriode(teks){
+  const s=String(teks); let m=s.match(/per\s*:?\s*(\d{1,2})[-\/. ]([A-Za-z]{3,})[-\/. ](\d{4})/i);
+  if(m){const b=BLN3[m[2].toLowerCase().slice(0,3)]; if(b)return m[3]+('0'+b).slice(-2)+('0'+m[1]).slice(-2);}
+  m=s.match(/per\s*:?\s*(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/i);
+  if(m)return m[3]+('0'+m[2]).slice(-2)+('0'+m[1]).slice(-2);
+  return '';
+}
+function bacaDbSaldo(vals){
+  let gt=-1; for(let i=7;i<vals.length;i++){ if(/^grand\s*total/i.test(String(vals[i][0]||'').trim())){gt=i;break;} }
+  if(gt<0)return null;
+  let per=''; for(let i=0;i<Math.min(6,vals.length)&&!per;i++){ for(let c=0;c<vals[i].length;c++){ if(/^per\s*:/i.test(String(vals[i][c]).trim())){per=String(vals[i][c]).trim();break;} } }
+  if(!per)return null;
+  const g=vals[gt], awal=angka(g[3]), debet=bulat2(angka(g[4])+angka(g[5])+angka(g[6])), kredit=bulat2(angka(g[7])+angka(g[8])+angka(g[9])), akhir=angka(g[10]);
+  let jml=0; for(let i=7;i<gt;i++){ if(/^\d+$/.test(String(vals[i][0]||'').trim())&&String(vals[i][1]||'').trim()!=='')jml+=angka(vals[i][10]); }
+  jml=bulat2(jml);
+  const masalah=[], hit=bulat2(awal+debet-kredit);
+  if(Math.abs(hit-akhir)>=0.5)masalah.push('Saldo Akhir tidak sama dengan Awal + Debet - Kredit (selisih '+f0(bulat2(akhir-hit))+')');
+  if(Math.abs(jml-akhir)>=0.5)masalah.push('Grand Total Saldo Akhir tidak sama dengan jumlah baris customer (selisih '+f0(bulat2(akhir-jml))+')');
+  return {periode:per,mulai:parsePeriode(per),awal,debet,kredit,akhir,cek:masalah.length?masalah.join('; '):'OK'};
+}
+function cekHitung(r){
+  if(r.awal==null||r.akhir==null)return '-';
+  const hit=bulat2(r.awal+(r.debet||0)-(r.kredit||0));
+  return Math.abs(hit-r.akhir)<0.5?'OK':'Saldo Akhir tidak sama dengan Awal + Debet - Kredit (selisih '+f0(bulat2(r.akhir-hit))+')';
+}
+/* gabungkan riwayat + periode dari Database, urut menurut tanggal mulai, lalu cocokkan dengan periode sebelumnya */
+function susunSaldo(riwayat,db){
+  const baris=riwayat.map(x=>Object.assign({},x,{dariDb:false}));
+  if(db){
+    const ada=baris.filter(x=>x.mulai&&x.mulai===db.mulai)[0], isi=ada||{};
+    Object.assign(isi,{periode:db.periode,mulai:db.mulai,awal:db.awal,debet:db.debet,kredit:db.kredit,akhir:db.akhir,cekDb:db.cek,dariDb:true});
+    if(!ada)baris.push(isi);
+  }
+  baris.sort((a,b)=>(a.mulai||'9')<(b.mulai||'9')?-1:((a.mulai||'9')>(b.mulai||'9')?1:0));
+  baris.forEach((r,i)=>{
+    r.sebelumnya=null;r.selisih=null;r.status='Periode pertama';
+    r.cek=r.dariDb?r.cekDb:((r.debet==null&&r.kredit==null)?'-':cekHitung(r));
+    if(!r.mulai){r.status='Periode tidak terbaca';return;}
+    if(i===0)return;
+    const p=baris[i-1]; if(!p.mulai)return;
+    const y=+p.mulai.slice(0,4),m=+p.mulai.slice(4,6), ny=m===12?y+1:y, nm=m===12?1:m+1;
+    if(+r.mulai.slice(0,4)!==ny||+r.mulai.slice(4,6)!==nm){r.status='Periode sebelumnya belum ada';return;}
+    r.sebelumnya=p.akhir;
+    if(!r.dariDb&&r.awal==null){r.status='Isian manual';return;}
+    if(r.awal==null||p.akhir==null){r.status='Saldo belum diisi';return;}
+    r.selisih=bulat2(r.awal-p.akhir); r.status=Math.abs(r.selisih)<0.5?'Cocok':'Periksa';
+  });
+  return baris;
+}
+
 /* ===== Pembantu umum ===== */
 const $=id=>document.getElementById(id);
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const f0=n=>{n=Math.round(n); return n===0?'-':n.toLocaleString('id-ID');};
 const f2=n=>{n=bulat2(n); return n===0?'-':n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});};
 const fKurung=n=>{n=Math.round(n); return n===0?'-':(n<0?'('+Math.abs(n).toLocaleString('id-ID')+')':n.toLocaleString('id-ID'));};
+function tglWaktu(d){const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());}
 function tanggal(d){const p=n=>String(n).padStart(2,'0');return p(d.getDate())+'-'+BULAN[d.getMonth()]+'-'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());}
-let pen={items:[],titipan:{Gatsu:'',Flamboyan:'',"Gagak Hitam":''},cabManual:{}};
+let pen={items:[],titipan:{Gatsu:'',Flamboyan:'',"Gagak Hitam":''},cabManual:{},saldo:{}};
 try{const s=JSON.parse(localStorage.getItem('lpk_pen_v1')||'null'); if(s&&Array.isArray(s.items))pen=Object.assign(pen,s);}catch(e){}
 function simpan(){try{localStorage.setItem('lpk_pen_v1',JSON.stringify(pen));}catch(e){}}
 let state={d:{},err:{},waktu:null,h:null,sumber:null};
 let gA=0,sA=0,sedang=false;
 const AR_SUB=['Sheet1','Gabungan','Gatsu','Flamboyan & Gagak Hitam','Cab Manual'];
 const GRUP=[
-  {nama:'AR',sub:AR_SUB,kind:'ar',sumber:'Database AR + Laporan LPK (cabang)'},
-  {nama:'AR VS Payment Received',sub:AR_SUB.concat(['Rekap Selisih']),kind:'arvs',sumber:'Database AR vs Payment Received + LPK'},
+  {nama:'AR',sub:AR_SUB.concat(['Rekap Saldo']),kind:'ar',sumber:'Database AR + Laporan LPK (cabang)'},
+  {nama:'AR VS Payment Received',sub:AR_SUB.concat(['Rekap Selisih','Rekap Saldo']),kind:'arvs',sumber:'Database AR vs Payment Received + LPK'},
   {nama:'LPK',sub:['LPK Gatsu','LPK Flamboyan','LPK Gagak Hitam','Titipan Gatsu','Titipan Flamboyan','Titipan Gagak Hitam','Penyesuaian'],kind:'lpk',sumber:'Laporan LPK + Laporan LPKH'},
   {nama:'Selisih Bank VS Titipan',sub:['Rekap','Bank','LPKH'],kind:'bank',sumber:'Bank + LPKH'}
 ];
@@ -449,7 +505,7 @@ function gambarPenyesuaian(){
 }
 
 
-/* ===== Tabel AR / AR VS Payment Received ===== */
+/* ===== Tabel AR / AR VS Payment Received (susunan sama dengan sheet hasil skrip) ===== */
 function tabelAr(kind,db,rows,renomor,subjudul,cek){
   const arvs=kind==='arvs';
   const kep=arvs
@@ -458,29 +514,33 @@ function tabelAr(kind,db,rows,renomor,subjudul,cek){
   const sub=arvs
    ?['Penjualan','Dbt Advice','LainLain','Pembayaran','Crd Advice','Discount','Kontan','Giro','K_U']
    :['Penjualan','Dbt Advice','LainLain','Pembayaran','Crd Advice','Discount','1-30 Hr','31-60 Hr','>60 Hr'];
-  const NK=arvs?16:17, n=rows.length;
-  let h='<div class="judulAr"><b>'+esc(db.judul[0])+'</b><br>'+esc(db.judul[1]+(subjudul?' - '+subjudul:''))+'<br>'+esc(db.judul[2])+'</div>';
-  h+='<table class="sh ar"><thead><tr>';
+  const NK=arvs?16:17, n=rows.length, kosongNK='<td colspan="'+NK+'"></td>';
+  /* baris 1-7 = judul + kepala (dibekukan, seperti sheet) */
+  let h='<table class="sh ar"><thead>';
+  h+='<tr class="tj"><td class="k tebal" colspan="'+NK+'">'+esc(db.judul[0])+'</td></tr><tr class="tj">'+kosongNK+'</tr>';
+  const t3=arvs?db.judul[1]+(subjudul?' - '+subjudul:''):db.judul[1], t4=db.judul[2];
+  if(arvs){h+='<tr class="tj"><td class="k tebal" colspan="'+NK+'">'+esc(t3)+'</td></tr><tr class="tj"><td class="k" colspan="'+NK+'">'+esc(t4)+'</td></tr>';}
+  else{h+='<tr class="tj"><td colspan="5"></td><td class="k tebal" colspan="'+(NK-5)+'">'+esc(t3)+'</td></tr><tr class="tj"><td colspan="5"></td><td class="k" colspan="'+(NK-5)+'">'+esc(t4)+'</td></tr>';}
+  h+='<tr class="tj">'+kosongNK+'</tr><tr class="th1">';
   kep.forEach(k=>{h+='<th class="b c tebal"'+(k[1]===2?' rowspan="2"':'')+(k[2]?' colspan="'+k[2]+'"':'')+'>'+esc(k[0])+'</th>';});
-  h+='</tr><tr>'+sub.map(x=>'<th class="b c tebal">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
-  const sel=(r,v)=>v;
+  h+='</tr><tr class="th2">'+sub.map(x=>'<th class="b c tebal">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
   rows.forEach((x,i)=>{
     h+='<tr><td class="b r">'+(renomor?i+1:esc(x.nilai[0]))+'</td><td class="b k">'+esc(x.nilai[1])+'</td><td class="b k">'+esc(x.nilai[2])+'</td>';
     for(let c=3;c<=14;c++)h+='<td class="b r">'+f0(angka(x.nilai[c]))+'</td>';
     if(!arvs)h+='<td class="b"></td>';
     h+='<td class="b k'+(x.cab?'':' merah')+'">'+esc(x.label)+'</td></tr>';
   });
-  if(n===0)h+='<tr><td colspan="'+NK+'"><i>(tidak ada data)</i></td></tr>';
+  if(n===0)h+='<tr><td colspan="'+NK+'" class="k"><i>(tidak ada data)</i></td></tr>';
   else{
     const t=jumlahKolom(rows);
-    h+='<tr class="gt"><td class="b k tebal" colspan="3">Grand Total:</td>'+t.map(v=>'<td class="b r tebal">'+f0(v)+'</td>').join('')+(arvs?'':'<td class="b"></td>')+'<td class="b"></td></tr>';
-    if(db.tgl)h+='<tr><td class="k">'+esc(db.tgl)+'</td></tr>';
+    h+='<tr><td class="b k tebal garisA" colspan="3">Grand Total:</td>'+t.map(v=>'<td class="b r tebal garisA">'+f0(v)+'</td>').join('')+(arvs?'':'<td class="b garisA"></td>')+'<td class="b garisA"></td></tr>';
+    if(!arvs&&db.tgl)h+='<tr><td class="k">'+esc(db.tgl)+'</td></tr>';
   }
   if(cek&&n>0){
     const tDb=db.gt?db.gt.nilai.slice(3,15).map(angka):jumlahKolom(cek.sheet1);
     const tG=jumlahKolom(cek.gatsu),tF=jumlahKolom(cek.fg);
     const sl=tDb.map((v,i)=>bulat2(v-tG[i]-tF[i])), ada=sl.some(v=>Math.abs(v)>0.5);
-    h+='<tr><td colspan="'+NK+'" style="height:10px"></td></tr>';
+    if(!arvs)h+='<tr><td colspan="'+NK+'" style="height:21px"></td></tr>';
     [['Grand Total Database',tDb],['Dikurangi Gatsu',tG],['Dikurangi Flamboyan & Gagak Hitam',tF],['Selisih',sl]].forEach((x,i)=>{
       h+='<tr'+(i===3?' class="kuningmuda tebal"':'')+'><td class="b k" colspan="3">'+esc(x[0])+'</td>'+x[1].map(v=>'<td class="b r">'+f0(v)+'</td>').join('')+(arvs?'':'<td class="b"></td>')+'<td class="b c">'+(i===3?(ada?'Periksa':'Sesuai'):'')+'</td></tr>';
     });
@@ -489,22 +549,25 @@ function tabelAr(kind,db,rows,renomor,subjudul,cek){
   return h+'</tbody></table>';
 }
 function tabelRekap(R){
+  const num=v=>'<td class="r">'+f0(v)+'</td>';
+  const kep=a=>'<tr>'+a.map(x=>'<td class="c tebal abuMuda">'+x+'</td>').join('')+'</tr>';
   let h='<table class="sh rekap"><tbody>';
-  h+='<tr><td class="judul k" colspan="8" style="text-align:left">REKAP SELISIH PEMBAYARAN: DATABASE (AR vs PAYMENT RECEIVED) vs LAPORAN LPK</td></tr>';
-  h+='<tr><td class="k" colspan="8" style="color:#666;font-style:italic">Pembayaran LPK = Total LPK (kolom J) + Pembayaran lain (kolom AC) per baris, dijumlah per customer. Selisih = Database - LPK.</td></tr><tr><td></td></tr>';
+  h+='<tr><td class="k tebal" colspan="8" style="font-size:18px;height:30px">REKAP SELISIH PEMBAYARAN: DATABASE (AR vs PAYMENT RECEIVED) vs LAPORAN LPK</td></tr>';
+  h+='<tr><td class="k" colspan="8" style="color:#666;font-style:italic">Diperbarui: '+tanggal(new Date())+'</td></tr>';
+  h+='<tr><td class="k" colspan="8" style="color:#666;font-style:italic">Pembayaran LPK = Total LPK (kolom J) + Pembayaran lain (kolom AC) per baris, dijumlah per customer (kolom Pembayaran AF di Laporan LPK). Selisih = Database - LPK.</td></tr><tr><td></td></tr>';
   h+='<tr><td class="tebal biruMuda k" colspan="8">RINGKASAN PER CABANG</td></tr>';
-  h+='<tr>'+['Cab','Jml Customer','Pembayaran Database','Pembayaran LPK','Selisih (Database - LPK)','Jml Customer Selisih'].map(x=>'<td class="b c tebal abuMuda">'+x+'</td>').join('')+'</tr>';
-  R.ring.forEach(x=>{h+='<tr><td class="b k">'+esc(x.cab)+'</td><td class="b r">'+f0(x.jml)+'</td><td class="b r">'+f0(x.bd)+'</td><td class="b r">'+f0(x.bl)+'</td><td class="b r">'+f0(x.sel)+'</td><td class="b r">'+f0(x.js)+'</td></tr>';});
-  const t=R.total; h+='<tr class="tebal"><td class="b k">TOTAL</td><td class="b r">'+f0(t.jml)+'</td><td class="b r">'+f0(t.bd)+'</td><td class="b r">'+f0(t.bl)+'</td><td class="b r">'+f0(t.sel)+'</td><td class="b r">'+f0(t.js)+'</td></tr>';
-  if(R.cek)h+='<tr><td class="b k">Cek Grand Total Database</td><td class="b"></td><td class="b r">'+f0(R.cek.g)+'</td><td class="b"></td><td class="b r">'+f0(R.cek.sel)+'</td><td class="b c">'+(R.cek.ok?'Cocok':'Periksa')+'</td></tr>';
+  h+=kep(['Cab','Jml Customer','Pembayaran Database','Pembayaran LPK','Selisih (Database - LPK)','Jml Customer Selisih']);
+  R.ring.forEach(x=>{h+='<tr><td class="k">'+esc(x.cab)+'</td>'+num(x.jml)+num(x.bd)+num(x.bl)+num(x.sel)+num(x.js)+'</tr>';});
+  const t=R.total; h+='<tr class="tebal"><td class="k garisA">TOTAL</td>'+[t.jml,t.bd,t.bl,t.sel,t.js].map(v=>'<td class="r garisA">'+f0(v)+'</td>').join('')+'</tr>';
+  if(R.cek)h+='<tr><td class="k">Cek Grand Total Database</td><td></td>'+num(R.cek.g)+'<td></td>'+num(R.cek.sel)+'<td class="r">'+(R.cek.ok?'Cocok':'Periksa')+'</td></tr>';
   h+='<tr><td></td></tr><tr><td class="tebal biruMuda k" colspan="8">DETAIL CUSTOMER YANG SELISIH (Database - LPK)</td></tr>';
-  h+='<tr>'+['Cab','No. Customer','Nama Debitur','Pembayaran Database','Pembayaran LPK','Selisih (Database - LPK)','Jml Kwitansi LPK','Keterangan'].map(x=>'<td class="b c tebal abuMuda">'+x+'</td>').join('')+'</tr>';
-  if(!R.selisih.length)h+='<tr><td class="b k" colspan="8">(tidak ada selisih)</td></tr>';
+  h+=kep(['Cab','No. Customer','Nama Debitur','Pembayaran Database','Pembayaran LPK','Selisih (Database - LPK)','Jml Kwitansi LPK','Keterangan']);
+  if(!R.selisih.length)h+='<tr><td class="k" colspan="8">(tidak ada selisih)</td></tr>';
   R.selisih.forEach(x=>{
     const ket=!x.adaDb?'Ada di LPK, tidak ada di Database':(x.sel>0?'Database lebih besar dari LPK':'LPK lebih besar dari Database');
-    h+='<tr><td class="b k">'+esc(x.cab)+'</td><td class="b k">'+esc(x.cust)+'</td><td class="b k">'+esc(x.nama)+'</td><td class="b r">'+f0(x.bd)+'</td><td class="b r">'+f0(x.bl)+'</td><td class="b r">'+f0(x.sel)+'</td><td class="b r">'+f0(x.jml)+'</td><td class="b k">'+ket+'</td></tr>';
+    h+='<tr><td class="k">'+esc(x.cab)+'</td><td class="k">'+esc(x.cust)+'</td><td class="k">'+esc(x.nama)+'</td>'+num(x.bd)+num(x.bl)+num(x.sel)+num(x.jml)+'<td class="k">'+ket+'</td></tr>';
   });
-  if(R.selisih.length)h+='<tr class="tebal"><td class="b k">TOTAL</td><td class="b"></td><td class="b"></td><td class="b r">'+f0(R.totSel.bd)+'</td><td class="b r">'+f0(R.totSel.bl)+'</td><td class="b r">'+f0(R.totSel.sel)+'</td><td class="b"></td><td class="b"></td></tr>';
+  if(R.selisih.length)h+='<tr class="tebal"><td class="k garisA">TOTAL</td><td class="garisA"></td><td class="garisA"></td>'+[R.totSel.bd,R.totSel.bl,R.totSel.sel].map(v=>'<td class="r garisA">'+f0(v)+'</td>').join('')+'<td class="garisA"></td><td class="garisA"></td></tr>';
   return h+'</tbody></table>';
 }
 function gambarCabManual(dbs){
@@ -547,14 +610,49 @@ function tabelMentah(rows,kepala,kolom){
   rows.forEach(r=>{ h+='<tr>'+kolom.map(c=>{const v=r[c.i]==null?'':String(r[c.i]);return '<td class="b '+(c.n?'r':'k')+'">'+esc(c.n?(v===''?'':(angka(v)===0&&!/[1-9]/.test(v)?'-':f0(angka(v)))):v)+'</td>';}).join('')+'</tr>'; });
   return h+'</tbody></table>';
 }
+
+/* ===== Rekap Saldo (satu baris per periode) ===== */
+function gambarRekapSaldo(kind){
+  const box=$('isi'); box.innerHTML='';
+  const w=document.createElement('div');
+  const baris=(state.saldo&&state.saldo[kind])||[];
+  const warna=s=>/^(Periksa|Saldo belum diisi|Periode tidak terbaca)$/.test(s)?'background:#f4cccc;font-weight:700':(s==='Cocok'?'background:#d9ead3;font-weight:700':'');
+  let h='<table class="sh rekap"><tbody><tr><td class="k tebal" colspan="11" style="font-size:18px;height:30px">REKAP SALDO KESELURUHAN PER PERIODE</td></tr>';
+  h+='<tr><td class="k" colspan="11" style="color:#666;font-style:italic">Saldo Awal periode ini harus sama dengan Saldo Akhir periode sebelumnya. Periode sebelumnya yang datanya sudah tidak ada di Database bisa diisi manual di bawah tabel (Periode dan Saldo Akhir).</td></tr><tr><td></td></tr>';
+  h+='<tr>'+['Periode','Mulai','Saldo Awal','Debet','Kredit','Saldo Akhir','Saldo Akhir Periode Sebelumnya','Selisih (Saldo Awal - Saldo Akhir Sebelumnya)','Status','Cek Isi Database','Diperbarui'].map(x=>'<td class="b c tebal" style="background:#d9d9d9;white-space:normal">'+x+'</td>').join('')+'</tr>';
+  const nv=v=>v==null?'':f0(v);
+  baris.forEach(r=>{
+    h+='<tr><td class="b k">'+esc(r.periode)+'</td><td class="b c">'+(r.mulai?tglTeks(r.mulai):'')+'</td>'+[r.awal,r.debet,r.kredit,r.akhir,r.sebelumnya,r.selisih].map(v=>'<td class="b r">'+nv(v)+'</td>').join('')+
+      '<td class="b c" style="'+warna(r.status)+'">'+esc(r.status)+'</td><td class="b k" style="'+(r.cek&&r.cek!=='OK'&&r.cek!=='-'?'background:#fff2cc':'')+'">'+esc(r.cek||'-')+'</td><td class="b k">'+esc(r.diperbarui||'Isian manual')+'</td></tr>';
+  });
+  if(!baris.length)h+='<tr><td class="b k" colspan="11">(belum ada data)</td></tr>';
+  w.innerHTML=h+'</tbody></table><div class="penye" style="margin-top:16px"><b>Isi manual periode sebelumnya</b><div style="display:flex;gap:8px;margin:8px 0;max-width:760px"><input id="smP" placeholder=\'Per: 01-Okt-2026 s/d 31-Okt-2026\'><input id="smA" placeholder="Saldo Akhir" style="text-align:right;max-width:200px"><button class="kecil" id="smT">Tambah</button></div><div id="smH"></div></div>';
+  box.appendChild(w);
+  const hp=w.querySelector('#smH');
+  baris.filter(r=>!r.dariDb).forEach(r=>{const b=document.createElement('button');b.className='kecil';b.style.margin='2px 6px 2px 0';b.textContent='Hapus: '+r.periode;
+    b.onclick=()=>{pen.saldo[kind]=(pen.saldo[kind]||[]).filter(x=>x.mulai!==r.mulai);simpan();hitungUlang();};hp.appendChild(b);});
+  w.querySelector('#smT').onclick=()=>{
+    const p=w.querySelector('#smP').value.trim(),m=parsePeriode(p),a=angka(w.querySelector('#smA').value);
+    if(!m){alert('Periode tidak terbaca. Contoh: Per: 01-Okt-2026 s/d 31-Okt-2026');return;}
+    pen.saldo[kind]=(pen.saldo[kind]||[]).filter(x=>x.mulai!==m); pen.saldo[kind].push({periode:p,mulai:m,awal:null,debet:null,kredit:null,akhir:a,dariDb:false,diperbarui:''});
+    simpan();hitungUlang();
+  };
+}
 function hitungUlang(){
-  const d=state.d, h={};
+  const d=state.d, h={}; state.saldo={};
   const lpkCab=bacaLpkCab(d.lpk||[]);
   ['ar','arvs'].forEach(k=>{
     if(!d[k])return;
     const db=bacaDb(d[k]), peta=petaCab(db.rows,lpkCab,pen.cabManual), grup=susunGrup(db,peta);
     h[k]={db,peta,grup};
     if(k==='arvs')h.rekap=bangunRekap(db,lpkCab,peta,grup.daftar);
+    /* Rekap Saldo: riwayat tersimpan di browser, periode dari Database diperbarui otomatis */
+    pen.saldo=pen.saldo||{}; const rw=pen.saldo[k]||[], ds=bacaDbSaldo(d[k]);
+    if(ds&&ds.mulai){ const ada=rw.filter(x=>x.mulai===ds.mulai)[0]; const rec={periode:ds.periode,mulai:ds.mulai,awal:ds.awal,debet:ds.debet,kredit:ds.kredit,akhir:ds.akhir,dariDb:false,diperbarui:ada&&ada.awal===ds.awal&&ada.akhir===ds.akhir&&ada.debet===ds.debet&&ada.kredit===ds.kredit?ada.diperbarui:tglWaktu(new Date())};
+      pen.saldo[k]=rw.filter(x=>x.mulai!==ds.mulai).concat([rec]); simpan(); }
+    state.saldo=state.saldo||{}; const sb=susunSaldo((pen.saldo[k]||[]).filter(x=>!(ds&&x.mulai===ds.mulai)),ds&&ds.mulai?ds:null);
+    sb.forEach(r=>{ if(r.dariDb){const s=(pen.saldo[k]||[]).filter(x=>x.mulai===r.mulai)[0]; r.diperbarui=s?s.diperbarui:''; } });
+    state.saldo[k]=sb;
   });
   if(d.lpk||d.lpkh){
     const n=a=>a?a.filter(r=>!kosong(r)).length-1:null;
@@ -563,6 +661,11 @@ function hitungUlang(){
   if(d.bank||d.lpkh)h.bank=rekapBank(bacaBank(d.bank),d.lpkh);
   state.h=h;
   if(state.waktu)tampil();
+}
+/* kepala (judul + 2 baris kepala) dibekukan seperti di sheet */
+function lekat(box){
+  const t=box.querySelector('table.ar'); if(!t)return; let top=0;
+  [...t.tHead.rows].forEach(tr=>{ const h=tr.getBoundingClientRect().height||21; [...tr.cells].forEach(c=>{c.style.position='sticky';c.style.top=top+'px';c.style.zIndex=2;if(!c.style.background)c.style.background='#fff';}); top+=h; });
 }
 function gambarTabs(){
   const T=$('tabs');T.innerHTML='';
@@ -594,8 +697,10 @@ function tampil(){
     const gr=x.grup, pil={'Sheet1':[gr.sheet1,false,'Sheet1 (urutan Database + Cab)'],'Gabungan':[gr.gabungan,true,'Gabungan (Flamboyan, Gagak Hitam, Gatsu)'],'Gatsu':[gr.gatsu,true,'Cabang Gatsu'],'Flamboyan & Gagak Hitam':[gr.fg,true,'Cabang Flamboyan dan Gagak Hitam']};
     if(nama==='Cab Manual'){gambarCabManual([H.ar&&H.ar.db&&{rows:H.ar.grup.sheet1},H.arvs&&{rows:H.arvs.grup.sheet1}]);return;}
     if(nama==='Rekap Selisih'){box.innerHTML=tabelRekap(H.rekap);return;}
+    if(nama==='Rekap Saldo'){gambarRekapSaldo(g.kind);return;}
     const p=pil[nama]; const sub=g.kind==='ar'?'':p[2];
     box.innerHTML=tabelAr(g.kind,x.db,p[0],p[1],sub,nama==='Gabungan'?{sheet1:gr.sheet1,gatsu:gr.gatsu,fg:gr.fg}:null);
+    lekat(box);
     return;
   }
   if(g.kind==='lpk'){
