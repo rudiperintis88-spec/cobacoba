@@ -468,15 +468,15 @@ let state={d:{},err:{},waktu:null,h:null,sumber:null};
 let gA=0,sA=0,sedang=false;
 const AR_SUB=['Sheet1','Gabungan','Gatsu','Flamboyan & Gagak Hitam','Cab Manual'];
 const GRUP=[
-  {nama:'AR',sub:AR_SUB.concat(['Rekap Saldo']),kind:'ar',sumber:'Database AR + Laporan LPK (cabang)'},
-  {nama:'AR VS Payment Received',sub:AR_SUB.concat(['Rekap Selisih','Rekap Saldo']),kind:'arvs',sumber:'Database AR vs Payment Received + LPK'},
+  {nama:'AR',sub:AR_SUB.concat(['Rekap Saldo']),kind:'ar',sumber:'AR + Laporan LPK (cabang)'},
+  {nama:'AR VS Payment Received',sub:AR_SUB.concat(['Rekap Selisih','Rekap Saldo']),kind:'arvs',sumber:'AR vs Payment Received + LPK'},
   {nama:'LPK',sub:['LPK Gatsu','LPK Flamboyan','LPK Gagak Hitam','Titipan Gatsu','Titipan Flamboyan','Titipan Gagak Hitam','Penyesuaian'],kind:'lpk',sumber:'Laporan LPK + Laporan LPKH'},
   {nama:'Selisih Bank VS Titipan',sub:['Rekap Selisih','Selisih Tunai','Bank','LPKH'],kind:'bank',sumber:'Bank + LPKH (divisi Gatsu)'}
 ];
 /* Spreadsheet Selisih Bank VS Titipan hanya memuat divisi ini dari LPKH (hasil uji: Gatsu cocok dengan catatan terakhir) */
 const DIVISI_BANK='Gatsu';
 const lpkhBank=v=>(v||[]).filter((r,i)=>i===0||String(r[10]||'').trim().toLowerCase()===DIVISI_BANK.toLowerCase());
-const SHEET_NAMA={ar:'Database AR',arvs:'Database AR vs Payment Received',lpk:'LPK',lpkh:'LPKH',bank:'Bank'};
+const SHEET_NAMA={ar:'AR',arvs:'AR vs Payment Received',lpk:'LPK',lpkh:'LPKH',bank:'Bank'};
 
 function terapkanIsian(){
   const d=state.d;
@@ -846,7 +846,7 @@ function tampil(){
     if(nama==='Penyesuaian'){gambarPenyesuaian();return;}
     const cab=nama.replace(/^(LPK|Titipan) /,'');
     box.innerHTML=nama.startsWith('LPK ')?gambarLpk(cab):gambarTitipan(cab);
-    $('sumber').textContent='Sumber: '+(nama.startsWith('LPK ')?'Laporan LPK ('+state.sumber.ket.lpk+' baris) · Database AR vs Payment Received':'Laporan LPKH ('+state.sumber.ket.lpkh+' baris)');
+    $('sumber').textContent='Sumber: '+(nama.startsWith('LPK ')?'Laporan LPK ('+state.sumber.ket.lpk+' baris) · AR vs Payment Received':'Laporan LPKH ('+state.sumber.ket.lpkh+' baris)');
     return;
   }
   if(g.kind==='bank'){
