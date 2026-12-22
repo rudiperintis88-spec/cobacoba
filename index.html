@@ -438,6 +438,14 @@ function bacaDbSaldo(vals){
   if(Math.abs(jml-akhir)>=0.5)masalah.push('Grand Total Saldo Akhir tidak sama dengan jumlah baris customer (selisih '+f0(bulat2(akhir-jml))+')');
   return {periode:per,mulai:parsePeriode(per),awal,debet,kredit,akhir,cek:masalah.length?masalah.join('; '):'OK'};
 }
+/* bandingkan Grand Total periode berjalan: AR vs AR VS Payment Received */
+function bandingAr(a,b){
+  if(!a||!b)return null;
+  if(a.mulai!==b.mulai)return 'Periode berbeda: AR '+a.periode+' / AR VS Payment '+b.periode;
+  const kol=[['Saldo Awal','awal'],['Debet','debet'],['Kredit','kredit'],['Saldo Akhir','akhir']], m=[];
+  kol.forEach(([n,k])=>{ const d=bulat2((a[k]||0)-(b[k]||0)); if(Math.abs(d)>=0.5)m.push(n+' (AR '+f0(a[k])+' / AR VS Payment '+f0(b[k])+', selisih '+f0(d)+')'); });
+  return m.length?'Selisih: '+m.join('; '):'Cocok';
+}
 function cekHitung(r){
   if(r.awal==null||r.akhir==null)return '-';
   const hit=bulat2(r.awal+(r.debet||0)-(r.kredit||0));
@@ -488,7 +496,7 @@ function bacaSaldoSheet(v){
     if(i<4)return; const p=String(r[0]||'').trim(); if(!/^per\s*:/i.test(p))return;
     const mulai=parsePeriode(p); if(!mulai)return;
     const n=x=>{const s=String(x==null?'':x).trim(); return s===''||s==='-'?null:angka(s);};
-    out.push({periode:p,mulai,awal:n(r[2]),debet:n(r[3]),kredit:n(r[4]),akhir:n(r[5]),dariDb:false,diperbarui:String(r[10]||'').trim()});
+    out.push({cekAr:String(r[11]||'').trim(),periode:p,mulai,awal:n(r[2]),debet:n(r[3]),kredit:n(r[4]),akhir:n(r[5]),dariDb:false,diperbarui:String(r[10]||'').trim()});
   });
   return out;
 }
@@ -791,15 +799,16 @@ function gambarRekapSaldo(kind){
   const w=document.createElement('div');
   const baris=(state.saldo&&state.saldo[kind])||[];
   const warna=s=>/^(Periksa|Saldo belum diisi|Periode tidak terbaca)$/.test(s)?'background:#f4cccc;font-weight:700':(s==='Cocok'?'background:#d9ead3;font-weight:700':'');
-  let h='<table class="sh rekap"><tbody><tr><td class="k tebal" colspan="11" style="font-size:18px;height:30px">REKAP SALDO KESELURUHAN PER PERIODE</td></tr>';
-  h+='<tr><td class="k" colspan="11" style="color:#666;font-style:italic">Saldo Awal periode ini harus sama dengan Saldo Akhir periode sebelumnya. Periode sebelumnya yang datanya sudah tidak ada di Database bisa diisi manual di bawah tabel (Periode dan Saldo Akhir).</td></tr><tr><td></td></tr>';
-  h+='<tr>'+['Periode','Mulai','Saldo Awal','Debet','Kredit','Saldo Akhir','Saldo Akhir Periode Sebelumnya','Selisih (Saldo Awal - Saldo Akhir Sebelumnya)','Status','Cek Isi Database','Diperbarui'].map(x=>'<td class="b c tebal" style="background:#d9d9d9;white-space:normal">'+x+'</td>').join('')+'</tr>';
+  let h='<table class="sh rekap"><tbody><tr><td class="k tebal" colspan="12" style="font-size:18px;height:30px">REKAP SALDO KESELURUHAN PER PERIODE</td></tr>';
+  const bd=state.bandingAr; if(bd&&bd!=='Cocok')h+='<tr><td class="k tebal" colspan="12" style="background:#f4cccc;color:#a61c00;white-space:normal">PERIKSA: AR dan AR VS Payment Received berbeda. '+esc(bd)+'</td></tr>';
+  h+='<tr><td class="k" colspan="12" style="color:#666;font-style:italic">Saldo Awal periode ini harus sama dengan Saldo Akhir periode sebelumnya. Periode sebelumnya yang datanya sudah tidak ada di Database bisa diisi manual di bawah tabel (Periode dan Saldo Akhir).</td></tr><tr><td></td></tr>';
+  h+='<tr>'+['Periode','Mulai','Saldo Awal','Debet','Kredit','Saldo Akhir','Saldo Akhir Periode Sebelumnya','Selisih (Saldo Awal - Saldo Akhir Sebelumnya)','Status','Cek Isi Database','Diperbarui','Cek AR vs Payment'].map(x=>'<td class="b c tebal" style="background:#d9d9d9;white-space:normal">'+x+'</td>').join('')+'</tr>';
   const nv=v=>v==null?'':f0(v);
   baris.forEach(r=>{
     h+='<tr><td class="b k">'+esc(r.periode)+'</td><td class="b c">'+(r.mulai?tglTeks(r.mulai):'')+'</td>'+[r.awal,r.debet,r.kredit,r.akhir,r.sebelumnya,r.selisih].map(v=>'<td class="b r">'+nv(v)+'</td>').join('')+
-      '<td class="b c" style="'+warna(r.status)+'">'+esc(r.status)+'</td><td class="b k" style="'+(r.cek&&r.cek!=='OK'&&r.cek!=='-'?'background:#fff2cc':'')+'">'+esc(r.cek||'-')+'</td><td class="b k">'+esc(r.diperbarui||'Isian manual')+'</td></tr>';
+      '<td class="b c" style="'+warna(r.status)+'">'+esc(r.status)+'</td><td class="b k" style="'+(r.cek&&r.cek!=='OK'&&r.cek!=='-'?'background:#fff2cc':'')+'">'+esc(r.cek||'-')+'</td><td class="b k">'+esc(r.diperbarui||'Isian manual')+'</td><td class="b k" style="'+(r.cekAr==='Cocok'?'background:#d9ead3;font-weight:700':(r.cekAr?'background:#f4cccc;font-weight:700':''))+'">'+esc(r.cekAr||'-')+'</td></tr>';
   });
-  if(!baris.length)h+='<tr><td class="b k" colspan="11">(belum ada data)</td></tr>';
+  if(!baris.length)h+='<tr><td class="b k" colspan="12">(belum ada data)</td></tr>';
   w.innerHTML=h+'</tbody></table><div class="penye" style="margin-top:16px"><b>Isi manual periode sebelumnya</b><div style="display:flex;gap:8px;margin:8px 0;max-width:760px"><input id="smP" placeholder=\'Per: 01-Okt-2026 s/d 31-Okt-2026\'><input id="smA" placeholder="Saldo Akhir" style="text-align:right;max-width:200px"><button class="kecil" id="smT">Tambah</button></div><div id="smH"></div></div>';
   box.appendChild(w);
   const hp=w.querySelector('#smH');
@@ -943,9 +952,10 @@ function hitungUlang(){
     h[k]={db,peta,grup};
     if(k==='arvs')h.rekap=bangunRekap(db,lpkCab,peta,grup.daftar);
     /* Rekap Saldo: riwayat tersimpan di browser, periode dari Database diperbarui otomatis */
+    if(k==='arvs'||k==='ar'){ const a=d.ar?bacaDbSaldo(d.ar):null, b=d.arvs?bacaDbSaldo(d.arvs):null; state.bandingAr=bandingAr(a,b); }
     pen.saldo=pen.saldo||{}; const dariSheet=!!d.saldo, rw=dariSheet?bacaSaldoSheet(d.saldo):(pen.saldo[k]||[]), ds=bacaDbSaldo(d[k]);
     if(dariSheet){ state.saldo[k]=susunSaldo(rw.filter(x=>!(ds&&x.mulai===ds.mulai)),ds&&ds.mulai?ds:null);
-      state.saldo[k].forEach(r=>{ if(r.dariDb){ const s=rw.filter(x=>x.mulai===r.mulai)[0]; r.diperbarui=s?s.diperbarui:tglWaktu(new Date()); } });
+      state.saldo[k].forEach(r=>{ const s=rw.filter(x=>x.mulai===r.mulai)[0]; if(r.dariDb){ r.diperbarui=s?s.diperbarui:tglWaktu(new Date()); r.cekAr=state.bandingAr||(s&&s.cekAr)||''; } else r.cekAr=(s&&s.cekAr)||''; });
       return; }
     if(ds&&ds.mulai){ const ada=rw.filter(x=>x.mulai===ds.mulai)[0]; const rec={periode:ds.periode,mulai:ds.mulai,awal:ds.awal,debet:ds.debet,kredit:ds.kredit,akhir:ds.akhir,dariDb:false,diperbarui:ada&&ada.awal===ds.awal&&ada.akhir===ds.akhir&&ada.debet===ds.debet&&ada.kredit===ds.kredit?ada.diperbarui:tglWaktu(new Date())};
       pen.saldo[k]=rw.filter(x=>x.mulai!==ds.mulai).concat([rec]); simpan(); }
