@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laporan</title>
+<title>Laporan AR</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -101,7 +101,7 @@ tr.xo{display:none}
 </style>
 </head>
 <body>
-<div class="gerbang" id="gerbang"><div class="kotak"><h2>Management</h2><div class="isian"><input id="lgUser" placeholder="Username" autocomplete="username"></div><div class="isian"><input id="lgPass" type="password" placeholder="Password" autocomplete="current-password"><button class="mata" id="lgMata" type="button" title="Tampilkan password"><svg viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="err" id="lgErr"></div><button class="utama" id="lgBtn">Masuk</button></div></div>
+<div class="gerbang" id="gerbang"><div class="kotak"><h2>Laporan AR</h2><div class="isian"><input id="lgUser" placeholder="Username" autocomplete="username"></div><div class="isian"><input id="lgPass" type="password" placeholder="Password" autocomplete="current-password"><button class="mata" id="lgMata" type="button" title="Tampilkan password"><svg viewBox="0 0 24 24"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="err" id="lgErr"></div><button class="utama" id="lgBtn">Masuk</button></div></div>
 <div class="aksiUser" id="aksiUser"><span id="namaUser"></span><button id="btnKelola" style="display:none">Kelola User</button><button id="btnKeluar">Keluar</button></div>
 <div class="panelUser" id="panelUser"><div class="isi2"><h2>Kelola User</h2>
 <div class="tambah"><input type="text" id="kuU" placeholder="Username baru"><input type="password" id="kuP" placeholder="Password (min. 6)"><label style="font-size:13px"><input type="checkbox" id="kuExp" checked> Boleh export</label><button id="kuTambah" class="kecil">Tambah user</button><button id="kuTutup" class="kecil" style="margin-left:auto">Tutup</button></div>
@@ -132,7 +132,7 @@ const GIDS = { ar:0, arvs:779554410, lpkh:1388852735, lpk:2070490975, bank:61173
 const GIDS_ISIAN = { pen:232812595, cabm:1205952052, saldo:1854572087 };   // sheet isian: Penyesuaian, Cab Manual, Rekap Saldo
 /* Waktu "Per" dibaca dari sel A1 tiap sheet data (AR, AR vs Payment Received, LPK, LPKH, Bank). */
 /* Alamat Aplikasi Web skrip Kelola User (berakhiran /exec). Kosong = tanpa login. */
-const URL_USER = '';
+const URL_USER = 'https://script.google.com/macros/s/AKfycbzdJ7ZamZPTL-O_vTV4eH54EJWhQLpgLf04nUgf2i9DRcKZwlENU76WFHstY6DTk2yg/exec';
 const OTOMATIS_DETIK = 60;   // muat ulang otomatis (0 = mati)
 const urlSheet = gid => 'https://docs.google.com/spreadsheets/d/e/'+ID_TERBIT+'/pub?gid='+gid+'&single=true&output=csv';
 /* ========================== */
