@@ -282,23 +282,96 @@ function bangunRekap(db,lpk,peta,daftar){
     selisih,totSel:{bd:jm(selisih,x=>x.bd),bl:jm(selisih,x=>x.bl),sel:jm(selisih,x=>x.sel)}};
 }
 
-/* ===== Selisih Bank VS Titipan (susunan sementara) ===== */
-/* Bank: baris data = kolom B tanggal terbaca. A=keterangan, C=jenis, D=ref, E=bank, F=jumlah */
-function bacaBank(vals){
-  const o=[]; (vals||[]).forEach((r,i)=>{ const t=kunciTgl(r[1]); if(!t)return;
-    o.push({tgl:t,ket:String(r[0]||'').trim(),jenis:String(r[2]||'').trim(),ref:String(r[3]||'').trim(),bank:String(r[4]||'').replace(/\./g,'').trim(),jml:angka(r[5])}); });
-  return o;
+/* ===== Selisih Bank VS Titipan (sama dengan SelisihBank.gs) ===== */
+function keAngkaS(v){
+  if(typeof v==='number')return Math.round(v*100)/100;
+  if(v==null)return 0; let s=String(v).trim(); if(s===''||s==='-')return 0;
+  s=s.replace(/[^0-9.,\-]/g,'');
+  if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+  const n=parseFloat(s); return isNaN(n)?0:Math.round(n*100)/100;
 }
-function rekapBank(bank,lpkh){
-  const per={}, get=t=>per[t]||(per[t]={lt:0,lg:0,ln:0,bt:0,bb:0});
-  (lpkh||[]).forEach((r,i)=>{ if(i<1)return; const t=kunciTgl(r[0]); if(!t)return; const d=get(t);
-    d.lt+=angka(r[5]); d.lg+=angka(r[6]); d.ln+=angka(r[7]); });
-  const perBank={};
-  bank.forEach(x=>{ const d=get(x.tgl); const tunai=/^cash$/i.test(x.bank)||/tunai/i.test(x.jenis);
-    if(/penitipan/i.test(x.jenis)){ if(tunai)d.bt+=x.jml; else d.bb+=x.jml; }
-    const k=x.bank||'-'; perBank[k]=(perBank[k]||0)+x.jml; });
-  const kunci=Object.keys(per).sort();
-  return {kunci,per,perBank};
+const normNama=s=>String(s||'').toUpperCase().replace(/^\s*KU\s*:/,'').replace(/[^A-Z0-9]/g,'');
+const urutTgl=t=>/^\d{2}\/\d{2}\/\d{4}$/.test(t)?t.substr(6,4)+t.substr(3,2)+t.substr(0,2):t;
+function bacaBankS(vals){
+  const out=[]; (vals||[]).forEach(r=>{ const a=String(r[0]||'').trim(); if(!/^KU\s*:/i.test(a))return;
+    out.push({kunci:normNama(a),nama:a.replace(/^KU\s*:\s*/i,''),tgl:String(r[1]||'').trim(),noRef:String(r[3]||'').trim(),bank:String(r[4]||'').replace(/\.\s*$/,'').trim(),nominal:keAngkaS(r[5])}); });
+  return out;
+}
+function bacaLpkhS(vals){
+  const out=[]; (vals||[]).forEach((r,i)=>{ if(i<1)return; const nama=String(r[3]||'').trim(), nom=keAngkaS(r[7]); if(!nama||nom===0)return;
+    out.push({kunci:normNama(nama),nama,tgl:String(r[0]||'').trim(),noPenitipan:String(r[1]||'').trim(),nominal:nom}); });
+  return out;
+}
+function cocokkanS(bank,lpkh){
+  const pB=bank.map(()=>false), pL=lpkh.map(()=>false), h={cocok:[],beda:[],hanyaBank:[],hanyaLpkh:[]}, idx={};
+  lpkh.forEach((l,j)=>{const k=l.kunci+'|'+l.nominal.toFixed(2);(idx[k]=idx[k]||[]).push(j);});
+  bank.forEach((b,i)=>{const arr=idx[b.kunci+'|'+b.nominal.toFixed(2)]; if(arr&&arr.length){const j=arr.shift();pB[i]=true;pL[j]=true;h.cocok.push({b,l:lpkh[j]});}});
+  const idxN={}; lpkh.forEach((l,j)=>{if(!pL[j])(idxN[l.kunci]=idxN[l.kunci]||[]).push(j);});
+  bank.forEach((b,i)=>{ if(pB[i])return; const arr=idxN[b.kunci]; if(arr&&arr.length){const j=arr.shift();pB[i]=true;pL[j]=true;h.beda.push({b,l:lpkh[j]});} });
+  bank.forEach((b,i)=>{if(!pB[i])h.hanyaBank.push(b);}); lpkh.forEach((l,j)=>{if(!pL[j])h.hanyaLpkh.push(l);});
+  return h;
+}
+const jmlS=(a,f)=>Math.round(a.reduce((s,x)=>s+f(x),0)*100)/100;
+/* baris rekap: {v:[...], t:'judul|info|seksi|kepala|data|total', num:[kolom angka]} */
+function barisRekapBank(bank,lpkh,h,waktu){
+  const rows=[], add=(v,t,num)=>rows.push({v,t:t||'data',num:num||[]});
+  const sumB=jmlS(bank,x=>x.nominal),sumL=jmlS(lpkh,x=>x.nominal),sumC=jmlS(h.cocok,x=>x.b.nominal),sumHB=jmlS(h.hanyaBank,x=>x.nominal),sumHL=jmlS(h.hanyaLpkh,x=>x.nominal),sumBd=jmlS(h.beda,x=>x.b.nominal-x.l.nominal);
+  add(['REKAP SELISIH BANK vs LPKH (NOTA KREDIT)'],'judul'); add(['Diperbarui: '+waktu],'info');
+  add(['Pencocokan berdasarkan Nama + Nominal. Tanggal tidak dipakai karena tanggal penitipan LPKH bisa berbeda dari tanggal mutasi bank.'],'info'); add([]);
+  add(['RINGKASAN'],'seksi'); add(['Keterangan','Jml Transaksi','Nominal'],'kepala');
+  add(['Total sheet Bank',bank.length,sumB],'data',[1,2]); add(['Total sheet LPKH (Nota Kredit)',lpkh.length,sumL],'data',[1,2]);
+  add(['Selisih (Bank - LPKH)',bank.length-lpkh.length,Math.round((sumB-sumL)*100)/100],'total',[1,2]);
+  add(['Cocok (nama & nominal sama)',h.cocok.length,sumC],'data',[1,2]); add(['Hanya ada di Bank',h.hanyaBank.length,sumHB],'data',[1,2]);
+  add(['Hanya ada di LPKH',h.hanyaLpkh.length,sumHL],'data',[1,2]); add(['Nama sama, nominal beda (selisih Bank - LPKH)',h.beda.length,sumBd],'data',[1,2]); add([]);
+  add(['REKAP PER BANK'],'seksi'); add(['Bank','Jml Transaksi','Total Bank','Jml Tidak Cocok','Nominal Tidak Cocok'],'kepala');
+  const dB=[]; bank.forEach(b=>{if(dB.indexOf(b.bank)<0)dB.push(b.bank);});
+  dB.forEach(nb=>{const bb=bank.filter(x=>x.bank===nb),hb=h.hanyaBank.filter(x=>x.bank===nb),be=h.beda.filter(x=>x.b.bank===nb);
+    const nt=jmlS(hb,x=>x.nominal)+jmlS(be,x=>x.b.nominal-x.l.nominal);
+    add([nb,bb.length,jmlS(bb,x=>x.nominal),hb.length+be.length,Math.round(nt*100)/100],'data',[1,2,3,4]);});
+  add([]);
+  add(['1. ADA DI BANK, TIDAK ADA DI LPKH'],'seksi'); add(['Nama','Tgl Bank','Nominal Bank','Bank','No. BPB'],'kepala');
+  if(!h.hanyaBank.length)add(['(tidak ada)'],'data'); h.hanyaBank.forEach(b=>add([b.nama,b.tgl,b.nominal,b.bank,b.noRef],'data',[2]));
+  if(h.hanyaBank.length)add(['TOTAL','',sumHB],'total',[2]); add([]);
+  add(['2. ADA DI LPKH, TIDAK ADA DI BANK'],'seksi'); add(['Nama','Tgl Penitipan','Nominal LPKH','No. Penitipan'],'kepala');
+  if(!h.hanyaLpkh.length)add(['(tidak ada)'],'data'); h.hanyaLpkh.forEach(l=>add([l.nama,l.tgl,l.nominal,l.noPenitipan],'data',[2]));
+  if(h.hanyaLpkh.length)add(['TOTAL','',sumHL],'total',[2]); add([]);
+  add(['3. NAMA SAMA, NOMINAL BEDA'],'seksi'); add(['Nama','Tgl Bank','Nominal Bank','No. Penitipan','Nominal LPKH','Selisih'],'kepala');
+  if(!h.beda.length)add(['(tidak ada)'],'data');
+  h.beda.forEach(x=>add([x.b.nama,x.b.tgl,x.b.nominal,x.l.noPenitipan,x.l.nominal,Math.round((x.b.nominal-x.l.nominal)*100)/100],'data',[2,4,5]));
+  return rows;
+}
+function bacaBankCash(vals){
+  const out=[]; (vals||[]).forEach(r=>{ if(!/PENERIMAAN\s+PENITIPAN\s+CUSTOMER/i.test(String(r[2]||'')))return; if(!/CASH/i.test(String(r[4]||'')))return;
+    const n=keAngkaS(r[5]); if(n===0)return; out.push({tgl:String(r[1]||'').trim(),noRef:String(r[3]||'').trim(),ket:String(r[0]||'').trim(),nominal:n}); });
+  return out;
+}
+function bacaLpkhTunai(vals){
+  const out=[]; (vals||[]).forEach((r,i)=>{ if(i<1)return; if(!String(r[3]||'').trim())return; const n=keAngkaS(r[5]); if(n===0)return;
+    out.push({tgl:String(r[0]||'').trim(),noPenitipan:String(r[1]||'').trim(),nama:String(r[3]||'').trim(),nominal:n}); });
+  return out;
+}
+function barisRekapTunai(bank,lpkh,waktu){
+  const per={}, mk=()=>({bk:0,lp:0});
+  bank.forEach(b=>{(per[b.tgl]=per[b.tgl]||mk()).bk+=b.nominal;}); lpkh.forEach(l=>{(per[l.tgl]=per[l.tgl]||mk()).lp+=l.nominal;});
+  const tg=Object.keys(per).sort((a,b)=>urutTgl(a)<urutTgl(b)?-1:1), r2=x=>Math.round(x*100)/100;
+  const baris=tg.map(t=>{const o=per[t],sel=r2(o.bk-o.lp);let st='Sesuai';if(sel!==0)st=o.bk===0?'Hanya di LPKH':(o.lp===0?'Hanya di Bank':'Selisih');return {tgl:t,lp:r2(o.lp),bk:r2(o.bk),sel,st};});
+  const beda=baris.filter(x=>x.st!=='Sesuai'), tb={}; beda.forEach(x=>{tb[x.tgl]=true;});
+  const sumB=jmlS(bank,x=>x.nominal),sumL=jmlS(lpkh,x=>x.nominal), rows=[], add=(v,t,num)=>rows.push({v,t:t||'data',num:num||[]});
+  add(['SELISIH TUNAI: PENERIMAAN PENITIPAN CUSTOMER (CASH) BANK vs TUNAI LPKH'],'judul'); add(['Diperbarui: '+waktu],'info');
+  add(['Dibandingkan per tanggal: sheet Bank (PENERIMAAN PENITIPAN CUSTOMER, CASH) dengan sheet LPKH (kolom Tunai). Selisih = Bank - LPKH.'],'info'); add([]);
+  add(['RINGKASAN'],'seksi'); add(['Keterangan','Jml Transaksi','Nominal'],'kepala');
+  add(['Bank - Penerimaan Penitipan Customer (Cash)',bank.length,sumB],'data',[1,2]); add(['LPKH - Tunai',lpkh.length,sumL],'data',[1,2]);
+  add(['Selisih (Bank - LPKH)',bank.length-lpkh.length,r2(sumB-sumL)],'total',[1,2]);
+  add(['Tanggal sesuai',baris.length-beda.length,0],'data',[1,2]); add(['Tanggal selisih',beda.length,jmlS(beda,x=>x.sel)],'data',[1,2]); add([]);
+  add(['PERBANDINGAN PER TANGGAL'],'seksi'); add(['Tanggal','Tunai LPKH','Bank (Cash)','Selisih (Bank - LPKH)','Status'],'kepala');
+  if(!baris.length)add(['(tidak ada data)'],'data'); baris.forEach(x=>add([x.tgl,x.lp,x.bk,x.sel,x.st],'data',[1,2,3]));
+  if(baris.length)add(['TOTAL',r2(sumL),r2(sumB),r2(sumB-sumL)],'total',[1,2,3]); add([]);
+  add(['DETAIL TANGGAL YANG SELISIH - LPKH (TUNAI)'],'seksi'); add(['Tanggal','Nominal Tunai','No. Penitipan','Nama'],'kepala');
+  const dl=lpkh.filter(l=>tb[l.tgl]); if(!dl.length)add(['(tidak ada)'],'data'); dl.forEach(l=>add([l.tgl,l.nominal,l.noPenitipan,l.nama],'data',[1])); add([]);
+  add(['DETAIL TANGGAL YANG SELISIH - BANK (CASH)'],'seksi'); add(['Tanggal','Nominal Bank','No. Referensi','Keterangan'],'kepala');
+  const db=bank.filter(b=>tb[b.tgl]); if(!db.length)add(['(tidak ada)'],'data'); db.forEach(b=>add([b.tgl,b.nominal,b.noRef,b.ket],'data',[1]));
+  return rows;
 }
 
 /* ===== Rekap Saldo ===== */
@@ -372,8 +445,11 @@ const GRUP=[
   {nama:'AR',sub:AR_SUB.concat(['Rekap Saldo']),kind:'ar',sumber:'Database AR + Laporan LPK (cabang)'},
   {nama:'AR VS Payment Received',sub:AR_SUB.concat(['Rekap Selisih','Rekap Saldo']),kind:'arvs',sumber:'Database AR vs Payment Received + LPK'},
   {nama:'LPK',sub:['LPK Gatsu','LPK Flamboyan','LPK Gagak Hitam','Titipan Gatsu','Titipan Flamboyan','Titipan Gagak Hitam','Penyesuaian'],kind:'lpk',sumber:'Laporan LPK + Laporan LPKH'},
-  {nama:'Selisih Bank VS Titipan',sub:['Rekap','Bank','LPKH'],kind:'bank',sumber:'Bank + LPKH'}
+  {nama:'Selisih Bank VS Titipan',sub:['Rekap Selisih','Selisih Tunai','Bank','LPKH'],kind:'bank',sumber:'Bank + LPKH (divisi Gatsu)'}
 ];
+/* Spreadsheet Selisih Bank VS Titipan hanya memuat divisi ini dari LPKH (hasil uji: Gatsu cocok dengan catatan terakhir) */
+const DIVISI_BANK='Gatsu';
+const lpkhBank=v=>(v||[]).filter((r,i)=>i===0||String(r[10]||'').trim().toLowerCase()===DIVISI_BANK.toLowerCase());
 const SHEET_NAMA={ar:'Database AR',arvs:'Database AR vs Payment Received',lpk:'LPK',lpkh:'LPKH',bank:'Bank'};
 
 /* Kisi sel -> tabel HTML */
@@ -431,7 +507,7 @@ function gambarLpk(cab){
   K.adj.forEach(x=>{g.put(r,1,x.label,{span:4}); g.put(r,5,f0(x.jml),{cls:'r'}); sumAdj+=x.jml; r++;});
   const dib=bulat2(K.dibukukan+K.batal);
   g.put(r,1,'Dibukukan',{span:4}); g.put(r,5,f0(dib),{cls:'r'}); r++;
-  g.put(r,1,'Giro cair',{span:4}); g.put(r,5,f0(K.giro),{cls:'r'}); r++;
+  g.put(r,1,'Giro cair',{span:4}); g.put(r,5,K.giro!==0?f0(K.giro):'',{cls:'r'}); r++;
   const total=bulat2(grand+sumAdj+dib+K.giro);
   g.put(r,1,'Total setelah penyesuaian',{span:4,cls:'tebal garisB'}); g.put(r,5,f0(total),{cls:'r tebal garisB'}); r++;
   g.put(r,1,'Selisih dengan Lap.Piutang AR',{span:4,cls:'tebal garisB'}); g.put(r,5,ar==null?'-':f0(total-ar),{cls:'r tebal garisB'});
@@ -472,9 +548,10 @@ function gambarTitipan(cab){
 function gambarPenyesuaian(){
   const box=$('isi'); box.innerHTML='';
   const w=document.createElement('div'); w.className='penye';
-  w.innerHTML='<p class="bantu">Satu baris per item. Jumlah + = tambahan di bawah Grand Total (tulis "Nama (Cabang)" + Tgl supaya tampil "(LPK Cabang tgl)"). Jumlah - = Lebih Bayar (ada kata "batal" = Lebih bayar batal). Keterangan "Giro cair" = baris Giro cair. Isian tersimpan di browser ini.</p>'+
+  w.innerHTML='<div style="font:700 16px Arial,sans-serif">PENYESUAIAN & DATA MANUAL</div><div style="font:700 13px Arial,sans-serif;margin:8px 0">Total penyesuaian: <span id="totPen"></span></div>'+
+   '<p class="bantu">Satu baris per item. Jumlah + = tambahan di bawah Grand Total (tulis "Nama (Cabang)" + Tgl supaya tampil "(LPK Cabang tgl)"). Jumlah - = Lebih Bayar (ada kata "batal" = Lebih bayar batal). Keterangan "Giro cair" = baris Giro cair. Isian tersimpan di browser ini.</p>'+
    '<div class="dua"><div><table id="tp"><thead><tr><th>Tgl</th><th>Keterangan</th><th>Jumlah</th><th class="ak" style="border:0;background:none"></th></tr></thead><tbody></tbody></table>'+
-   '<p><button class="kecil" id="tambah">+ Tambah baris</button> &nbsp; <b>Total penyesuaian: <span id="totPen"></span></b></p></div>'+
+   '<p><button class="kecil" id="tambah">+ Tambah baris</button></p></div>'+
    '<div><table><thead><tr><th>Cabang</th><th>Lap. Titipan (isi manual)</th></tr></thead><tbody id="tl"></tbody></table></div></div>';
   box.appendChild(w);
   const tb=w.querySelector('#tp tbody');
@@ -575,9 +652,9 @@ function gambarCabManual(dbs){
   const w=document.createElement('div'); w.className='penye';
   const semua={}; dbs.forEach(d=>d&&d.rows.forEach(r=>{ if(!r.cab)semua[r.cust]=r.nama; }));
   const daftar=Object.keys(semua).sort();
-  w.innerHTML='<p class="bantu">Customer yang tidak punya cabang di Laporan LPK. Pilih cabangnya di sini; semua tab AR dan AR VS Payment Received otomatis dikelompokkan ulang. Isian tersimpan di browser ini.</p>';
+  w.innerHTML='<p class="bantu">Isi kolom Cab (pilih dari daftar). Setelah diisi, semua tab otomatis dikelompokkan ulang. Jika Laporan LPK punya cabang untuk customer yang sama, cabang dari LPK yang dipakai. Isian tersimpan di browser ini.</p>';
   if(!daftar.length){w.innerHTML+='<p>Semua customer sudah punya cabang.</p>';box.appendChild(w);return;}
-  const tb=document.createElement('table'); tb.innerHTML='<thead><tr><th>No.Customer</th><th>Nama Debitur</th><th>Cab</th></tr></thead>';
+  const tb=document.createElement('table'); tb.innerHTML='<thead><tr><th style="background:#d9d9d9">No. Customer</th><th style="background:#d9d9d9">Nama Debitur</th><th style="background:#d9d9d9">Cab</th></tr></thead>';
   const body=document.createElement('tbody');
   daftar.forEach(c=>{
     const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),d=document.createElement('td'),sel=document.createElement('select');
@@ -589,28 +666,40 @@ function gambarCabManual(dbs){
   });
   tb.appendChild(body);w.appendChild(tb);box.appendChild(w);
 }
-/* ===== Selisih Bank VS Titipan (susunan sementara) ===== */
-function gambarRekapBank(RB){
-  let h='<div class="pesan">Susunan sementara: tanggal LPKH dibandingkan dengan Bank. Tunai LPKH dibanding penerimaan penitipan tunai di Bank, dan Nota Kredit LPKH dibanding Nota Kredit penitipan di Bank. Kirim contoh susunan aslinya bila ingin disamakan.</div>';
-  h+='<table class="sh rekap"><tbody><tr><td class="judul k" colspan="8" style="text-align:left">PENERIMAAN PENITIPAN CUSTOMER (TUNAI DAN BANK)</td></tr>';
-  h+='<tr>'+['Tgl','LPKH Tunai','Bank Tunai','Selisih Tunai','LPKH Nota Kredit','Bank (transfer)','Selisih Bank'].map(x=>'<td class="b c tebal abuMuda">'+x+'</td>').join('')+'</tr>';
-  const T=[0,0,0,0,0,0];
-  RB.kunci.forEach(k=>{
-    const d=RB.per[k],st=bulat2(d.lt-d.bt),sb=bulat2(d.ln-d.bb);
-    [d.lt,d.bt,st,d.ln,d.bb,sb].forEach((v,i)=>{T[i]+=v;});
-    h+='<tr><td class="b k">'+tglTeks(k)+'</td>'+[d.lt,d.bt,st,d.ln,d.bb,sb].map(v=>'<td class="b r">'+f0(v)+'</td>').join('')+'</tr>';
+/* ===== Selisih Bank VS Titipan (sama dengan SelisihBank.gs) ===== */
+/* tampilan baris rekap: judul tebal 14, info abu miring, seksi tebal latar #D9E2F3, kepala tebal latar #EFEFEF, total tebal garis atas */
+function tabelBaris(rows,NK){
+  let h='<table class="sh rekap"><tbody>';
+  rows.forEach(r=>{
+    if(!r.v.length){h+='<tr><td colspan="'+NK+'"></td></tr>';return;}
+    if(r.t==='judul'){h+='<tr><td class="k tebal" colspan="'+NK+'" style="font-size:18px;height:30px">'+esc(r.v[0])+'</td></tr>';return;}
+    if(r.t==='info'){h+='<tr><td class="k" colspan="'+NK+'" style="color:#666;font-style:italic">'+esc(r.v[0])+'</td></tr>';return;}
+    if(r.t==='seksi'){h+='<tr><td class="k tebal biruMuda" colspan="'+NK+'">'+esc(r.v[0])+'</td></tr>';return;}
+    h+='<tr'+(r.t==='kepala'||r.t==='total'?' class="tebal"':'')+'>';
+    for(let c=0;c<NK;c++){
+      const x=c<r.v.length?r.v[c]:''; const num=r.num.indexOf(c)>=0;
+      h+='<td class="'+(num?'r':'k')+(r.t==='kepala'?' abuMuda':'')+(r.t==='total'?' garisA':'')+'">'+esc(num?f0(x):x)+'</td>';
+    }
+    h+='</tr>';
   });
-  h+='<tr class="tebal"><td class="b k">TOTAL</td>'+T.map(v=>'<td class="b r">'+f0(v)+'</td>').join('')+'</tr>';
-  h+='<tr><td></td></tr><tr><td class="tebal biruMuda k" colspan="8">TOTAL BANK PER REKENING</td></tr>';
-  Object.keys(RB.perBank).sort().forEach(k=>{h+='<tr><td class="b k">'+esc(k)+'</td><td class="b r">'+f0(RB.perBank[k])+'</td></tr>';});
   return h+'</tbody></table>';
 }
-function tabelMentah(rows,kepala,kolom){
-  let h='<table class="sh rekap"><thead><tr>'+kepala.map(x=>'<th class="b c tebal abuMuda">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
-  rows.forEach(r=>{ h+='<tr>'+kolom.map(c=>{const v=r[c.i]==null?'':String(r[c.i]);return '<td class="b '+(c.n?'r':'k')+'">'+esc(c.n?(v===''?'':(angka(v)===0&&!/[1-9]/.test(v)?'-':f0(angka(v)))):v)+'</td>';}).join('')+'</tr>'; });
+/* sheet mentah: 0 -> "-" (Bank F:G, LPKH F:I), Tunai LPKH kosong -> "-" bila ada nama */
+function tabelMentah(vals,jenis){
+  const bank=jenis==='bank', NK=bank?7:11, num=bank?[5,6]:[5,6,7,8];
+  let h='<table class="sh rekap"><tbody>';
+  vals.forEach((r,i)=>{
+    if(kosong(r.slice(0,NK)))return;
+    h+='<tr'+(!bank&&i===0?' class="tebal"':'')+'>';
+    for(let c=0;c<NK;c++){
+      let v=String(r[c]==null?'':r[c]).trim(), isNum=num.indexOf(c)>=0&&(bank?/^KU\s*:/i.test(String(r[0])):i>0);
+      if(isNum){ if(v===''){ if(!bank&&c===5&&String(r[3]||'').trim()!=='')v='-'; } else if(/^\s*0+([.,]0+)?\s*$/.test(v))v='-'; }
+      h+='<td class="'+(isNum?'r':'k')+'">'+esc(v)+'</td>';
+    }
+    h+='</tr>';
+  });
   return h+'</tbody></table>';
 }
-
 /* ===== Rekap Saldo (satu baris per periode) ===== */
 function gambarRekapSaldo(kind){
   const box=$('isi'); box.innerHTML='';
@@ -658,7 +747,8 @@ function hitungUlang(){
     const n=a=>a?a.filter(r=>!kosong(r)).length-1:null;
     state.sumber={data:susun(d.lpk,d.lpkh),ar:d.arvs?pembayaranAR(d.arvs):null,ket:{lpk:n(d.lpk),lpkh:n(d.lpkh),db:d.arvs?1:null}};
   } else state.sumber=null;
-  if(d.bank||d.lpkh)h.bank=rekapBank(bacaBank(d.bank),d.lpkh);
+  if(d.bank&&d.lpkh){ const lk=lpkhBank(d.lpkh),bk=bacaBankS(d.bank),lp=bacaLpkhS(lk),hc=cocokkanS(bk,lp),w=tglWaktu(new Date())+':'+String(new Date().getSeconds()).padStart(2,'0');
+    h.bank={rekap:barisRekapBank(bk,lp,hc,w),tunai:barisRekapTunai(bacaBankCash(d.bank),bacaLpkhTunai(lk),w)}; }
   state.h=h;
   if(state.waktu)tampil();
 }
@@ -711,13 +801,10 @@ function tampil(){
     return;
   }
   if(g.kind==='bank'){
-    if(nama==='Rekap'){box.innerHTML=gambarRekapBank(H.bank);return;}
-    if(nama==='Bank'){const rows=state.d.bank.filter(r=>kunciTgl(r[1]));
-      box.innerHTML=tabelMentah(rows,['Keterangan','Tgl','Jenis','No. Ref','Bank','Jumlah'],[{i:0},{i:1},{i:2},{i:3},{i:4},{i:5,n:1}]);
-      $('sumber').textContent='Sumber: Bank ('+rows.length+' baris)';return;}
-    const rows=state.d.lpkh.slice(1).filter(r=>!kosong(r));
-    box.innerHTML=tabelMentah(rows,state.d.lpkh[0].slice(0,11),[0,1,2,3,4].map(i=>({i})).concat([5,6,7,8].map(i=>({i,n:1})),[{i:9},{i:10}]));
-    $('sumber').textContent='Sumber: LPKH ('+rows.length+' baris)';
+    if(nama==='Rekap Selisih'){box.innerHTML=tabelBaris(H.bank.rekap,6);return;}
+    if(nama==='Selisih Tunai'){box.innerHTML=tabelBaris(H.bank.tunai,6);return;}
+    if(nama==='Bank'){box.innerHTML=tabelMentah(state.d.bank,'bank');return;}
+    box.innerHTML=tabelMentah(lpkhBank(state.d.lpkh),'lpkh');
   }
 }
 async function muat(){
