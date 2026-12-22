@@ -729,7 +729,7 @@ function gambarCabManual(dbs){
   if(state.d.cabm){
     const V=state.d.cabm, W=[120,304,120,100,100], s=(r,c)=>String(r&&r[c]!=null?r[c]:'');
     let h='<table class="sh"><colgroup>'+W.map(x=>'<col style="width:'+x+'px">').join('')+'</colgroup><tbody>';
-    h+='<tr>'+[0,1,2].map(c=>'<td class="k tebal" style="background:#d9d9d9">'+esc(s(V[0],c))+'</td>').join('')+'<td></td><td class="k" style="font-style:italic;color:#666;white-space:nowrap">Isi kolom Cab (pilih dari daftar). Setelah diisi, semua sheet otomatis dikelompokkan ulang. Jika Laporan LPK punya cabang untuk customer yang sama, cabang dari LPK yang dipakai.</td></tr>';
+    h+='<tr>'+[0,1,2].map(c=>'<td class="k tebal" style="background:#d9d9d9">'+esc(s(V[0],c))+'</td>').join('')+'<td></td><td></td></tr>';
     for(let i=1;i<V.length;i++){ const r=V[i]; if(kosong(r.slice(0,3)))continue;
       h+='<tr>'+[0,1,2].map(c=>'<td class="k">'+esc(s(r,c))+'</td>').join('')+'<td></td><td></td></tr>'; }
     box.innerHTML=h+'</tbody></table>'; return;
@@ -737,7 +737,7 @@ function gambarCabManual(dbs){
   const w=document.createElement('div'); w.className='penye';
   const semua={}; dbs.forEach(d=>d&&d.rows.forEach(r=>{ if(!r.cab)semua[r.cust]=r.nama; }));
   const daftar=Object.keys(semua).sort();
-  w.innerHTML='<p class="bantu">Isi kolom Cab (pilih dari daftar). Setelah diisi, semua tab otomatis dikelompokkan ulang. Jika Laporan LPK punya cabang untuk customer yang sama, cabang dari LPK yang dipakai. Isian tersimpan di browser ini.</p>';
+  w.innerHTML='';
   if(!daftar.length){w.innerHTML+='<p>Semua customer sudah punya cabang.</p>';box.appendChild(w);return;}
   const tb=document.createElement('table'); tb.innerHTML='<thead><tr><th style="background:#d9d9d9">No. Customer</th><th style="background:#d9d9d9">Nama Debitur</th><th style="background:#d9d9d9">Cab</th></tr></thead>';
   const body=document.createElement('tbody');
