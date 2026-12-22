@@ -10,7 +10,7 @@
 :root{--biru:#2f4bd8;--teks:#16181d;--abu:#6b7280;--garis:#e5e7eb}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--teks);font-family:Inter,system-ui,sans-serif;font-size:14px}
-.tabs{display:flex;gap:10px;padding:14px 20px 0;border-bottom:1px solid var(--garis);overflow-x:auto;white-space:nowrap}
+.tabs{display:flex;gap:10px;padding:14px 20px 0;border-bottom:1px solid var(--garis);overflow-x:auto;overflow-y:hidden;flex-shrink:0;white-space:nowrap}
 .tab{border:1px solid var(--garis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--abu);
   font:500 16px Inter,sans-serif;padding:14px 26px 12px;cursor:pointer;margin-bottom:-1px;border-top:3px solid transparent}
 .tab:hover{color:var(--teks)}
@@ -683,8 +683,7 @@ function tabelAr(kind,db,rows,renomor,subjudul,cek,tanpaCab){
   let h='<table class="sh ar"><thead>';
   h+='<tr class="tj xo"><td class="k tebal" colspan="'+NK+'">'+esc(db.judul[0])+'</td></tr><tr class="tj xo">'+kosongNK+'</tr>';
   const t3=db.judul[1], t4=db.judul[2];
-  if(arvs){h+='<tr class="tj"><td class="c tebal" colspan="15" style="font-size:21px;height:30px">'+esc(t3)+'</td>'+(NK>15?'<td colspan="'+(NK-15)+'"></td>':'')+'</tr><tr class="tj"><td class="c" colspan="15">'+esc(t4)+'</td>'+(NK>15?'<td colspan="'+(NK-15)+'"></td>':'')+'</tr>';}
-  else{h+='<tr class="tj"><td colspan="5"></td><td class="k tebal" colspan="'+(NK-5)+'" style="font-size:21px;height:30px">'+esc(t3)+'</td></tr><tr class="tj"><td colspan="5"></td><td class="k" colspan="'+(NK-5)+'">'+esc(t4)+'</td></tr>';}
+  h+='<tr class="tj"><td class="c tebal" colspan="15" style="font-size:21px;height:30px">'+esc(t3)+'</td>'+(NK>15?'<td colspan="'+(NK-15)+'"></td>':'')+'</tr><tr class="tj"><td class="c" colspan="15">'+esc(t4)+'</td>'+(NK>15?'<td colspan="'+(NK-15)+'"></td>':'')+'</tr>';
   h+='<tr class="tj">'+kosongNK+'</tr><tr class="th1">';
   kep.forEach(k=>{h+='<th class="b c tebal"'+(k[0]==='No'?' style="min-width:81px"':'')+(k[1]===2?' rowspan="2"':'')+(k[2]?' colspan="'+k[2]+'"':'')+'>'+esc(k[0])+'</th>';});
   h+='</tr><tr class="th2">'+sub.map(x=>'<th class="b c tebal">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>';
