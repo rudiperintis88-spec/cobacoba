@@ -38,7 +38,7 @@ h1{font:600 42px/1.1 Fraunces,Georgia,serif;margin:0 0 10px;letter-spacing:-.5px
 .kertas{overflow:auto}
 table.sh{border-collapse:collapse;font:13px Arial,Helvetica,sans-serif;color:#000;background:#fff}
 table.sh td{padding:2px 8px;height:21px;white-space:nowrap;vertical-align:middle;border:0}
-table.sh td.b{border:1px solid #000}
+table.sh td.b,table.sh th.b{border:1px solid #000}
 table.sh td.k{text-align:left} table.sh td.r{text-align:right} table.sh td.c{text-align:center}
 table.sh td.tebal{font-weight:700}
 table.sh td.kuning{background:#ffff00}
@@ -642,7 +642,7 @@ function tabelAr(kind,db,rows,renomor,subjudul,cek){
   let h='<table class="sh ar"><thead>';
   h+='<tr class="tj"><td class="k tebal" colspan="'+NK+'">'+esc(db.judul[0])+'</td></tr><tr class="tj">'+kosongNK+'</tr>';
   const t3=db.judul[1], t4=db.judul[2];
-  if(arvs){h+='<tr class="tj"><td class="k tebal" colspan="'+NK+'">'+esc(t3)+'</td></tr><tr class="tj"><td class="k" colspan="'+NK+'">'+esc(t4)+'</td></tr>';}
+  if(arvs){h+='<tr class="tj"><td class="c tebal" colspan="15" style="font-size:21px;height:30px">'+esc(t3)+'</td><td colspan="'+(NK-15)+'"></td></tr><tr class="tj"><td class="c" colspan="15">'+esc(t4)+'</td><td colspan="'+(NK-15)+'"></td></tr>';}
   else{h+='<tr class="tj"><td colspan="5"></td><td class="k tebal" colspan="'+(NK-5)+'">'+esc(t3)+'</td></tr><tr class="tj"><td colspan="5"></td><td class="k" colspan="'+(NK-5)+'">'+esc(t4)+'</td></tr>';}
   h+='<tr class="tj">'+kosongNK+'</tr><tr class="th1">';
   kep.forEach(k=>{h+='<th class="b c tebal"'+(k[0]==='No'?' style="min-width:81px"':'')+(k[1]===2?' rowspan="2"':'')+(k[2]?' colspan="'+k[2]+'"':'')+'>'+esc(k[0])+'</th>';});
