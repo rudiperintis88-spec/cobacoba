@@ -28,7 +28,12 @@ h1{font:600 42px/1.1 Fraunces,Georgia,serif;margin:0 0 10px;letter-spacing:-.5px
 @keyframes putar{to{transform:rotate(360deg)}}
 .btn{display:flex;align-items:center;gap:12px;border:none;background:#eef1f8;color:#3b4a6b;border-radius:14px;font:600 20px Inter,sans-serif;padding:12px 20px;cursor:pointer}
 .btn:hover{background:#e3e8f4}
-.btn.ex{font-size:18px;padding:12px 18px}
+.barisSumber{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:12px}
+.barisSumber .sumber{margin-top:0}
+.menuEx{position:relative}
+.listEx{position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #cfd6e4;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);z-index:20;min-width:260px}
+.listEx button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:9px 14px;font:14px Inter,sans-serif;color:#222;cursor:pointer;white-space:nowrap}
+.listEx button:hover{background:#eef1f8}
 .btn .ik{width:32px;height:32px;border-radius:9px;background:#5b8def;display:grid;place-items:center}
 .btn .ik svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sumber{margin-top:12px;color:#2b2f38;font-size:16px}
@@ -81,10 +86,9 @@ select{font:13px Arial,sans-serif;padding:3px}
     <div class="kanan">
       <div class="baris-status">
         <div class="status" id="status"><span class="spin"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span><span id="stTeks">Memuat data live...</span></div>
-        <button class="btn ex" id="btnXls" style="display:none">Excel</button><button class="btn ex" id="btnPdf" style="display:none">PDF</button>
         <button class="btn" id="btnRefresh"><span class="ik"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></span>Refresh</button>
       </div>
-      <div class="sumber" id="sumber">Sumber: -</div>
+      <div class="barisSumber"><span class="sumber" id="sumber">Sumber: -</span><span id="menuEx" class="menuEx" style="display:none"><button class="kecil" id="btnEx">Export &#9662;</button><div id="listEx" class="listEx" style="display:none"><button id="exXlsIni"></button><button id="exXlsSemua"></button><button id="exPdfIni"></button><button id="exPdfSemua"></button></div></span></div>
     </div>
   </div>
   <hr class="garis">
@@ -781,7 +785,7 @@ const EXPORT_TAB=['Database','Sheet1','Gabungan','Gatsu','Flamboyan & Gagak Hita
 const CDN={xls:'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',pdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',tab:'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'};
 function bisaExport(){ const g=GRUP[gA]; return (g.kind==='ar'||g.kind==='arvs')&&EXPORT_TAB.indexOf(g.sub[sA])>=0; }
 
-function aturTombolExport(){ const v=bisaExport()?'':'none'; ['btnXls','btnPdf'].forEach(i=>{const b=$(i); if(b)b.style.display=v;}); }
+function aturTombolExport(){ const m=$('menuEx'); if(!m)return; m.style.display=bisaExport()?'':'none'; if(!bisaExport())tutupMenuEx(); const g=GRUP[gA]; [['exXlsIni','Excel (.xlsx) - tab ini'],['exXlsSemua','Excel (.xlsx) - semua tab '+g.nama],['exPdfIni','PDF - tab ini'],['exPdfSemua','PDF - semua tab '+g.nama]].forEach(([i,t])=>{const e=$(i); if(e)e.textContent=t;}); }
 function muatPustaka(url){return new Promise((ok,gagal)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>gagal(new Error('Tidak bisa memuat pustaka export (perlu internet).'));document.head.appendChild(s);});}
 async function siapkanPustaka(jenis){
   if(jenis==='xls'){ if(!window.ExcelJS)await muatPustaka(CDN.xls); }
@@ -789,12 +793,13 @@ async function siapkanPustaka(jenis){
 }
 function unduh(blob,nama){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nama; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000); }
 function namaBerkas(ekst){ const g=GRUP[gA], p=n=>String(n).padStart(2,'0'), d=new Date(); return (g.nama+' - '+g.sub[sA]).replace(/&/g,'dan').replace(/[^A-Za-z0-9 ._-]/g,'')+' '+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+'.'+ekst; }
-/* HTML tabel tab yang sedang tampil (sama dengan yang di layar) */
-function htmlTabIni(){
-  const g=GRUP[gA], nama=g.sub[sA], x=state.h&&state.h[g.kind]; if(!x)return null;
+/* HTML tabel suatu tab AR / AR VS Payment Received (sama dengan yang di layar) */
+function htmlTab(nama){
+  const g=GRUP[gA], x=state.h&&state.h[g.kind]; if(!x)return null;
   const gr=x.grup, pil={'Database':[gr.sheet1,false],'Sheet1':[gr.sheet1,false],'Gabungan':[gr.gabungan,true],'Gatsu':[gr.gatsu,true],'Flamboyan & Gagak Hitam':[gr.fg,true]}[nama];
   return pil?tabelAr(g.kind,x.db,pil[0],pil[1],'',null,nama==='Database'):null;
 }
+const daftarTab=semua=>(semua?EXPORT_TAB:[GRUP[gA].sub[sA]]).map(n=>({nama:n,html:htmlTab(n)})).filter(d=>d.html);
 /* model sel dari tabel: posisi, gabungan sel, tebal, rata, border */
 function modelTabel(html){
   const dok=new DOMParser().parseFromString('<body>'+html+'</body>','text/html'), t=dok.querySelector('table'), baris=[...t.rows], grid=[], sel=[]; let maxC=0;
@@ -815,58 +820,64 @@ function modelTabel(html){
 const angkaSel=x=>!x.th&&x.al==='right'&&/^(-|-?[\d.]+(,\d+)?)$/.test(x.text);
 const nilaiAngka=t=>t==='-'?0:parseFloat(t.replace(/\./g,'').replace(',','.'));
 
-async function buatExcel(){
-  const h=htmlTabIni(); if(!h)return; await siapkanPustaka('xls');
-  const m=modelTabel(h), wb=new ExcelJS.Workbook(), ws=wb.addWorksheet(GRUP[gA].sub[sA].slice(0,31),{views:[{showGridLines:false,state:'frozen',ySplit:m.nHead}],pageSetup:{orientation:'landscape',paperSize:8,fitToPage:true,fitToWidth:1,fitToHeight:0}});
-  const garis={style:'thin',color:{argb:'FF000000'}}, tebal={style:'medium',color:{argb:'FF000000'}};
-  m.sel.forEach(x=>{
-    const r=x.r+1,c=x.c+1; if(x.rs>1||x.cs>1)ws.mergeCells(r,c,r+x.rs-1,c+x.cs-1);
-    const sl=ws.getCell(r,c), num=angkaSel(x);
-    sl.value=num?nilaiAngka(x.text):(x.text===''?null:x.text);
-    if(num)sl.numFmt='#,##0;-#,##0;"-"';
-    sl.font={name:'Arial',size:x.besar?16:10,bold:x.bold};
-    sl.alignment={horizontal:x.al,vertical:'middle',wrapText:false};
-    if(x.bd){ sl.border={top:x.atas?tebal:garis,bottom:garis,left:garis,right:garis}; }
-  });
-  m.lebar.forEach((n,i)=>{ ws.getColumn(i+1).width=Math.min(60,Math.max(5,Math.round(n*1.12+3))); });
-  const buf=await wb.xlsx.writeBuffer();
-  unduh(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),namaBerkas('xlsx'));
-}
-
-async function buatPdf(){
-  const h=htmlTabIni(); if(!h)return; await siapkanPustaka('pdf');
-  const m=modelTabel(h), doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}), ML=8, MT=10, lebarHal=297-2*ML;
-  const jumlah=m.lebar.reduce((a,n)=>a+n+3,0), fs=Math.max(4.5,Math.min(8,lebarHal/(jumlah*0.3528*0.62))), cw=fs*0.3528*0.62;
-  const lb=m.lebar.map(n=>(n+3)*cw), xKol=[ML]; lb.forEach((w,i)=>xKol.push(xKol[i]+w));
-  /* judul di atas tabel (posisi mengikuti kolom) */
-  let y=MT; doc.setFont('helvetica','normal');
-  for(let r=0;r<m.nJudul;r++){
-    const baris=m.sel.filter(x=>x.r===r&&x.text!=='');
-    let tinggi=fs*0.3528*1.9;
-    baris.forEach(x=>{
-      doc.setFont('helvetica',x.bold?'bold':'normal'); doc.setFontSize(x.besar?fs*1.6:fs);
-      if(x.besar)tinggi=fs*0.3528*2.8;
-      const x0=xKol[x.c], x1=xKol[x.c+x.cs]||xKol[xKol.length-1];
-      if(x.al==='center')doc.text(x.text,(x0+x1)/2,y+tinggi*0.7,{align:'center'}); else doc.text(x.text,x0+0.8,y+tinggi*0.7);
+function namaBerkasEx(ekst,semua){ const g=GRUP[gA], p=n=>String(n).padStart(2,'0'), d=new Date(); return (g.nama+' - '+(semua?'Semua tab':g.sub[sA])).replace(/&/g,'dan').replace(/[^A-Za-z0-9 ._-]/g,'')+' '+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+'.'+ekst; }
+async function buatExcel(semua){
+  const dl=daftarTab(semua); if(!dl.length)return; await siapkanPustaka('xls');
+  const wb=new ExcelJS.Workbook(), garis={style:'thin',color:{argb:'FF000000'}}, tebal={style:'medium',color:{argb:'FF000000'}};
+  dl.forEach(d=>{
+    const m=modelTabel(d.html), ws=wb.addWorksheet(d.nama.slice(0,31),{views:[{showGridLines:false,state:'frozen',ySplit:m.nHead}],pageSetup:{orientation:'landscape',paperSize:8,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+    m.sel.forEach(x=>{
+      const r=x.r+1,c=x.c+1; if(x.rs>1||x.cs>1)ws.mergeCells(r,c,r+x.rs-1,c+x.cs-1);
+      const sl=ws.getCell(r,c), num=angkaSel(x);
+      sl.value=num?nilaiAngka(x.text):(x.text===''?null:x.text);
+      if(num)sl.numFmt='#,##0;-#,##0;"-"';
+      sl.font={name:'Arial',size:x.besar?16:10,bold:x.bold};
+      sl.alignment={horizontal:x.al,vertical:'middle',wrapText:false};
+      if(x.bd){ sl.border={top:x.atas?tebal:garis,bottom:garis,left:garis,right:garis}; }
     });
-    y+=tinggi;
-  }
-  const gaya=x=>({halign:x.al,valign:'middle',fontStyle:x.bold?'bold':'normal',lineWidth:x.bd?0.12:0,lineColor:[0,0,0],fillColor:[255,255,255],textColor:[0,0,0]});
-  const kelompok=(a,b)=>{ const o=[]; m.sel.filter(x=>x.r>=a&&x.r<b).forEach(x=>{ (o[x.r-a]=o[x.r-a]||[]).push({content:x.text,rowSpan:x.rs,colSpan:x.cs,styles:gaya(x)}); }); return o.filter(Boolean); };
-  doc.autoTable({startY:y+1,head:kelompok(m.nJudul,m.nHead),body:kelompok(m.nHead,m.nBaris),theme:'plain',showHead:'everyPage',
-    margin:{left:ML,right:ML,top:MT,bottom:10},tableWidth:lb.reduce((a,b)=>a+b,0),
-    styles:{font:'helvetica',fontSize:fs,cellPadding:{top:0.6,bottom:0.6,left:0.8,right:0.8},overflow:'linebreak'},
-    columnStyles:Object.fromEntries(lb.map((w,i)=>[i,{cellWidth:w}]))});
-  const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text('Halaman '+i+' dari '+n,297-ML,210-5,{align:'right'});}
-  unduh(doc.output('blob'),namaBerkas('pdf'));
+    m.lebar.forEach((n,i)=>{ ws.getColumn(i+1).width=Math.min(60,Math.max(5,Math.round(n*1.12+3))); });
+  });
+  const buf=await wb.xlsx.writeBuffer();
+  unduh(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),namaBerkasEx('xlsx',semua));
 }
-async function jalankanExport(jenis){
-  if(!bisaExport()||!state.h)return;
+async function buatPdf(semua){
+  const dl=daftarTab(semua); if(!dl.length)return; await siapkanPustaka('pdf');
+  const doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}), ML=8, MT=10, lebarHal=297-2*ML;
+  dl.forEach((d,idx)=>{
+    if(idx>0)doc.addPage();
+    const m=modelTabel(d.html);
+    const jumlah=m.lebar.reduce((a,n)=>a+n+3,0), fs=Math.max(4.5,Math.min(8,lebarHal/(jumlah*0.3528*0.62))), cw=fs*0.3528*0.62;
+    const lb=m.lebar.map(n=>(n+3)*cw), xKol=[ML]; lb.forEach((w,i)=>xKol.push(xKol[i]+w));
+    let y=MT; doc.setFont('helvetica','normal');
+    for(let r=0;r<m.nJudul;r++){
+      const baris=m.sel.filter(x=>x.r===r&&x.text!=='');
+      let tinggi=fs*0.3528*1.9;
+      baris.forEach(x=>{
+        doc.setFont('helvetica',x.bold?'bold':'normal'); doc.setFontSize(x.besar?fs*1.6:fs);
+        if(x.besar)tinggi=fs*0.3528*2.8;
+        const x0=xKol[x.c], x1=xKol[x.c+x.cs]||xKol[xKol.length-1];
+        if(x.al==='center')doc.text(x.text,(x0+x1)/2,y+tinggi*0.7,{align:'center'}); else doc.text(x.text,x0+0.8,y+tinggi*0.7);
+      });
+      y+=tinggi;
+    }
+    const gaya=x=>({halign:x.al,valign:'middle',fontStyle:x.bold?'bold':'normal',lineWidth:x.bd?0.12:0,lineColor:[0,0,0],fillColor:[255,255,255],textColor:[0,0,0]});
+    const kelompok=(a,b)=>{ const o=[]; m.sel.filter(x=>x.r>=a&&x.r<b).forEach(x=>{ (o[x.r-a]=o[x.r-a]||[]).push({content:x.text,rowSpan:x.rs,colSpan:x.cs,styles:gaya(x)}); }); return o.filter(Boolean); };
+    doc.autoTable({startY:y+1,head:kelompok(m.nJudul,m.nHead),body:kelompok(m.nHead,m.nBaris),theme:'plain',showHead:'everyPage',
+      margin:{left:ML,right:ML,top:MT,bottom:10},tableWidth:lb.reduce((a,b)=>a+b,0),
+      styles:{font:'helvetica',fontSize:fs,cellPadding:{top:0.6,bottom:0.6,left:0.8,right:0.8},overflow:'linebreak'},
+      columnStyles:Object.fromEntries(lb.map((w,i)=>[i,{cellWidth:w}]))});
+  });
+  const n=doc.getNumberOfPages(); for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text('Halaman '+i+' dari '+n,297-8,210-5,{align:'right'});}
+  unduh(doc.output('blob'),namaBerkasEx('pdf',semua));
+}
+async function jalankanExport(jenis,semua){
+  if(!bisaExport()||!state.h)return; tutupMenuEx();
   status(true,jenis==='xls'?'Menyiapkan Excel...':'Menyiapkan PDF...');
-  try{ if(jenis==='xls')await buatExcel(); else await buatPdf(); pesan(''); }
+  try{ if(jenis==='xls')await buatExcel(semua); else await buatPdf(semua); pesan(''); }
   catch(e){ pesan('Export gagal: '+(e&&e.message||e),true); }
   status(false,Object.keys(state.err).length?'Gagal memuat sebagian':'Data live');
 }
+function tutupMenuEx(){ const l=$('listEx'); if(l)l.style.display='none'; }
 function hitungUlang(){
   terapkanIsian();
   const d=state.d, h={}; state.saldo={};
@@ -980,8 +991,12 @@ async function muat(){
   sedang=false; hitungUlang();
 }
 $('btnRefresh').onclick=muat;
-$('btnXls').onclick=()=>jalankanExport('xls');
-$('btnPdf').onclick=()=>jalankanExport('pdf');
+$('btnEx').onclick=e=>{e.stopPropagation();const l=$('listEx');l.style.display=l.style.display==='none'?'block':'none';};
+$('exXlsIni').onclick=()=>jalankanExport('xls',false);
+$('exXlsSemua').onclick=()=>jalankanExport('xls',true);
+$('exPdfIni').onclick=()=>jalankanExport('pdf',false);
+$('exPdfSemua').onclick=()=>jalankanExport('pdf',true);
+document.addEventListener('click',()=>{if(typeof tutupMenuEx==='function')tutupMenuEx();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)muat();});
 if(OTOMATIS_DETIK>0)setInterval(()=>{if(!document.hidden)muat();},OTOMATIS_DETIK*1000);
 gambarTabs();tampil();muat();
