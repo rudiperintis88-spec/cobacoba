@@ -579,20 +579,19 @@ function gambarTitipan(cab){
 function gambarPenyesuaian(){
   const box=$('isi'); box.innerHTML='';
   if(state.d.pen){
-    let h='<table class="sh rekap"><tbody>';
-    const kos=r=>kosong(r.slice(0,6));
-    state.d.pen.forEach((r,i)=>{
-      if(kos(r))return;
-      if(i===0){h+='<tr><td class="k tebal" colspan="6" style="font-size:16px;height:26px">'+esc(r[0])+'</td></tr>';return;}
-      if(i===1){h+='<tr class="tebal"><td class="k">'+esc(r[0])+'</td><td></td><td class="r">'+esc(r[2])+'</td><td></td><td></td><td></td></tr>';return;}
-      if(i===2){h+='<tr><td class="k" colspan="6" style="color:#666;font-style:italic;white-space:normal;max-width:900px">'+esc(r[0])+'</td></tr>';return;}
-      const kep=i===3;
-      h+='<tr'+(kep?' class="tebal"':'')+'>'+[0,1,2,3,4,5].map(c=>{
-        const v=String(r[c]==null?'':r[c]); if(c===3)return '<td style="border:0"></td>';
-        const num=!kep&&(c===2||c===5)&&v!=='';
-        return '<td class="'+(num?'r':'k')+'" style="'+(kep?'background:#d9d9d9':'')+'">'+esc(v)+'</td>'; }).join('')+'</tr>';
-    });
-    box.innerHTML=h+'</tbody></table><p class="bantu" style="margin-top:10px">Diisi di sheet "Penyesuaian" (tidak ditimpa skrip). Halaman ini hanya menampilkan.</p>'; return;
+    const V=state.d.pen, W=[109,498,115,30,116,190], s=(r,c)=>String(r&&r[c]!=null?r[c]:'');
+    let h='<table class="sh"><colgroup>'+W.map(x=>'<col style="width:'+x+'px">').join('')+'</colgroup><tbody>';
+    h+='<tr><td class="k tebal" colspan="6" style="font-size:16px;height:26px">'+esc(s(V[0],0))+'</td></tr>';
+    h+='<tr><td class="k tebal" colspan="2">'+esc(s(V[1],0))+'</td><td class="r tebal">'+esc(s(V[1],2))+'</td><td></td><td></td><td></td></tr>';
+    h+='<tr><td class="k" colspan="6" style="font-style:italic;white-space:normal">'+esc(s(V[2],0))+'</td></tr>';
+    h+='<tr>'+[0,1,2].map(c=>'<td class="b c tebal">'+esc(s(V[3],c))+'</td>').join('')+'<td></td>'+[4,5].map(c=>'<td class="b c tebal">'+esc(s(V[3],c))+'</td>').join('')+'</tr>';
+    for(let i=4;i<V.length;i++){
+      const r=V[i]; if(kosong(r.slice(0,6)))continue;
+      const ada3=s(r,0)!==''||s(r,1)!==''||s(r,2)!=='', ada2=s(r,4)!==''||s(r,5)!=='';
+      h+='<tr>'+[0,1,2].map(c=>'<td class="'+(ada3?'b ':'')+(c===2?'r':'k')+'" style="white-space:normal">'+esc(s(r,c))+'</td>').join('')+'<td></td>'+
+        [4,5].map(c=>'<td class="'+(ada2?'b ':'')+(c===5?'r':'k')+'">'+esc(s(r,c))+'</td>').join('')+'</tr>';
+    }
+    box.innerHTML=h+'</tbody></table>'; return;
   }
   const w=document.createElement('div'); w.className='penye';
   w.innerHTML='<div style="font:700 16px Arial,sans-serif">PENYESUAIAN & DATA MANUAL</div><div style="font:700 13px Arial,sans-serif;margin:8px 0">Total penyesuaian: <span id="totPen"></span></div>'+
@@ -697,15 +696,11 @@ function tabelRekap(R){
 function gambarCabManual(dbs){
   const box=$('isi'); box.innerHTML='';
   if(state.d.cabm){
-    const semua={}; dbs.forEach(d=>d&&d.rows.forEach(r=>{ if(!r.cab)semua[r.cust]=r.nama; }));
-    const ada={}; state.d.cabm.forEach((r,i)=>{ if(i>0&&String(r[0]||'').trim())ada[String(r[0]).trim()]=1; });
-    const blm=Object.keys(semua).filter(c=>!ada[c]).length;
-    let h='<table class="sh rekap"><tbody>';
-    h+='<tr><td class="k" colspan="3" style="color:#666;font-style:italic;white-space:normal">Diisi di sheet "Cab Manual" (kolom Cab). No. Customer dan Nama Debitur terisi otomatis oleh skrip. Setelah Cab diisi, semua tab otomatis dikelompokkan ulang.'+(blm?' Customer tanpa cabang yang belum tercatat di sheet: '+blm+'.':'')+'</td></tr>';
-    state.d.cabm.forEach((r,i)=>{
-      if(kosong(r.slice(0,3)))return;
-      h+='<tr'+(i===0?' class="tebal"':'')+'>'+[0,1,2].map(c=>'<td class="k'+(i===0?' abuMuda':'')+'" style="'+(i===0?'background:#d9d9d9;':'')+(c===2&&i>0&&!String(r[2]||'').trim()?'background:#fff2cc':'')+'">'+esc(String(r[c]==null?'':r[c]))+'</td>').join('')+'</tr>';
-    });
+    const V=state.d.cabm, W=[120,304,120,100,100], s=(r,c)=>String(r&&r[c]!=null?r[c]:'');
+    let h='<table class="sh"><colgroup>'+W.map(x=>'<col style="width:'+x+'px">').join('')+'</colgroup><tbody>';
+    h+='<tr>'+[0,1,2].map(c=>'<td class="k tebal" style="background:#d9d9d9">'+esc(s(V[0],c))+'</td>').join('')+'<td></td><td class="k" style="font-style:italic;color:#666;white-space:nowrap">Isi kolom Cab (pilih dari daftar). Setelah diisi, semua sheet otomatis dikelompokkan ulang. Jika Laporan LPK punya cabang untuk customer yang sama, cabang dari LPK yang dipakai.</td></tr>';
+    for(let i=1;i<V.length;i++){ const r=V[i]; if(kosong(r.slice(0,3)))continue;
+      h+='<tr>'+[0,1,2].map(c=>'<td class="k">'+esc(s(r,c))+'</td>').join('')+'<td></td><td></td></tr>'; }
     box.innerHTML=h+'</tbody></table>'; return;
   }
   const w=document.createElement('div'); w.className='penye';
