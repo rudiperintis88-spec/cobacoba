@@ -814,8 +814,9 @@ function gambarRekapSaldo(kind){
 }
 /* ===== Export Excel dan PDF: tab AR dan AR VS Payment Received (Database, Sheet1, Gabungan, Gatsu, Flamboyan & Gagak Hitam) ===== */
 const EXPORT_TAB=['Database','Sheet1','Gabungan','Gatsu','Flamboyan & Gagak Hitam'];
+const EXPORT_PER_GRUP={ar:EXPORT_TAB,arvs:EXPORT_TAB,lpk:['LPK Gatsu','LPK Flamboyan','LPK Gagak Hitam','Titipan Gatsu','Titipan Flamboyan','Titipan Gagak Hitam'],bank:['Selisih Tunai','Bank','LPKH']};
 const CDN={xls:'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',pdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',tab:'https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js'};
-function bisaExport(){ const g=GRUP[gA]; if(window.IZIN_NOEXP)return false; return (g.kind==='ar'||g.kind==='arvs')&&EXPORT_TAB.indexOf(g.sub[sA])>=0; }
+function bisaExport(){ const g=GRUP[gA]; if(window.IZIN_NOEXP)return false; return (EXPORT_PER_GRUP[g.kind]||[]).indexOf(g.sub[sA])>=0; }
 
 function aturTombolExport(){ const m=$('menuEx'); if(!m)return; m.style.display=bisaExport()?'':'none'; if(!bisaExport())tutupMenuEx(); const g=GRUP[gA]; [['exXlsIni','Excel (.xlsx) - tab ini'],['exXlsSemua','Excel (.xlsx) - semua tab '+g.nama],['exPdfIni','PDF - tab ini'],['exPdfSemua','PDF - semua tab '+g.nama]].forEach(([i,t])=>{const e=$(i); if(e)e.textContent=t;}); }
 function muatPustaka(url){return new Promise((ok,gagal)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>gagal(new Error('Tidak bisa memuat pustaka export (perlu internet).'));document.head.appendChild(s);});}
@@ -824,14 +825,33 @@ async function siapkanPustaka(jenis){
   else { if(!window.jspdf)await muatPustaka(CDN.pdf); if(!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API&&window.jspdf.jsPDF.API.autoTable))await muatPustaka(CDN.tab); }
 }
 function unduh(blob,nama){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nama; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000); }
-function namaBerkas(ekst){ const g=GRUP[gA], p=n=>String(n).padStart(2,'0'), d=new Date(); return (g.nama+' - '+g.sub[sA]).replace(/&/g,'dan').replace(/[^A-Za-z0-9 ._-]/g,'')+' '+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+'.'+ekst; }
 /* HTML tabel suatu tab AR / AR VS Payment Received (sama dengan yang di layar) */
 function htmlTab(nama){
-  const g=GRUP[gA], x=state.h&&state.h[g.kind]; if(!x)return null;
+  const g=GRUP[gA], H=state.h||{};
+  if(g.kind==='lpk'){ if(!state.sumber)return null; const cab=nama.replace(/^(LPK|Titipan) /,''); return nama.startsWith('LPK ')?gambarLpk(cab):gambarTitipan(cab); }
+  if(g.kind==='bank'){ if(!H.bank)return null;
+    if(nama==='Selisih Tunai')return tabelBaris(H.bank.tunai,6);
+    if(nama==='Bank')return state.d.bank?tabelMentah(state.d.bank,'bank'):null;
+    return state.d.lpkh?tabelMentah(lpkhBank(state.d.lpkh),'lpkh'):null; }
+  const x=H[g.kind]; if(!x)return null;
   const gr=x.grup, pil={'Database':[gr.sheet1,false],'Sheet1':[gr.sheet1,false],'Gabungan':[gr.gabungan,true],'Gatsu':[gr.gatsu,true],'Flamboyan & Gagak Hitam':[gr.fg,true]}[nama];
   return pil?tabelAr(g.kind,x.db,pil[0],pil[1],'',null,nama==='Database'):null;
 }
-const daftarTab=semua=>(semua?EXPORT_TAB:[GRUP[gA].sub[sA]]).map(n=>({nama:n,html:htmlTab(n)})).filter(d=>d.html);
+const daftarTab=semua=>(semua?EXPORT_PER_GRUP[GRUP[gA].kind]:[GRUP[gA].sub[sA]]).map(n=>({nama:n,html:htmlTab(n)})).filter(d=>d.html);
+/* bulan dan tahun data (bukan tanggal hari ini): dari periode laporan / tanggal transaksi terbaru */
+function bulanData(){
+  const g=GRUP[gA], H=state.h||{}, D=state.d||{}, ABB={jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,aug:7,ags:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11};
+  if(g.kind==='ar'||g.kind==='arvs'){ const x=H[g.kind], t=String(x&&x.db&&x.db.judul&&x.db.judul[2]||''), m=/(\d{1,2})[-\/ ]([A-Za-z]{3,9}|\d{1,2})[-\/ ](\d{4})/.exec(t);
+    if(m){ const b=/^\d+$/.test(m[2])?+m[2]-1:ABB[m[2].slice(0,3).toLowerCase()]; if(b>=0&&b<12)return {b,t:+m[3]}; } }
+  const rows=g.kind==='bank'?(D.bank||[]).map(r=>r[1]):(D.lpk||[]).map(r=>r[1]); let best=null;
+  rows.concat(g.kind==='bank'?(D.lpkh||[]).map(r=>r[0]):[]).forEach(c=>{ const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(c||'').trim()); if(!m)return; const k=+m[3]*100+ +m[2]; if(!best||k>best.k)best={k,b:+m[2]-1,t:+m[3]}; });
+  if(best)return best; const n=new Date(); return {b:n.getMonth(),t:n.getFullYear()};
+}
+function namaBerkasEx(ekst,semua){
+  const g=GRUP[gA], p=n=>String(n).padStart(2,'0'), d=new Date(), bd=bulanData();
+  const bersih=t=>String(t).replace(/&/g,'dan').replace(/[^A-Za-z0-9 ._-]/g,'').trim();
+  return p(bd.b+1)+' '+(semua?bersih(g.nama):(g.sub[sA].indexOf(g.nama)===0?'':bersih(g.nama)+' ')+bersih(g.sub[sA]))+' '+BULAN[bd.b]+' '+bd.t+' '+p(d.getDate())+p(d.getMonth()+1)+String(d.getFullYear()).slice(2)+'.'+ekst;
+}
 /* model sel dari tabel: posisi, gabungan sel, tebal, rata, border */
 function modelTabel(html){
   const dok=new DOMParser().parseFromString('<body>'+html+'</body>','text/html'), t=dok.querySelector('table'), baris=[...t.rows], grid=[], sel=[]; let maxC=0;
@@ -844,7 +864,10 @@ function modelTabel(html){
       c+=cs; if(c>maxC)maxC=c;
     });
   });
-  const nHead=t.tHead?t.tHead.rows.length:0, nJudul=t.tHead?[...t.tHead.rows].filter(r=>r.classList.contains('tj')).length:0;
+  let nHead=t.tHead?t.tHead.rows.length:0, nJudul0=null;
+  if(!t.tHead){ /* tabel tanpa thead: baris judul kolom = baris pertama dengan >=3 sel terisi yang semuanya tebal */
+    for(let r=0;r<Math.min(baris.length,8);r++){ const sr=[...baris[r].cells].filter(td=>td.textContent.trim()!==''); if(sr.length>=5&&sr.every(td=>td.classList.contains('b')&&td.classList.contains('c')&&!/^[\d.,\-\/ ]+$/.test(td.textContent.trim()))){ nHead=r+1; nJudul0=r; sel.forEach(x=>{ if(x.r===r)x.bold=true; }); break; } } }
+  const nJudul=nJudul0!=null?nJudul0:t.tHead?[...t.tHead.rows].filter(r=>r.classList.contains('tj')).length:0;
   const lebar=new Array(maxC).fill(2);
   sel.forEach(x=>{ if(x.cs===1&&x.text.length>lebar[x.c])lebar[x.c]=x.text.length; });
   return {sel,nBaris:baris.length,nKol:maxC,nHead,nJudul,lebar};
@@ -852,7 +875,6 @@ function modelTabel(html){
 const angkaSel=x=>!x.th&&x.al==='right'&&/^(-|-?[\d.]+(,\d+)?)$/.test(x.text);
 const nilaiAngka=t=>t==='-'?0:parseFloat(t.replace(/\./g,'').replace(',','.'));
 
-function namaBerkasEx(ekst,semua){ const g=GRUP[gA], p=n=>String(n).padStart(2,'0'), d=new Date(); return (g.nama+' - '+(semua?'Semua tab':g.sub[sA])).replace(/&/g,'dan').replace(/[^A-Za-z0-9 ._-]/g,'')+' '+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+'.'+ekst; }
 async function buatExcel(semua){
   const dl=daftarTab(semua); if(!dl.length)return; await siapkanPustaka('xls');
   const wb=new ExcelJS.Workbook(), garis={style:'thin',color:{argb:'FF000000'}}, tebal={style:'medium',color:{argb:'FF000000'}};
