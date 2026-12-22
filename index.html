@@ -94,6 +94,7 @@ select{font:13px Arial,sans-serif;padding:3px}
    ID terbitan spreadsheet "Laporan" (dari link ...d/e/ID/pub...). Seluruh dokumen harus "Terbitkan ke web". */
 const ID_TERBIT = '2PACX-1vTseb9hnsVu90vjQEo-_KEFFzSj2LckbEY9JfYu-tTvCdTGvrDlqreoE-br9AE9LCbk8FciFdille26';
 const GIDS = { ar:0, arvs:779554410, lpkh:1388852735, lpk:2070490975, bank:611732269 };   // gid tiap sheet
+const GIDS_ISIAN = { pen:232812595, cabm:1205952052, saldo:1854572087 };   // sheet isian: Penyesuaian, Cab Manual, Rekap Saldo
 const OTOMATIS_DETIK = 60;   // muat ulang otomatis (0 = mati)
 const urlSheet = gid => 'https://docs.google.com/spreadsheets/d/e/'+ID_TERBIT+'/pub?gid='+gid+'&single=true&output=csv';
 /* ========================== */
@@ -427,6 +428,31 @@ function susunSaldo(riwayat,db){
   return baris;
 }
 
+/* ===== Sheet isian di "Laporan": Penyesuaian, Cab Manual, Rekap Saldo ===== */
+function bacaPenSheet(v){
+  const items=[],titipan={};
+  (v||[]).forEach((r,i)=>{
+    if(i<4)return;
+    const tgl=String(r[0]||'').trim(),ket=String(r[1]||'').trim(),jml=String(r[2]||'').trim();
+    if(ket!==''||jml!=='')items.push({tgl,ket,jml});
+    const cb=String(r[4]||'').trim(); if(cb&&CAB.indexOf(cb)>=0)titipan[cb]=String(r[5]||'').trim();
+  });
+  return {items,titipan};
+}
+function bacaCabSheet(v){
+  const m={}; (v||[]).forEach((r,i)=>{ if(i<1)return; const c=String(r[0]||'').trim(),cb=String(r[2]||'').replace(/\s+/g,' ').trim(); if(c&&cb)m[c]=cb; });
+  return m;
+}
+function bacaSaldoSheet(v){
+  const out=[]; (v||[]).forEach((r,i)=>{
+    if(i<4)return; const p=String(r[0]||'').trim(); if(!/^per\s*:/i.test(p))return;
+    const mulai=parsePeriode(p); if(!mulai)return;
+    const n=x=>{const s=String(x==null?'':x).trim(); return s===''||s==='-'?null:angka(s);};
+    out.push({periode:p,mulai,awal:n(r[2]),debet:n(r[3]),kredit:n(r[4]),akhir:n(r[5]),dariDb:false,diperbarui:String(r[10]||'').trim()});
+  });
+  return out;
+}
+
 /* ===== Pembantu umum ===== */
 const $=id=>document.getElementById(id);
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -452,6 +478,11 @@ const DIVISI_BANK='Gatsu';
 const lpkhBank=v=>(v||[]).filter((r,i)=>i===0||String(r[10]||'').trim().toLowerCase()===DIVISI_BANK.toLowerCase());
 const SHEET_NAMA={ar:'Database AR',arvs:'Database AR vs Payment Received',lpk:'LPK',lpkh:'LPKH',bank:'Bank'};
 
+function terapkanIsian(){
+  const d=state.d;
+  if(d.pen){const p=bacaPenSheet(d.pen); pen.items=p.items; CAB.forEach(c=>{pen.titipan[c]=p.titipan[c]||'';});}
+  if(d.cabm){pen.cabManual=bacaCabSheet(d.cabm);}
+}
 /* Kisi sel -> tabel HTML */
 function kisi(){ const g=[]; return {
   put(r,c,t,o){ (g[r]=g[r]||[])[c]=Object.assign({t:t==null?'':t},o||{}); },
@@ -547,6 +578,22 @@ function gambarTitipan(cab){
 }
 function gambarPenyesuaian(){
   const box=$('isi'); box.innerHTML='';
+  if(state.d.pen){
+    let h='<table class="sh rekap"><tbody>';
+    const kos=r=>kosong(r.slice(0,6));
+    state.d.pen.forEach((r,i)=>{
+      if(kos(r))return;
+      if(i===0){h+='<tr><td class="k tebal" colspan="6" style="font-size:16px;height:26px">'+esc(r[0])+'</td></tr>';return;}
+      if(i===1){h+='<tr class="tebal"><td class="k">'+esc(r[0])+'</td><td></td><td class="r">'+esc(r[2])+'</td><td></td><td></td><td></td></tr>';return;}
+      if(i===2){h+='<tr><td class="k" colspan="6" style="color:#666;font-style:italic;white-space:normal;max-width:900px">'+esc(r[0])+'</td></tr>';return;}
+      const kep=i===3;
+      h+='<tr'+(kep?' class="tebal"':'')+'>'+[0,1,2,3,4,5].map(c=>{
+        const v=String(r[c]==null?'':r[c]); if(c===3)return '<td style="border:0"></td>';
+        const num=!kep&&(c===2||c===5)&&v!=='';
+        return '<td class="'+(num?'r':'k')+'" style="'+(kep?'background:#d9d9d9':'')+'">'+esc(v)+'</td>'; }).join('')+'</tr>';
+    });
+    box.innerHTML=h+'</tbody></table><p class="bantu" style="margin-top:10px">Diisi di sheet "Penyesuaian" (tidak ditimpa skrip). Halaman ini hanya menampilkan.</p>'; return;
+  }
   const w=document.createElement('div'); w.className='penye';
   w.innerHTML='<div style="font:700 16px Arial,sans-serif">PENYESUAIAN & DATA MANUAL</div><div style="font:700 13px Arial,sans-serif;margin:8px 0">Total penyesuaian: <span id="totPen"></span></div>'+
    '<p class="bantu">Satu baris per item. Jumlah + = tambahan di bawah Grand Total (tulis "Nama (Cabang)" + Tgl supaya tampil "(LPK Cabang tgl)"). Jumlah - = Lebih Bayar (ada kata "batal" = Lebih bayar batal). Keterangan "Giro cair" = baris Giro cair. Isian tersimpan di browser ini.</p>'+
@@ -649,6 +696,18 @@ function tabelRekap(R){
 }
 function gambarCabManual(dbs){
   const box=$('isi'); box.innerHTML='';
+  if(state.d.cabm){
+    const semua={}; dbs.forEach(d=>d&&d.rows.forEach(r=>{ if(!r.cab)semua[r.cust]=r.nama; }));
+    const ada={}; state.d.cabm.forEach((r,i)=>{ if(i>0&&String(r[0]||'').trim())ada[String(r[0]).trim()]=1; });
+    const blm=Object.keys(semua).filter(c=>!ada[c]).length;
+    let h='<table class="sh rekap"><tbody>';
+    h+='<tr><td class="k" colspan="3" style="color:#666;font-style:italic;white-space:normal">Diisi di sheet "Cab Manual" (kolom Cab). No. Customer dan Nama Debitur terisi otomatis oleh skrip. Setelah Cab diisi, semua tab otomatis dikelompokkan ulang.'+(blm?' Customer tanpa cabang yang belum tercatat di sheet: '+blm+'.':'')+'</td></tr>';
+    state.d.cabm.forEach((r,i)=>{
+      if(kosong(r.slice(0,3)))return;
+      h+='<tr'+(i===0?' class="tebal"':'')+'>'+[0,1,2].map(c=>'<td class="k'+(i===0?' abuMuda':'')+'" style="'+(i===0?'background:#d9d9d9;':'')+(c===2&&i>0&&!String(r[2]||'').trim()?'background:#fff2cc':'')+'">'+esc(String(r[c]==null?'':r[c]))+'</td>').join('')+'</tr>';
+    });
+    box.innerHTML=h+'</tbody></table>'; return;
+  }
   const w=document.createElement('div'); w.className='penye';
   const semua={}; dbs.forEach(d=>d&&d.rows.forEach(r=>{ if(!r.cab)semua[r.cust]=r.nama; }));
   const daftar=Object.keys(semua).sort();
@@ -718,8 +777,9 @@ function gambarRekapSaldo(kind){
   w.innerHTML=h+'</tbody></table><div class="penye" style="margin-top:16px"><b>Isi manual periode sebelumnya</b><div style="display:flex;gap:8px;margin:8px 0;max-width:760px"><input id="smP" placeholder=\'Per: 01-Okt-2026 s/d 31-Okt-2026\'><input id="smA" placeholder="Saldo Akhir" style="text-align:right;max-width:200px"><button class="kecil" id="smT">Tambah</button></div><div id="smH"></div></div>';
   box.appendChild(w);
   const hp=w.querySelector('#smH');
-  baris.filter(r=>!r.dariDb).forEach(r=>{const b=document.createElement('button');b.className='kecil';b.style.margin='2px 6px 2px 0';b.textContent='Hapus: '+r.periode;
+  if(!state.d.saldo)baris.filter(r=>!r.dariDb).forEach(r=>{const b=document.createElement('button');b.className='kecil';b.style.margin='2px 6px 2px 0';b.textContent='Hapus: '+r.periode;
     b.onclick=()=>{pen.saldo[kind]=(pen.saldo[kind]||[]).filter(x=>x.mulai!==r.mulai);simpan();hitungUlang();};hp.appendChild(b);});
+  if(state.d.saldo){ const m=w.querySelector('.penye'); if(m)m.innerHTML='<i style="color:#666">Riwayat dibaca dari sheet "Rekap Saldo" (diisi otomatis oleh skrip). Periode lama yang perlu diisi manual diketik langsung di sheet itu.</i>'; return; }
   w.querySelector('#smT').onclick=()=>{
     const p=w.querySelector('#smP').value.trim(),m=parsePeriode(p),a=angka(w.querySelector('#smA').value);
     if(!m){alert('Periode tidak terbaca. Contoh: Per: 01-Okt-2026 s/d 31-Okt-2026');return;}
@@ -728,6 +788,7 @@ function gambarRekapSaldo(kind){
   };
 }
 function hitungUlang(){
+  terapkanIsian();
   const d=state.d, h={}; state.saldo={};
   const lpkCab=bacaLpkCab(d.lpk||[]);
   ['ar','arvs'].forEach(k=>{
@@ -736,7 +797,10 @@ function hitungUlang(){
     h[k]={db,peta,grup};
     if(k==='arvs')h.rekap=bangunRekap(db,lpkCab,peta,grup.daftar);
     /* Rekap Saldo: riwayat tersimpan di browser, periode dari Database diperbarui otomatis */
-    pen.saldo=pen.saldo||{}; const rw=pen.saldo[k]||[], ds=bacaDbSaldo(d[k]);
+    pen.saldo=pen.saldo||{}; const dariSheet=!!d.saldo, rw=dariSheet?bacaSaldoSheet(d.saldo):(pen.saldo[k]||[]), ds=bacaDbSaldo(d[k]);
+    if(dariSheet){ state.saldo[k]=susunSaldo(rw.filter(x=>!(ds&&x.mulai===ds.mulai)),ds&&ds.mulai?ds:null);
+      state.saldo[k].forEach(r=>{ if(r.dariDb){ const s=rw.filter(x=>x.mulai===r.mulai)[0]; r.diperbarui=s?s.diperbarui:tglWaktu(new Date()); } });
+      return; }
     if(ds&&ds.mulai){ const ada=rw.filter(x=>x.mulai===ds.mulai)[0]; const rec={periode:ds.periode,mulai:ds.mulai,awal:ds.awal,debet:ds.debet,kredit:ds.kredit,akhir:ds.akhir,dariDb:false,diperbarui:ada&&ada.awal===ds.awal&&ada.akhir===ds.akhir&&ada.debet===ds.debet&&ada.kredit===ds.kredit?ada.diperbarui:tglWaktu(new Date())};
       pen.saldo[k]=rw.filter(x=>x.mulai!==ds.mulai).concat([rec]); simpan(); }
     state.saldo=state.saldo||{}; const sb=susunSaldo((pen.saldo[k]||[]).filter(x=>!(ds&&x.mulai===ds.mulai)),ds&&ds.mulai?ds:null);
@@ -817,6 +881,14 @@ async function muat(){
     if(rows.length<2)throw new Error('isi kosong');
     return rows;
   }));
+  /* sheet isian: boleh gagal (tidak dianggap galat); bila gagal dipakai isian lama di browser */
+  const ik=Object.keys(GIDS_ISIAN);
+  const hi=await Promise.allSettled(ik.map(async k=>{
+    const r=await fetch(urlSheet(GIDS_ISIAN[k])+'&_='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return parseCSV(await r.text());
+  }));
+  state.isianGagal={}; hi.forEach((x,i)=>{ if(x.status==='fulfilled')state.d[ik[i]]=x.value; else {delete state.d[ik[i]];state.isianGagal[ik[i]]=true;} });
   const err={};
   hasil.forEach((x,i)=>{ if(x.status==='fulfilled')state.d[kunci[i]]=x.value; else err[kunci[i]]='Gagal memuat ('+(x.reason&&x.reason.message)+'). Pastikan seluruh dokumen sudah "Terbitkan ke web".'; });
   state.err=err;
@@ -826,7 +898,7 @@ async function muat(){
 }
 $('btnRefresh').onclick=muat;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)muat();});
-if(OTOMATIS_DETIK>0)setInterval(()=>{if(!document.hidden&&!(GRUP[gA].sub[sA]==='Penyesuaian'||GRUP[gA].sub[sA]==='Cab Manual'))muat();},OTOMATIS_DETIK*1000);
+if(OTOMATIS_DETIK>0)setInterval(()=>{if(!document.hidden)muat();},OTOMATIS_DETIK*1000);
 gambarTabs();tampil();muat();
 
 </script>
