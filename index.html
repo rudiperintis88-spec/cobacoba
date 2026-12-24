@@ -190,7 +190,7 @@ function draw(){
 }
 /* judul halaman dan kartu ringkasan mengikuti bengkel & bulan yang dipilih */
 function ringkas(T,t){
- const D=T[0].xl.data, per=T[0].xl.top[4].replace('Per: ','Per : '), rp=v=>Math.round(v).toLocaleString('id-ID');
+ const D=T[0].xl.data, [hh,bb,th]=data.db[data.db.length-1][1].split('/'), per='Per : '+hh+'-'+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][bb-1]+'-'+th, rp=v=>Math.round(v).toLocaleString('id-ID');
  const isiEl=(id,v)=>document.getElementById(id).innerHTML=v;
  const kosong=rentang(tabCabang(a)).rows.filter(r=>!r[12]).length;
  isiEl('jdl',t.label+' &middot; '+CAB[a].nama);
