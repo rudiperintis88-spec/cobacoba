@@ -67,12 +67,25 @@ body{margin:0;padding:8px 24px 24px;font-family:'Segoe UI',system-ui,Arial,sans-
 .aksi #buka,.aksi #buka2{border:1px solid #d9dce2;border-radius:14px;color:#111;padding:12px 22px;font:500 15px 'Segoe UI',system-ui,Arial,sans-serif}
 #pilihan,#pilihan2{border-color:#e3e5e9;border-radius:14px;overflow:hidden;margin-top:4px}
 #awal,#akhir{border:1px solid #d9dce2;border-radius:10px;background:#fff;padding:8px 12px}
-@media print{.kepalahal,.kartu,#status{display:none!important}}
+.kartu>div{cursor:pointer}
+.kartu>div:hover{border-color:#1d4ed8;box-shadow:0 4px 14px #0000001a}
+#popup{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+#popup[hidden]{display:none}
+.kotak{background:#fff;border-radius:14px;width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.kotak header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e3e5e9}
+.kotak h2{margin:0;font:bold 22px Georgia,'Times New Roman',serif}
+.kotak header button{border:1px solid #d9dce2;border-radius:10px;background:#fff;padding:9px 16px;font:500 14px 'Segoe UI',system-ui,Arial,sans-serif;cursor:pointer;margin-left:6px}
+#popisi{overflow:auto;padding:0 20px 20px}
+#popisi table{width:100%}
+#popisi th{position:sticky;top:0;background:#f7f8fa}
+@media print{.kepalahal,.kartu,#status,#popup{display:none!important}}
 </style><style id="halaman">@page{size:letter landscape;margin:0}</style></head><body>
 <div class="tabs" id="induk"></div><div class="tabs" id="kel"></div>
 <div class="kepalahal"><div><h1 id="jdl"></h1><div class="abu" id="sub"></div></div>
 <div class="kanan"><div class="live"><span id="sinkron"></span><button id="segar"><i class="ikon">&#8635;</i>Refresh</button></div><div class="abu" id="sumber"></div></div></div>
 <div id="status">Memuat data terbaru&hellip;</div><div class="kartu" id="kartu"></div>
+<div id="popup" hidden><div class="kotak"><header><div><h2 id="popjdl"></h2><div class="abu" id="popsub"></div></div>
+<div><button id="popxl">Export Excel</button><button id="poppdf">Export PDF</button><button id="poptutup">Tutup</button></div></header><div id="popisi"></div></div></div>
 <div id="boxper">Bulan awal: <select id="awal"></select> &nbsp; Bulan akhir: <select id="akhir"></select></div><div class="tabs" id="anak"></div>
 <div class="aksi"><div id="ekspor"><button id="buka">Export Excel &#9662;</button><div id="pilihan" hidden><button id="x1">Tab ini saja</button><button id="x2">Database + Sheet1</button><button id="x3">Database + Per Bulan</button></div></div><div id="ekspdf"><button id="buka2">Export PDF &#9662;</button><div id="pilihan2" hidden><button id="p1">Tab ini saja</button><button id="p2">Database + Sheet1</button><button id="p3">Database + Per Bulan</button></div></div></div>
 <div class="wrap"><div class="isi" id="isi"></div></div>
@@ -196,7 +209,8 @@ function ringkas(T,t){
  isiEl('jdl',t.label+' &middot; '+CAB[a].nama);
  isiEl('sub',(k?'Retur':'Bulanan')+'<br>'+per);
  isiEl('sumber','Sumber: Google Sheet Retur Penjualan ('+rp(data.db.length)+' baris)');
- const k1=(nama,nilai,ket,warna,kelas)=>'<div class="'+(kelas||'')+'" style="--w:'+warna+'"><span>'+nama+'</span><strong>'+nilai+'</strong><small>'+ket+'</small></div>';
+ let no=0;
+ const k1=(nama,nilai,ket,warna,kelas)=>'<div data-kartu="'+(no++)+'" title="Klik untuk detail" class="'+(kelas||'')+'" style="--w:'+warna+'"><span>'+nama+'</span><strong>'+nilai+'</strong><small>'+ket+'</small></div>';
  isiEl('kartu',k1('Total retur &mdash; '+CAB[a].nama,'Rp '+rp(jumlah(D,11)),'termasuk PPN','transparent','besar')
   +k1('No. Retur',rp(new Set(D.map(r=>r[2])).size)+' dokumen',rp(D.length)+' baris barang','#16a34a')
   +k1('Jumlah barang',rp(jumlah(D,9)),'total kolom Jumlah','#b45309')
@@ -286,6 +300,76 @@ function buatPdf(daftar,nama){
   doc.text('Halaman '+i+' dari '+jml,doc.internal.pageSize.getWidth()/2,doc.internal.pageSize.getHeight()-5,{align:'center'})}
  doc.save(nama);
 }
+
+/* ---- popup detail kartu ringkasan, bisa diexport ---- */
+let detail=null;
+function isiDetail(i){
+ const T=tampil(tabCabang(a)), D=T[0].xl.data, semua=rentang(tabCabang(a)).rows;
+ const sum=(rows,c)=>rows.reduce((s,r)=>s+(+r[c]||0),0);
+ const grup=(kunci)=>{const m=new Map();for(const r of D){const g=r[kunci];if(!m.has(g))m.set(g,[]);m.get(g).push(r)}return [...m.values()]};
+ let nama,head,rows,jml;
+ if(i===1){nama='Dokumen Retur';head=['No','Tanggal','No.Retur','Faktur No.','Baris Barang','Jumlah','Hpp All','Total'];jml=[4,5,6,7];
+  rows=grup(2).map(g=>[0,g[0][1],g[0][2],[...new Set(g.map(r=>r[3]))].join(', '),g.length,sum(g,9),sum(g,10),sum(g,11)])}
+ else if(i===2){nama='Jumlah Barang';head=['No','Kode Barang','Nama Barang','Jumlah','Total'];jml=[3,4];
+  rows=grup(5).map(g=>[0,g[0][5],g[0][6],sum(g,9),sum(g,11)]).sort((x,y)=>y[3]-x[3])}
+ else if(i===4){nama='Tanpa Keterangan';head=['No','Tanggal','No.Retur','Faktur No.','Kode Barang','Nama Barang','Jumlah','Total'];jml=[6,7];
+  rows=semua.filter(r=>!r[12]).map(r=>[0,r[1],r[2],r[3],r[5],r[6],r[9],r[11]])}
+ else{nama=i===3?'Hpp All':'Total Retur';
+  head=['No','Tanggal','No.Retur','Faktur No.','Kode Barang','Nama Barang','Harga','PPN','Jumlah','Hpp All','Total'];jml=[8,9,10];
+  rows=D.map(r=>[0,r[1],r[2],r[3],r[5],r[6],r[7],r[8],r[9],r[10],r[11]])}
+ rows=rows.map((r,n)=>[n+1,...r.slice(1)]);
+ const total=rows.length?head.map((h,c)=>c===0?'Total':jml.includes(c)?sum(rows,c):''):null;
+ return {nama,head,rows,total,cabang:CAB[a].nama,per:T[0].xl.top[4]};
+}
+const fmtD=v=>typeof v==='number'?Math.round(v).toLocaleString('id-ID'):String(v);
+function bukaDetail(i){
+ detail=isiDetail(i);
+ const d=detail, baris=(r,tag)=>'<tr'+(tag?' class="total"':'')+'>'+r.map(v=>'<td'+(typeof v==='number'?' class="r"':'')+'>'+esc(fmtD(v))+'</td>').join('')+'</tr>';
+ document.getElementById('popjdl').textContent=d.nama+' \u00b7 '+d.cabang;
+ document.getElementById('popsub').textContent=d.per+' \u2014 '+d.rows.length.toLocaleString('id-ID')+' baris';
+ document.getElementById('popisi').innerHTML='<table><tr>'+d.head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'
+  +(d.rows.map(r=>baris(r)).join('')||'<tr><td colspan="'+d.head.length+'" style="text-align:center">Tidak ada data</td></tr>')+(d.total?baris(d.total,true):'')+'</table>';
+ document.getElementById('popup').hidden=false;
+ document.getElementById('popisi').scrollTop=0;
+}
+const tutupDetail=()=>document.getElementById('popup').hidden=true;
+const namaFile=d=>('Detail '+d.nama+' '+d.cabang+' '+d.per.replace('Per: ','').replace('s/d','sd')).replace(/[\\/:]/g,'-');
+const lebarD=d=>d.head.map((h,c)=>Math.min(45,Math.max(h.length,...d.rows.map(r=>fmtD(r[c]).length),d.total?fmtD(d.total[c]).length:0)+3));
+async function detailXl(){
+ const d=detail; if(!window.ExcelJS){alert('Export butuh koneksi internet.');return}
+ const wb=new ExcelJS.Workbook(), n=d.head.length, lbr=lebarD(d);
+ const ws=wb.addWorksheet(d.nama,{views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:n>6?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:'1:5',
+  margins:{left:.25,right:.25,top:.35,bottom:.5,header:.1,footer:.2}},headerFooter:{oddFooter:'&CHalaman &P dari &N'}});
+ ['PT. PERINTIS PERKASA, MEDAN',d.cabang,'Detail '+d.nama,d.per].forEach((v,i)=>{ws.getCell(i+1,1).value=v;ws.getCell(i+1,1).font={name:'Arial',size:i===2?14:10,bold:i===2}});
+ const garis={style:'thin'};
+ const tulis=(no,r,tebal)=>r.forEach((v,c)=>{const k=ws.getCell(no,c+1);
+  if(d.head[c]==='Tanggal'&&/^\d\d\/\d\d\/\d{4}$/.test(v)){const [h,m,y]=v.split('/');k.value=new Date(Date.UTC(y,m-1,h));k.numFmt='dd/mm/yyyy'}
+  else{k.value=v===''?null:v;if(typeof v==='number')k.numFmt='#,##0'}
+  k.font={name:'Arial',size:10,bold:tebal};k.border={top:garis,left:garis,bottom:garis,right:garis}});
+ tulis(5,d.head,true); d.rows.forEach((r,i)=>tulis(6+i,r)); if(d.total)tulis(6+d.rows.length,d.total,true);
+ lbr.forEach((w,c)=>ws.getColumn(c+1).width=Math.max(w,11));
+ const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ const el=document.createElement('a');el.href=url;el.download=namaFile(d)+'.xlsx';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function detailPdf(){
+ const d=detail; if(!(window.jspdf&&window.jspdf.jsPDF.API.autoTable)){alert('Export butuh koneksi internet.');return}
+ const doc=new window.jspdf.jsPDF({format:'a4',orientation:d.head.length>6?'landscape':'portrait',unit:'mm'});
+ const kop=()=>{doc.setTextColor(0);doc.setFont('times','normal');doc.setFontSize(10);
+  doc.text('PT. PERINTIS PERKASA, MEDAN',6.35,9);doc.text(d.cabang,6.35,13.5);doc.text(d.per,6.35,24);
+  doc.setFont('times','bold');doc.setFontSize(14);doc.text('Detail '+d.nama,6.35,19.5)};
+ doc.autoTable({startY:27,margin:{top:27,left:6.35,right:6.35,bottom:12},theme:'grid',rowPageBreak:'avoid',head:[d.head],
+  body:[...d.rows,...(d.total?[d.total]:[])].map((r,i)=>r.map(v=>({content:fmtD(v),styles:{halign:typeof v==='number'?'right':'left',fontStyle:i===d.rows.length?'bold':'normal'}}))),
+  styles:{fontSize:8,textColor:0,lineColor:0,lineWidth:.15,cellPadding:.7},headStyles:{fillColor:false,textColor:0,halign:'center'},willDrawPage:kop});
+ const jml=doc.getNumberOfPages();
+ for(let i=1;i<=jml;i++){doc.setPage(i);doc.setFontSize(8);doc.text('Halaman '+i+' dari '+jml,doc.internal.pageSize.getWidth()/2,doc.internal.pageSize.getHeight()-5,{align:'center'})}
+ doc.save(namaFile(d)+'.pdf');
+}
+document.getElementById('kartu').onclick=e=>{const c=e.target.closest('[data-kartu]');if(c)bukaDetail(+c.dataset.kartu)};
+document.getElementById('poptutup').onclick=tutupDetail;
+document.getElementById('popup').onclick=e=>{if(e.target.id==='popup')tutupDetail()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tutupDetail()});
+document.getElementById('popxl').onclick=detailXl;
+document.getElementById('poppdf').onclick=detailPdf;
 
 /* ---- export excel ---- */
 function perBulan(T){const B=T.filter(t=>t.bulanan), p=pilih[0];
