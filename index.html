@@ -39,8 +39,12 @@ body.open .gate{display:none}
 .frames{flex:1 1 auto;position:relative;min-height:0}
 .frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;visibility:hidden}
 .frames iframe.on{visibility:visible}
-#ku{position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;padding:18px;font-size:14px}
+#kubuka{position:fixed;top:10px;right:14px;z-index:40;font:600 12px "Inter","Segoe UI",Arial,sans-serif;padding:6px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;cursor:pointer}
+#kubuka[hidden]{display:none}
+#ku{position:fixed;inset:0;z-index:50;background:rgba(17,24,39,.45);display:grid;place-items:center;padding:16px;font-size:14px}
 #ku[hidden]{display:none}
+#ku .kotak{width:min(860px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#ku h2{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;font-size:19px}
 #ku input[type=text],#ku input[type=password]{font:inherit;padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;margin:0 6px 8px 0;min-width:220px}
 #ku label{margin-right:14px;white-space:nowrap}
 #ku button{font:inherit;font-weight:600;padding:7px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;cursor:pointer;margin:0 4px 4px 0}
@@ -72,14 +76,15 @@ body.open .gate{display:none}
     <p class="gerr" id="gerr" role="alert"></p>
   </form>
 </div>
-<div id="ku" hidden>
-  <h2>Kelola User <button type="button" id="kukeluar">Keluar</button></h2>
+<button type="button" id="kubuka" hidden>Kelola User</button>
+<div id="ku" hidden><div class="kotak" role="dialog" aria-modal="true" aria-label="Kelola User">
+  <h2>Kelola User <button type="button" id="kukeluar">Tutup</button></h2>
   <div><input type="text" id="kunama" placeholder="Nama lengkap user" autocomplete="off"><input type="password" id="kupw" placeholder="Password user (baru / reset)" autocomplete="new-password"><input type="password" id="kumaster" placeholder="Password master laporan" autocomplete="off"></div>
   <p><label><input type="checkbox" name="kudiv" value="gt"> Gatsu</label><label><input type="checkbox" name="kudiv" value="gh"> Gagak Hitam</label><label><input type="checkbox" name="kudiv" value="fl"> Flamboyan</label><label><input type="checkbox" id="kuexp" checked> Boleh export</label></p>
   <button type="button" id="kutambah">Tambah user</button><button type="button" id="kuakses">Simpan akses</button><button type="button" id="kureset">Reset password</button>
   <p id="kumsg" role="status"></p>
   <div style="overflow:auto"><table><thead><tr><th>Username</th><th>Status</th><th>Divisi</th><th>Export</th><th>Login terakhir</th><th>Aksi</th></tr></thead><tbody id="kubody"></tbody></table></div>
-</div>
+</div></div>
 <div class="app">
   <div class="mtabs" id="ctabs" role="tablist" aria-label="Cabang"></div>
   <div class="mtabs" id="vtabs" role="tablist" aria-label="Laporan">
@@ -1082,14 +1087,14 @@ $('gateForm').addEventListener('submit',function(e){
   if(!window.crypto||!crypto.subtle){err.textContent='Browser ini tidak bisa membuka laporan terkunci. Gunakan Chrome, Edge, atau Safari versi terbaru.';return}
   btn.disabled=true; err.textContent='Memeriksa password…';
   var cekAdmin=KU_URL&&kuNorm(nama)==='rudi zhang'?kuMasuk(nama,pw).then(function(h){return h==='admin'},function(){return false}):Promise.resolve(false);
-  cekAdmin.then(function(isAdmin){return isAdmin?'admin':Promise.all(KEYS.map(function(k){return attempt(k,pw)}))}).then(async function(ok){
-    var open=ok==='admin'?[]:KEYS.filter(function(k,i){return ok[i]}), admin=ok==='admin';
+  cekAdmin.then(function(isAdmin){return Promise.all(KEYS.map(function(k){return attempt(k,pw)})).then(function(ok){ok.admin=isAdmin;return ok})}).then(async function(ok){
+    var open=KEYS.filter(function(k,i){return ok[i]}), admin=!!ok.admin;
     if(!open.length&&!admin&&KU_URL){
       try{var h=await kuMasuk(nama,pw); if(h==='admin') admin=true; else open=h}
       catch(x){err.textContent=x.message;$('gpw').value='';$('gpw').focus();btn.disabled=false;return}
     }
     if(!open.length&&!admin){err.textContent='Password salah. Coba lagi.';$('gpw').value='';$('gpw').focus();btn.disabled=false;return}
-    if(!admin) KEYS.forEach(function(k){ if(open.indexOf(k)<0) FR[k].f.remove() });
+    if(!admin||open.length) KEYS.forEach(function(k){ if(open.indexOf(k)<0) FR[k].f.remove() });
     err.textContent='Memeriksa perangkat…';
     var _cabangChk = open.map(cabangDariFrame).filter(Boolean)[0]||'Master/semua cabang';
     _cekPerangkat(nama.trim(), _cabangChk, NOTIF_URL).then(function(dev){
@@ -1102,7 +1107,7 @@ $('gateForm').addEventListener('submit',function(e){
         document.body.classList.add('open');
         
         $('gpw').value=''; err.textContent=''; btn.disabled=false;
-        if(admin) kuTampil(); else siapkanTab(open);
+        if(open.length) siapkanTab(open); if(admin) kuSiapkan(open.length>0);
         kirimNotifLogin(nama.trim(), open, pw, null);
         return;
       }
@@ -1113,7 +1118,7 @@ $('gateForm').addEventListener('submit',function(e){
           document.body.classList.add('open');
           
           $('gpw').value=''; err.textContent=''; btn.disabled=false;
-          if(admin) kuTampil(); else siapkanTab(open);
+          if(open.length) siapkanTab(open); if(admin) kuSiapkan(open.length>0);
           kirimNotifLogin(nama.trim(), open, pw, loc);
         });
       }).catch(function(){
@@ -1192,7 +1197,11 @@ async function kuKerja(fn,sukses){
   try{await fn();await kuMuat();kuPesan(sukses,true)}catch(e){kuPesan(e.message)}
   document.querySelectorAll('#ku button').forEach(function(b){b.disabled=false});
 }
+/* admin: dashboard tampil seperti biasa, Kelola User dibuka lewat tombol kecil */
+var kuAdaLaporan=false;
 function kuTampil(){$('ku').hidden=false;kuKerja(async function(){},'')}
+function kuSiapkan(adaLaporan){kuAdaLaporan=adaLaporan;$('kubuka').hidden=false;if(!adaLaporan) kuTampil()}
+$('kubuka').onclick=kuTampil;
 $('kutambah').onclick=function(){kuKerja(async function(){
   var nama=$('kunama').value.trim().replace(/\s+/g,' '), err=cekNama(nama); if(err) throw new Error(err);
   if(!kuPilihan()) throw new Error('Pilih minimal satu divisi.');
@@ -1219,7 +1228,9 @@ $('kubody').onclick=function(e){
     await kuAksi(a==='status'?{action:'status',u:u,s:x.status==='Aktif'?'Nonaktif':'Aktif'}:{action:a,u:u});
   },'Selesai.');
 };
-$('kukeluar').onclick=function(){location.reload()};
+$('kukeluar').onclick=function(){ if(kuAdaLaporan){$('ku').hidden=true;$('kupw').value=$('kumaster').value='';kuPesan('',true)} else location.reload() };
+$('ku').addEventListener('click',function(e){if(e.target===this) $('kukeluar').click()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ku').hidden) $('kukeluar').click()});
 var NOTIF_URL='https://script.google.com/macros/s/AKfycbyLl7p16a1CSTj2prCGzKjUDxeIEyJsWwaCG_Nu2EEIFV2eoDlB7onRJ0KvMyPnNaAljw/exec';
 function cabangDariFrame(k){
   try{
