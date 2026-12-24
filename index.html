@@ -487,6 +487,22 @@ function periode(daftar){
   var f=function(x){return ('0'+x%100).slice(-2)+String(Math.floor(x/100)).slice(-2)};
   return a?' '+f(a)+'-'+f(b):'';
 }
+/* Excel sheet BPKB/STNK untuk periksa tanda terima: hanya unit yang sudah ada Serah Tanggal,
+   disusun menurut Serah Tanggal lalu No Cetak (tahun-bulan cetak, lalu nomor) */
+function sudahSerah(L){
+  if(L.jenis!=='BPKB'&&L.jenis!=='STNK') return L;
+  var i=kolom(L.kol,L.jenis.toLowerCase()+'serahtanggal'), baru={};
+  Object.keys(L).forEach(function(k){baru[k]=L[k]});
+  var c=kolom(L.kol,L.jenis==='BPKB'?'bpkb_nocetak':'stnk_nocetak');
+  var p=function(x){return ('000000'+x).slice(-6)};
+  var kunci=function(r){
+    var v=r.asli||r, t=String(v[i]).match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/), n=c<0?null:String(v[c]).match(/^\s*(\d+)\/.*\/(\d\d)(\d\d)(?!\d)/);
+    return (t?t[3]+p(t[2])+p(t[1]):'~')+'|'+(n?n[3]+n[2]+p(n[1]):'~'+(c<0?'':v[c]));
+  };
+  if(i>=0) baru.rows=L.rows.filter(function(r){return String((r.asli||r)[i]||'').trim().replace(/^-+$/,'')!==''})
+    .map(function(r){return [kunci(r),r]}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0}).map(function(x){return x[1]});
+  return baru;
+}
 function kumpul(semua){
   if(!semua){var l=window.__lembar(S.view,S.cab,true); return l?[l]:[]}
   return window.parent.__semuaLembar?window.parent.__semuaLembar(S.cab):[];
@@ -497,7 +513,7 @@ function ekspor(jenis,semua){
   if(!daftar.length||(semua&&daftar.some(function(l){return !l}))){alert('Data belum selesai dimuat, coba lagi sebentar.');return}
   var nama=(semua?'Tanda Terima ':daftar[0].nama+' ')+S.cab;
   if(jenis==='xls'&&semua) nama='PP Opname Tanda Terima BPKB dan STNK '+S.cab+periode(daftar);
-  if(jenis==='xls'){saveBlob(buatBuku(daftar),nama+'.xlsx');return}
+  if(jenis==='xls'){saveBlob(buatBuku(daftar.map(sudahSerah)),nama+'.xlsx');return}
   daftar.forEach(function(l){l.judul='Daftar Serah Terima Surat2 Kendaraan — '+l.nama+' '+S.cab+' — '+l.per+' — '+angka(l.rows.length)+' unit'});
   var tbl=$('pdf'); tbl.disabled=true;
   setTimeout(function(){buatPdf(daftar).then(function(b){saveBlob(b,nama+'.pdf')},function(e){alert('Gagal membuat PDF: '+e.message)}).then(function(){tbl.disabled=false})},50);
@@ -1162,6 +1178,22 @@ function periode(daftar){
   var f=function(x){return ('0'+x%100).slice(-2)+String(Math.floor(x/100)).slice(-2)};
   return a?' '+f(a)+'-'+f(b):'';
 }
+/* Excel sheet BPKB/STNK untuk periksa tanda terima: hanya unit yang sudah ada Serah Tanggal,
+   disusun menurut Serah Tanggal lalu No Cetak (tahun-bulan cetak, lalu nomor) */
+function sudahSerah(L){
+  if(L.jenis!=='BPKB'&&L.jenis!=='STNK') return L;
+  var i=kolom(L.kol,L.jenis.toLowerCase()+'serahtanggal'), baru={};
+  Object.keys(L).forEach(function(k){baru[k]=L[k]});
+  var c=kolom(L.kol,L.jenis==='BPKB'?'bpkb_nocetak':'stnk_nocetak');
+  var p=function(x){return ('000000'+x).slice(-6)};
+  var kunci=function(r){
+    var v=r.asli||r, t=String(v[i]).match(/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/), n=c<0?null:String(v[c]).match(/^\s*(\d+)\/.*\/(\d\d)(\d\d)(?!\d)/);
+    return (t?t[3]+p(t[2])+p(t[1]):'~')+'|'+(n?n[3]+n[2]+p(n[1]):'~'+(c<0?'':v[c]));
+  };
+  if(i>=0) baru.rows=L.rows.filter(function(r){return String((r.asli||r)[i]||'').trim().replace(/^-+$/,'')!==''})
+    .map(function(r){return [kunci(r),r]}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0}).map(function(x){return x[1]});
+  return baru;
+}
 function kumpul(semua){
   if(!semua){var l=window.__lembar(S.view,S.cab,true); return l?[l]:[]}
   return window.parent.__semuaLembar?window.parent.__semuaLembar(S.cab):[];
@@ -1172,7 +1204,7 @@ function ekspor(jenis,semua){
   if(!daftar.length||(semua&&daftar.some(function(l){return !l}))){alert('Data belum selesai dimuat, coba lagi sebentar.');return}
   var nama=(semua?'Tanda Terima ':daftar[0].nama+' ')+S.cab;
   if(jenis==='xls'&&semua) nama='PP Opname Tanda Terima BPKB dan STNK '+S.cab+periode(daftar);
-  if(jenis==='xls'){saveBlob(buatBuku(daftar),nama+'.xlsx');return}
+  if(jenis==='xls'){saveBlob(buatBuku(daftar.map(sudahSerah)),nama+'.xlsx');return}
   daftar.forEach(function(l){l.judul='Daftar Serah Terima Surat2 Kendaraan — '+l.nama+' '+S.cab+' — '+l.per+' — '+angka(l.rows.length)+' unit'});
   var tbl=$('pdf'); tbl.disabled=true;
   setTimeout(function(){buatPdf(daftar).then(function(b){saveBlob(b,nama+'.pdf')},function(e){alert('Gagal membuat PDF: '+e.message)}).then(function(){tbl.disabled=false})},50);
