@@ -102,18 +102,6 @@ body{margin:0;padding:8px 24px 24px;font-family:'Segoe UI',system-ui,Arial,sans-
 .gbtn:focus-visible,.eye:focus-visible{outline:2px solid #6D28D9;outline-offset:2px}
 #kubuka{position:fixed;top:10px;right:14px;z-index:40;font:600 12px "Inter","Segoe UI",Arial,sans-serif;padding:6px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;cursor:pointer}
 #kubuka[hidden]{display:none}
-#ku{position:fixed;inset:0;z-index:50;background:rgba(17,24,39,.45);display:grid;place-items:center;padding:16px;font-size:14px}
-#ku[hidden],#kumaster[hidden]{display:none!important}
-#ku .kukotak{width:min(960px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-#ku h2{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;font-size:19px}
-#ku input[type=text],#ku input[type=password]{font:inherit;padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;margin:0 6px 8px 0;min-width:220px}
-#ku label{margin-right:14px;white-space:nowrap}
-#ku button{font:inherit;font-weight:600;padding:7px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;cursor:pointer;margin:0 4px 4px 0}
-#ku button:disabled{opacity:.5;cursor:progress}
-#ku table{border-collapse:collapse;margin-top:12px}
-#ku th,#ku td{border:1px solid #E5E7EB;padding:6px 10px;text-align:left;white-space:nowrap}
-#ku table{width:100%;font-size:13px}#ku th,#ku td{white-space:normal;padding:6px 8px}#ku td:last-child{white-space:nowrap}#ku td button{padding:5px 9px}
-#kumsg{color:#B3261E;min-height:20px}#kumsg.ok{color:#6B7280}
 :root{color-scheme:only light}
 .gate .field,.gate .pw{margin-bottom:10px}
 .gate form{width:min(320px,100%)}
@@ -125,6 +113,38 @@ body{margin:0;padding:8px 24px 24px;font-family:'Segoe UI',system-ui,Arial,sans-
 body.open .gate{display:none}
 body:not(.open)>*:not(#gate){display:none!important}
 body.noexport #ekspor,body.noexport #ekspdf,body.noexport #popxl,body.noexport #poppdf{display:none}
+/* ---- halaman Kelola User ---- */
+#ku{position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;padding:36px 45px;font-size:15px;color:#16202e}
+#ku[hidden]{display:none!important}
+.kuatas{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#ku h2{margin:0 0 6px;font-size:32px}
+#ku h3{margin:0 0 16px;font-size:18px}
+.kuket{color:#4b5563;margin:0 0 22px}
+#ku button{font:inherit;font-weight:500;padding:10px 16px;border:1px solid #e3e5e9;border-radius:10px;background:#fff;color:#111;cursor:pointer}
+#ku button:disabled{opacity:.5;cursor:progress}
+#ku button.utama{background:#1e3557;border-color:#1e3557;color:#fff;font-weight:700;padding:12px 24px}
+#ku button.bahaya{color:#c62828;border-color:#f2c2c2}
+#ku input[type=text]{font:inherit;padding:13px 18px;border:1px solid #d1d5db;border-radius:10px;width:min(315px,100%)}
+.kukartu{border:1px solid #e3e5e9;border-radius:16px;padding:24px 28px 30px;margin-bottom:30px}
+.kuisi{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px}
+.kubaris{display:flex;gap:6px;margin-bottom:8px}
+.kubaris>b{flex:0 0 108px}
+.kubaris>div{display:flex;flex-wrap:wrap;gap:8px 26px}
+.kubaris label{white-space:nowrap;cursor:pointer}
+.kubaris input{width:19px;height:19px;vertical-align:-4px;margin:0 8px 0 0;accent-color:#1d70f0}
+#kumsg{color:#B3261E;min-height:20px;margin:0 0 10px}#kumsg.ok{color:#4b5563}
+.kutabel{border:1px solid #e3e5e9;border-radius:16px;overflow:auto}
+#ku table{width:100%;border-collapse:collapse;font:15px 'Segoe UI',system-ui,Arial,sans-serif}
+#ku th,#ku td{border:0;border-bottom:1px solid #e3e5e9;text-align:left;padding:10px 16px;white-space:nowrap}
+#ku th{background:#f7f8fa;color:#374151}
+#ku td.akses{white-space:normal;min-width:200px}
+#ku td:last-child{white-space:normal}
+#ku td:last-child button{margin:2px 0;white-space:nowrap}
+#ku tr.kuubah td{background:#fafbfc;white-space:normal}
+.lencana{display:inline-block;border-radius:14px;padding:3px 14px;font-weight:700;font-size:13px;background:#def7e5;color:#15803d}
+.lencana.mati{background:#f1f2f4;color:#6b7280}
+body.satutab #x2,body.satutab #x3,body.satutab #p2,body.satutab #p3{display:none!important}
+@media(max-width:700px){#ku{padding:18px 14px}.kubaris{flex-direction:column}.kubaris>b{flex:none}}
 </style><style id="halaman">@page{size:letter landscape;margin:0}</style></head><body>
 <div class="gate" id="gate">
   <form id="gateForm" autocomplete="off">
@@ -144,14 +164,16 @@ body.noexport #ekspor,body.noexport #ekspdf,body.noexport #popxl,body.noexport #
   </form>
 </div>
 <button type="button" id="kubuka" hidden>Kelola User</button>
-<div id="ku" hidden><div class="kukotak" role="dialog" aria-modal="true" aria-label="Kelola User">
-  <h2>Kelola User <button type="button" id="kukeluar">Tutup</button></h2>
-  <div><input type="text" id="kunama" placeholder="Nama lengkap user" autocomplete="off"><input type="text" id="kupw" placeholder="Password user (baru / reset)" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
-  <p><label><input type="checkbox" name="kudiv" value="am"> Adam Malik</label><label><input type="checkbox" name="kudiv" value="fl"> GR Flamboyan</label><label><input type="checkbox" name="kudiv" value="br"> Body Repair</label><label><input type="checkbox" name="kudiv" value="ox"> Otoxpert</label><label><input type="checkbox" id="kuexp" checked> Boleh export</label></p>
-  <button type="button" id="kutambah">Tambah user</button><button type="button" id="kuakses">Simpan akses</button><button type="button" id="kureset">Reset password</button>
+<div id="ku" hidden>
+  <div class="kuatas"><div><h2>Kelola User</h2><p class="kuket">Daftarkan akun login untuk Retur Penjualan dan atur bengkel serta tab yang boleh dibuka.</p></div>
+  <div><button type="button" id="kumuat">Muat ulang</button> <button type="button" id="kukeluar">Tutup</button></div></div>
+  <div class="kukartu"><h3>Daftarkan user baru</h3>
+    <div class="kuisi"><input type="text" id="kunama" placeholder="Username" autocomplete="off"><input type="text" id="kupw" placeholder="Password (min. 6 karakter)" autocomplete="off" spellcheck="false" autocapitalize="off"><button type="button" class="utama" id="kutambah">Tambah</button></div>
+    <div id="kubaru"></div></div>
   <p id="kumsg" role="status"></p>
-  <div style="overflow:auto"><table><thead><tr><th>Username</th><th>Status</th><th>Bengkel</th><th>Export</th><th>Login terakhir</th><th>Aksi</th></tr></thead><tbody id="kubody"></tbody></table></div>
-</div></div>
+  <h3 id="kujml">User terdaftar (0)</h3>
+  <div class="kutabel"><table><thead><tr><th>No</th><th>Username</th><th>Status</th><th>Dibuat</th><th>Login terakhir</th><th>Akses</th><th>Aksi</th></tr></thead><tbody id="kubody"></tbody></table></div>
+</div>
 <div class="tabs" id="induk"></div><div class="tabs" id="kel"></div>
 <div class="kepalahal"><div><h1 id="jdl"></h1><div class="abu" id="sub"></div></div>
 <div class="kanan"><div class="live"><span id="sinkron"></span><button id="segar"><i class="ikon">&#8635;</i>Refresh</button></div><div class="abu" id="sumber"></div></div></div>
@@ -170,6 +192,7 @@ const H=['No','Tanggal','No.Retur','Faktur No.','Invoice No.','Kode Barang','Nam
 const N=[0,7,8,9,10,11], SUM=[7,8,9,10,11];
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let IZINTAB={kel:[0,1],anak:[0,1]}; /* tab yang boleh dibuka */
 let IZIN=[0,1,2,3]; /* bengkel yang boleh dibuka user */
 let data=SIMPAN, a=0, b=0, k=0; /* k: 0 = Bulanan, 1 = Retur */
 const kelompok=T=>T.filter(t=>!!t.xl===(k===1));
@@ -265,11 +288,12 @@ const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const f=v=>typeof v==='number'?Math.round(v)===0?'-':Math.round(v).toLocaleString('id-ID'):esc(v);
 function tombol(id,names,cur,pick){const e=document.getElementById(id);e.innerHTML='';names.forEach((n,i)=>{const t=document.createElement('button');t.textContent=n;if(i===cur)t.className='on';t.onclick=()=>pick(i);e.appendChild(t)})}
 function draw(){
+ if(!IZINTAB.kel.includes(k))k=IZINTAB.kel[0];
  const semua=tabCabang(a);
- const T=tampil(semua); if(b>=T.length)b=0; const t=T[b];
+ const T=tampil(semua); if(!IZINTAB.anak.includes(b))b=IZINTAB.anak[0]; const t=T[b];
  tombol('induk',IZIN.map(i=>CAB[i].nama),IZIN.indexOf(a),i=>{a=IZIN[i];b=0;draw()});
- tombol('kel',['Bulanan','Retur'],k,i=>{k=i;b=0;draw()});
- tombol('anak',T.map(x=>x.label),b,i=>{b=i;draw()});
+ tombol('kel',IZINTAB.kel.map(i=>['Bulanan','Retur'][i]),IZINTAB.kel.indexOf(k),i=>{k=IZINTAB.kel[i];b=0;draw()});
+ tombol('anak',IZINTAB.anak.map(i=>T[i].label),IZINTAB.anak.indexOf(b),i=>{b=IZINTAB.anak[i];draw()});
  menuPeriode(semua);
  document.getElementById('isi').innerHTML=htmlXl(t.xl);
  ringkas(T,t);
@@ -525,6 +549,7 @@ var $=function(i){return document.getElementById(i)};
 var KU_URL='https://script.google.com/macros/s/AKfycbw5U10IdGx6cJ-9IgSJdwPANsqlvF5Zh7zcfHS6it-O3Xe828Drr2C9Az_PLDpBhryz/exec'; /* KelolaUser_ReturPenjualan.gs */
 var NOTIF_URL='https://script.google.com/macros/s/AKfycbyLl7p16a1CSTj2prCGzKjUDxeIEyJsWwaCG_Nu2EEIFV2eoDlB7onRJ0KvMyPnNaAljw/exec'; /* persetujuan perangkat, sama dengan Tanda Terima */
 var KU_DIV={am:0,fl:1,br:2,ox:3};
+var KU_TAB={tbul:'Bulanan',tret:'Retur',tdb:'Database',tsheet:'Sheet1'};
 var admin=null, kuData=[];
 var BLOCKED_NAMA=['bpkb','stnk','gatsu','flamboyan','gagak hitam','gagak','otoxpert','adam malik','body repair'];
 function cekNama(v){
@@ -546,7 +571,11 @@ async function panggil(q){
   if(!r.ok) throw new Error(r.pesan||'Ditolak server.');
   return r;
 }
-function uraikan(s){var p=String(s||'').split('|');return {kode:(p[0]?p[0].split(','):[]).filter(function(x){return x in KU_DIV}),noExport:p[1]==='noexp'}}
+/* akses: "am,fl,tbul,tdb|noexp" (kode bengkel dan tab); tanpa kode tab berarti semua tab */
+function uraikan(s){
+  var p=String(s||'').split('|'), k=p[0]?p[0].split(','):[], tab=k.filter(function(x){return x in KU_TAB});
+  return {kode:k.filter(function(x){return x in KU_DIV}),tab:tab.length?tab:Object.keys(KU_TAB),noExport:p[1]==='noexp'};
+}
 function namaBengkel(kode){return kode.map(function(x){return CAB[KU_DIV[x]].nama}).join(', ')}
 function waktuWIB(){
   var d=new Date(), p=function(n){return (n<10?'0':'')+n};
@@ -581,7 +610,7 @@ $('gateForm').addEventListener('submit',async function(e){
   var gagal=function(t){err.textContent=t;btn.disabled=false};
   btn.disabled=true; err.textContent='Memeriksa password…';
   var r; try{r=await panggil({aksi:'login',nama:nama,password:pw})}catch(x){$('gpw').value='';$('gpw').focus();return gagal(x.message)}
-  var hak=r.admin?{kode:Object.keys(KU_DIV),noExport:false}:uraikan(r.akses);
+  var hak=r.admin?uraikan(Object.keys(KU_DIV).join(',')):uraikan(r.akses);
   if(!r.admin&&r.akses===undefined) return gagal('Skrip Kelola User perlu diperbarui. Hubungi admin.');
   if(!hak.kode.length) return gagal('Akun ini belum diberi akses bengkel.');
   var cabang='Retur Penjualan: '+(r.admin?'Master/semua bengkel':namaBengkel(hak.kode));
@@ -590,6 +619,10 @@ $('gateForm').addEventListener('submit',async function(e){
   if(dev.status!=='approved') return gagal(dev.status==='pending' ? 'Perangkat ini belum disetujui admin. Permintaan sudah dikirim, coba Masuk lagi setelah disetujui.' : (dev.status==='rejected' ? 'Perangkat ini ditolak admin.' : 'Tidak bisa menghubungi server. Coba lagi.'));
   var buka=function(loc){
     IZIN=hak.kode.map(function(x){return KU_DIV[x]}).sort(); a=IZIN[0]; b=0;
+    var idx=function(a,b2){return [a,b2].map(function(x,i){return hak.tab.indexOf(x)>=0?i:-1}).filter(function(i){return i>=0})};
+    var kel=idx('tbul','tret'), anak=idx('tdb','tsheet');
+    IZINTAB={kel:kel.length?kel:[0,1],anak:anak.length?anak:[0,1]}; k=IZINTAB.kel[0]; b=IZINTAB.anak[0];
+    document.body.classList.toggle('satutab',IZINTAB.anak.length<2);
     document.body.classList.toggle('noexport',hak.noExport);
     document.body.classList.add('open');
     if(r.admin){admin={nama:nama,password:pw};$('kubuka').hidden=false}
@@ -604,55 +637,86 @@ $('gateForm').addEventListener('submit',async function(e){
 });
 /* ----- halaman admin ----- */
 function kuPesan(t,ok){$('kumsg').textContent=t;$('kumsg').className=ok?'ok':''}
-function kuPilihan(){var d=Array.from(document.querySelectorAll('#ku input[name=kudiv]:checked'),function(c){return c.value});return d.join(',')+(d.length&&!$('kuexp').checked?'|noexp':'')}
+/* kotak centang Cabang / Tab / Export, dipakai untuk user baru dan Atur akses */
+function kuCentang(wadah,hak){
+  var baris=function(judul,daftar){return '<div class="kubaris"><b>'+judul+'</b><div>'+daftar.map(function(x){return '<label><input type="checkbox" data-g="'+x[2]+'" value="'+x[0]+'"'+(x[3]?' checked':'')+'>'+x[1]+'</label>'}).join('')+'</div></div>'};
+  wadah.innerHTML=baris('Cabang:',Object.keys(KU_DIV).map(function(x){var n=CAB[KU_DIV[x]].nama;return [x,n==='Adam Malik'?'GR Adam Malik':n,'div',hak.kode.indexOf(x)>=0]}))
+    +baris('Tab:',Object.keys(KU_TAB).map(function(x){return [x,KU_TAB[x],'tab',hak.tab.indexOf(x)>=0]}))
+    +baris('Export:',[['exp','Boleh export (PDF / Excel)','exp',!hak.noExport]]);
+}
+function kuPilihan(wadah){
+  var ambil=function(g){return Array.from(wadah.querySelectorAll('input[data-g="'+g+'"]:checked'),function(c){return c.value})};
+  var div=ambil('div'), tab=ambil('tab'), ada=function(x){return tab.indexOf(x)>=0};
+  if(!div.length) throw new Error('Pilih minimal satu cabang.');
+  if(!(ada('tbul')||ada('tret'))||!(ada('tdb')||ada('tsheet'))) throw new Error('Pilih minimal Bulanan atau Retur, dan Database atau Sheet1.');
+  return div.concat(tab).join(',')+(ambil('exp').length?'':'|noexp');
+}
+var semuaHak=function(){return uraikan(Object.keys(KU_DIV).join(','))};
+function ringkasAkses(s){
+  var h=uraikan(s), semua=h.kode.length===4&&h.tab.length===4&&!h.noExport;
+  if(semua) return 'Semua';
+  return [h.kode.length===4?'Semua cabang':namaBengkel(h.kode)||'-', h.tab.length===4?'Semua tab':h.tab.map(function(x){return KU_TAB[x]}).join(', ')].join(' \u00b7 ')+(h.noExport?' \u00b7 Tanpa export':'');
+}
 function kuKirim(q){q.nama=admin.nama;q.password=admin.password;return panggil(q)}
 async function kuMuat(){
   var r=await kuKirim({aksi:'daftar'}); kuData=r.users;
+  $('kujml').textContent='User terdaftar ('+kuData.length+')';
   var tb=$('kubody'); tb.textContent='';
-  kuData.forEach(function(x){
-    var h=uraikan(x.akses), tr=tb.insertRow();
-    [x.user,x.status,namaBengkel(h.kode)||'-',h.noExport?'Tidak':'Ya',x.terakhir||'-'].forEach(function(v){tr.insertCell().textContent=v});
+  kuData.forEach(function(x,i){
+    var tr=tb.insertRow();
+    var isi=function(v){var c=tr.insertCell();c.textContent=v;return c};
+    var tgl=function(v){return v?String(v).replace(/\//g,'-'):'-'};
+    isi(i+1); isi(x.user);
+    var st=tr.insertCell(); st.innerHTML='<span class="lencana'+(x.status==='Aktif'?'':' mati')+'"></span>'; st.firstChild.textContent=x.status;
+    isi(tgl(x.dibuat)); isi(tgl(x.terakhir)); isi(ringkasAkses(x.akses)).className='akses';
     var td=tr.insertCell();
-    [['pilih','Pilih'],['status',x.status==='Aktif'?'Nonaktifkan':'Aktifkan'],['hapus','Hapus']].forEach(function(z){
-      var el=document.createElement('button');el.type='button';el.textContent=z[1];el.dataset.a=z[0];el.dataset.u=x.user;td.appendChild(el);
+    [['akses','Atur akses'],['status',x.status==='Aktif'?'Nonaktifkan':'Aktifkan'],['reset','Reset password'],['hapus','Hapus']].forEach(function(z){
+      var el=document.createElement('button');el.type='button';el.textContent=z[1];el.dataset.a=z[0];el.dataset.u=x.user;if(z[0]==='hapus')el.className='bahaya';
+      td.appendChild(el); td.appendChild(document.createTextNode(' '));
     });
   });
-  if(r.versi!==2) throw new Error('Skrip Kelola User versi lama: akses bengkel belum tersimpan. Perbarui skrip.');
+  if(!kuData.length){var c=tb.insertRow().insertCell();c.colSpan=7;c.textContent='Belum ada user.'}
+  if(r.versi!==2) throw new Error('Skrip Kelola User versi lama: akses belum tersimpan. Perbarui skrip.');
 }
 async function kuKerja(fn,sukses){
-  var btn=document.querySelectorAll('#ku button');btn.forEach(function(x){x.disabled=true});kuPesan('Memproses…',true);
+  var btn=document.querySelectorAll('#ku button');btn.forEach(function(x){x.disabled=true});kuPesan('Memproses\u2026',true);
   try{await fn();await kuMuat();kuPesan(sukses,true)}catch(e){kuPesan(e.message)}
   document.querySelectorAll('#ku button').forEach(function(x){x.disabled=false});
 }
-var pilihUser=function(){var u=$('kunama').value.trim(); if(!u) throw new Error('Pilih user di tabel dulu.'); return u};
-var cekPw=function(){var v=$('kupw').value; if(v.length<6) throw new Error('Password user minimal 6 karakter.'); return v};
-$('kubuka').onclick=function(){$('ku').hidden=false;kuKerja(async function(){},'')};
+var cekPw=function(v){if(v.length<6) throw new Error('Password user minimal 6 karakter.'); return v};
+$('kubuka').onclick=function(){$('ku').hidden=false;kuCentang($('kubaru'),semuaHak());kuKerja(async function(){},'')};
+$('kumuat').onclick=function(){kuKerja(async function(){},'Daftar dimuat ulang.')};
 $('kutambah').onclick=function(){kuKerja(async function(){
   var nama=$('kunama').value.trim().replace(/\s+/g,' '), err=cekNama(nama); if(err) throw new Error(err);
-  if(!kuPilihan()) throw new Error('Pilih minimal satu bengkel.');
-  await kuKirim({aksi:'tambah',user:nama,baru:cekPw(),akses:kuPilihan()}); $('kupw').value='';
+  await kuKirim({aksi:'tambah',user:nama,baru:cekPw($('kupw').value),akses:kuPilihan($('kubaru'))}); $('kunama').value=$('kupw').value=''; kuCentang($('kubaru'),semuaHak());
 },'User ditambahkan.')};
-$('kuakses').onclick=function(){kuKerja(async function(){
-  await kuKirim({aksi:'akses',user:pilihUser(),akses:kuPilihan()});
-},'Akses disimpan.')};
-$('kureset').onclick=function(){kuKerja(async function(){
-  await kuKirim({aksi:'reset',user:pilihUser(),baru:cekPw()}); $('kupw').value='';
-},'Password diganti.')};
+/* baris tambahan di bawah user: Atur akses atau Reset password */
+function kuUbah(tr,x,aksi){
+  var lama=$('kubody').querySelector('.kuubah'); if(lama) lama.remove();
+  var baru=$('kubody').insertRow(tr.sectionRowIndex+1); baru.className='kuubah';
+  var c=baru.insertCell(); c.colSpan=7;
+  var isi=document.createElement('div'); c.appendChild(isi);
+  if(aksi==='akses') kuCentang(isi,uraikan(x.akses));
+  else isi.innerHTML='<div class="kuisi"><input type="text" placeholder="Password baru (min. 6 karakter)" autocomplete="off" spellcheck="false" autocapitalize="off"></div>';
+  var simpan=document.createElement('button'), batal=document.createElement('button');
+  simpan.type=batal.type='button'; simpan.className='utama'; simpan.textContent=aksi==='akses'?'Simpan akses':'Simpan password'; batal.textContent='Batal';
+  simpan.onclick=function(){kuKerja(async function(){
+    if(aksi==='akses') await kuKirim({aksi:'akses',user:x.user,akses:kuPilihan(isi)});
+    else await kuKirim({aksi:'reset',user:x.user,baru:cekPw(isi.querySelector('input').value)});
+  },aksi==='akses'?'Akses disimpan.':'Password diganti.')};
+  batal.onclick=function(){baru.remove()};
+  c.appendChild(simpan); c.appendChild(document.createTextNode(' ')); c.appendChild(batal);
+}
 $('kubody').onclick=function(e){
-  var z=e.target.closest('button'); if(!z) return;
+  var z=e.target.closest('button[data-a]'); if(!z) return;
   var x=kuData.filter(function(r){return r.user===z.dataset.u})[0], aksi=z.dataset.a;
-  if(aksi==='pilih'){
-    var h=uraikan(x.akses);
-    $('kunama').value=x.user; document.querySelectorAll('#ku input[name=kudiv]').forEach(function(c){c.checked=h.kode.indexOf(c.value)>=0});
-    $('kuexp').checked=!h.noExport; kuPesan('Dipilih: '+x.user,true); return;
-  }
+  if(aksi==='akses'||aksi==='reset') return kuUbah(z.closest('tr'),x,aksi);
   if(aksi==='hapus'&&!confirm('Hapus user '+x.user+'?')) return;
   kuKerja(async function(){
     await kuKirim(aksi==='status'?{aksi:'status',user:x.user,status:x.status==='Aktif'?'Nonaktif':'Aktif'}:{aksi:'hapus',user:x.user});
   },'Selesai.');
 };
 $('kukeluar').onclick=function(){$('ku').hidden=true;$('kupw').value='';kuPesan('',true)};
-$('ku').addEventListener('click',function(e){if(e.target===this) $('kukeluar').click()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ku').hidden) $('kukeluar').click()});
 $('geye').addEventListener('click',function(){
   var on=$('gpw').type==='password'; $('gpw').type=on?'text':'password';
