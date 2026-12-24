@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Laporan Tanda Terima</title>
+<title>Tanda Terima</title>
 <style>
 :root{--bg:#FFFFFF;--ink:#111827;--muted:#6B7280;--rule:#E5E7EB;--soft:#F5F5F6;--bad:#B3261E;color-scheme:light}
 *{box-sizing:border-box}
@@ -57,12 +57,19 @@ body.open .gate{display:none}
 .mtab{border:1px solid var(--rule);border-bottom:0;border-radius:10px 10px 0 0;border-top:3px solid transparent;padding:12px 28px}
 .mtab[aria-selected="true"]{border-top-color:#1d4ed8;border-bottom-color:transparent}
 .mtab[hidden]{display:none}
+:root{color-scheme:only light}
+html,body,.gate{background:#fff}
+.gate .field,.gate .pw{margin-bottom:10px}
+.gate form{width:min(320px,100%)}
+.gate h1{font-size:22px;margin-bottom:16px}
+.gate input{height:42px;font-size:16px;border-radius:10px;padding:0 44px 0 14px}
+#gateForm #gbtn{height:42px;line-height:42px;min-height:0;padding-top:0;padding-bottom:0;font-size:15px;border-radius:10px}
 </style>
 </head>
 <body>
 <div class="gate" id="gate">
   <form id="gateForm" autocomplete="off">
-    <h1>Laporan Tanda Terima</h1>
+    <h1>Tanda Terima</h1>
     <div class="field">
       <input id="gname" type="text" placeholder="Nama" aria-label="Nama" autocomplete="name" required>
     </div>
@@ -97,7 +104,7 @@ body.open .gate{display:none}
 </div>
 
 <script type="text/plain" id="src-stnk"><!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tanda Terima STNK</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#ffffff"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tanda Terima STNK</title>
 <style>*{box-sizing:border-box}
 body{margin:0;font-family:"Inter","Segoe UI",Arial,sans-serif;font-size:13px;color:#181b20;background:#fff;padding:0 32px 24px}
 .gate{display:none}body.locked>*:not(.gate){display:none!important}
@@ -374,9 +381,11 @@ var GAYA='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xml
 '<fonts count="5"><font><sz val="10"/><name val="Arial"/><family val="2"/></font><font><sz val="14"/><name val="Times New Roman"/><family val="1"/></font><font><b/><sz val="12"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="10"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="11"/><name val="Times New Roman"/><family val="1"/></font></fonts>'+
 '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'+
 '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders>'+
-'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">'+
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14">'+
 [[0,0,0],[0,1,0],[0,2,0,1],[0,3,1,1],[0,4,1,1],[0,0,1],[1,0,1],[164,0,1],[14,0,1],[165,0,1]].map(function(x){return '<xf numFmtId="'+x[0]+'" fontId="'+x[1]+'" fillId="0" borderId="'+x[2]+'" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">'+(x[3]?'<alignment horizontal="center" vertical="center"/>':'<alignment vertical="top"/>')+'</xf>'}).join('')+
 ['right','left'].map(function(a){return '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="'+a+'" vertical="top"/></xf>'}).join('')+
+'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'+
+'<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'+
 '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 var TGL14=['stnktglmohonstnk','stnktgltrmasli','stnktgltrm_skkp','stnktgltrmplatnokendara','stnkserahtanggal'];
 function selTeks(ref,v,s){return '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'}
@@ -462,7 +471,7 @@ function buatBuku(daftar){
   tambah('xl/workbook.xml',X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'+R+'"><sheets>'+daftar.map(function(l,i){return '<sheet name="'+xe(l.nama)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>');
   tambah('xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+daftar.map(function(_,i){return '<Relationship Id="rId'+(i+1)+'" Type="'+R+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(daftar.length+1)+'" Type="'+R+'/styles" Target="styles.xml"/></Relationships>');
   tambah('xl/styles.xml',GAYA);
-  daftar.forEach(function(l,i){tambah('xl/worksheets/sheet'+(i+1)+'.xml',lembarXml(l))});
+  daftar.forEach(function(l,i){tambah('xl/worksheets/sheet'+(i+1)+'.xml',l.xml||lembarXml(l))});
   return zip(f);
 }
 /* satu lembar (tab) untuk cabang tertentu */
@@ -503,6 +512,64 @@ function sudahSerah(L){
     .map(function(r){return [kunci(r),r]}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0}).map(function(x){return x[1]});
   return baru;
 }
+/* Sheet "Rekap No Cetak": per bulan cetak, nomor yang lompat. BPKB mulai kolom A, STNK mulai kolom J.
+   Lompat = nomor 1 s/d No Akhir yang tidak ada di daftar yang sudah serah. */
+function deretNo(a){
+  var h=[]; for(var i=0;i<a.length;){var j=i; while(j+1<a.length&&a[j+1]===a[j]+1) j++; h.push(j>i?a[i]+'-'+a[j]:String(a[i])); i=j+1}
+  return h.join(', ')||'-';
+}
+function hitungNoCetak(semua,hasil,J,cab){
+  var kata=cab.split(' ')[0], kunciKol=J==='BPKB'?'bpkb_nocetak':'stnk_nocetak';
+  var pola=new RegExp('^\\s*(\\d+)\\/'+J+'\\/PP\\/(\\d\\d)(\\d\\d)\\(\\s*'+kata,'i');
+  var bulan={}, ambil=function(L,fn){var c=kolom(L.kol,kunciKol); if(c<0) return; L.rows.forEach(function(r){var m=String((r.asli||r)[c]).match(pola); if(!m) return; var k=m[3]+m[2]; fn(bulan[k]=bulan[k]||{k:k,label:m[2]+'/20'+m[3],kode:m[2]+m[3],ada:{},serah:{},baris:0},+m[1])})};
+  semua.forEach(function(L){ambil(L,function(b,n){b.ada[n]=1})});
+  var S_=hasil.filter(function(L){return L.jenis===J})[0];
+  if(S_) ambil(S_,function(b,n){b.serah[n]=1; b.baris++});
+  var kolNo=S_?kolom(S_.kol,kunciKol):-1;
+  return {sheet:S_,kol:kolNo,kata:kata,bulan:Object.keys(bulan).sort().map(function(k){
+    var b=bulan[k], maks=Math.max.apply(null,Object.keys(b.ada).map(Number)), belum=[], tidak=[];
+    for(var n=1;n<=maks;n++){ if(b.serah[n]) continue; (b.ada[n]?belum:tidak).push(n) }
+    b.maks=maks; b.belum=belum; b.tidak=tidak; b.dobel=b.baris-Object.keys(b.serah).length; return b;
+  })};
+}
+function rekapXml(semua,hasil,cab,alamat){
+  var blok=[hitungNoCetak(semua,hasil,'BPKB',cab),hitungNoCetak(semua,hasil,'STNK',cab)], mulai=[0,9];
+  var lebar=[6,13,11,13,9,60,3,3,3,6,13,11,13,9,60], rows=[], sel={}, tinggi={};
+  var taruh=function(n,x){sel[n]=(sel[n]||'')+x};
+  taruh(1,selTeks('A1','PT. PERINTIS PERKASA, MEDAN ',13)); taruh(2,selTeks('A2','Rekap No Cetak BPKB dan STNK - '+cab+(alamat?' ('+alamat+')':''),13));
+  var judul=['No','Bulan Cetak','No Akhir','Sudah Serah','Lompat','No yang Lompat'];
+  blok.forEach(function(B,i){
+    var J=i?'STNK':'BPKB';
+    taruh(4,selTeks(colL(mulai[i])+'4',i?'STNK_No Cetak':'BPKB_NoCetak',13));
+  });
+  blok.forEach(function(B,i){ judul.forEach(function(t,c){taruh(5,selTeks(colL(mulai[i]+c)+'5',t,3))}) });
+  var banyak=Math.max(blok[0].bulan.length,blok[1].bulan.length);
+  for(var r=0;r<banyak;r++){
+    var n=6+r, baris=1;
+    blok.forEach(function(B,i){
+      var b=B.bulan[r]; if(!b) return;
+      var J=i?'STNK':'BPKB', k=function(c){return colL(mulai[i]+c)+n};
+      var angka=function(c,v){return '<c r="'+k(c)+'" s="6"><v>'+v+'</v></c>'};
+      var rumus=function(c,f,v){return '<c r="'+k(c)+'" s="6"><f>'+xe(f)+'</f><v>'+v+'</v></c>'};
+      var x=angka(0,r+1)+selTeks(k(1),b.label,5)+angka(2,b.maks);
+      if(B.sheet&&B.sheet.rows.length){
+        var area="'"+B.sheet.nama.replace(/'/g,"''")+"'!$"+colL(B.kol)+'$9:$'+colL(B.kol)+'$'+(B.sheet.rows.length+8);
+        x+=rumus(3,'COUNTIF('+area+',"*/'+J+'/PP/'+b.kode+'('+B.kata+'*")',b.baris);
+      } else x+=angka(3,0);
+      x+=rumus(4,k(2)+'-'+k(3)+(b.dobel?'+'+b.dobel:''),b.belum.length+b.tidak.length);
+      var t1=deretNo(b.belum.concat(b.tidak).sort(function(a,b){return a-b}));
+      x+=selTeks(k(5),t1,12);
+      baris=Math.max(baris,Math.ceil(t1.length/65));
+      taruh(n,x);
+    });
+    tinggi[n]=13.5*baris;
+  }
+  Object.keys(sel).map(Number).sort(function(a,b){return a-b}).forEach(function(n){rows.push('<row r="'+n+'"'+(tinggi[n]?' ht="'+tinggi[n]+'" customHeight="1"':'')+'>'+sel[n]+'</row>')});
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+
+    '<sheetFormatPr defaultRowHeight="13.5"/><cols>'+lebar.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols>'+
+    '<sheetData>'+rows.join('')+'</sheetData><pageMargins left="0.2" right="0.2" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="8" orientation="landscape" fitToHeight="0"/></worksheet>';
+}
 function kumpul(semua){
   if(!semua){var l=window.__lembar(S.view,S.cab,true); return l?[l]:[]}
   return window.parent.__semuaLembar?window.parent.__semuaLembar(S.cab):[];
@@ -513,7 +580,10 @@ function ekspor(jenis,semua){
   if(!daftar.length||(semua&&daftar.some(function(l){return !l}))){alert('Data belum selesai dimuat, coba lagi sebentar.');return}
   var nama=(semua?'Tanda Terima ':daftar[0].nama+' ')+S.cab;
   if(jenis==='xls'&&semua) nama='PP Opname Tanda Terima BPKB dan STNK '+S.cab+periode(daftar);
-  if(jenis==='xls'){saveBlob(buatBuku(daftar.map(sudahSerah)),nama+'.xlsx');return}
+  if(jenis==='xls'){
+    var isi=daftar.map(sudahSerah);
+    if(semua) isi.push({nama:'Rekap No Cetak',xml:rekapXml(daftar,isi,S.cab,daftar[0].alamat)});
+    saveBlob(buatBuku(isi),nama+'.xlsx');return}
   daftar.forEach(function(l){l.judul='Daftar Serah Terima Surat2 Kendaraan — '+l.nama+' '+S.cab+' — '+l.per+' — '+angka(l.rows.length)+' unit'});
   var tbl=$('pdf'); tbl.disabled=true;
   setTimeout(function(){buatPdf(daftar).then(function(b){saveBlob(b,nama+'.pdf')},function(e){alert('Gagal membuat PDF: '+e.message)}).then(function(){tbl.disabled=false})},50);
@@ -788,7 +858,7 @@ $('gpw').focus();
 </html>
 </script>
 <script type="text/plain" id="src-bpkb"><!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tanda Terima BPKB</title>
+<html lang="id"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#ffffff"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tanda Terima BPKB</title>
 <style>*{box-sizing:border-box}
 body{margin:0;font-family:"Inter","Segoe UI",Arial,sans-serif;font-size:13px;color:#181b20;background:#fff;padding:0 32px 24px}
 .gate{display:none}body.locked>*:not(.gate){display:none!important}
@@ -1065,9 +1135,11 @@ var GAYA='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xml
 '<fonts count="5"><font><sz val="10"/><name val="Arial"/><family val="2"/></font><font><sz val="14"/><name val="Times New Roman"/><family val="1"/></font><font><b/><sz val="12"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="10"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="11"/><name val="Times New Roman"/><family val="1"/></font></fonts>'+
 '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'+
 '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders>'+
-'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">'+
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14">'+
 [[0,0,0],[0,1,0],[0,2,0,1],[0,3,1,1],[0,4,1,1],[0,0,1],[1,0,1],[164,0,1],[14,0,1],[165,0,1]].map(function(x){return '<xf numFmtId="'+x[0]+'" fontId="'+x[1]+'" fillId="0" borderId="'+x[2]+'" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">'+(x[3]?'<alignment horizontal="center" vertical="center"/>':'<alignment vertical="top"/>')+'</xf>'}).join('')+
 ['right','left'].map(function(a){return '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="'+a+'" vertical="top"/></xf>'}).join('')+
+'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'+
+'<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>'+
 '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 var TGL14=['stnktglmohonstnk','stnktgltrmasli','stnktgltrm_skkp','stnktgltrmplatnokendara','stnkserahtanggal'];
 function selTeks(ref,v,s){return '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'}
@@ -1153,7 +1225,7 @@ function buatBuku(daftar){
   tambah('xl/workbook.xml',X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'+R+'"><sheets>'+daftar.map(function(l,i){return '<sheet name="'+xe(l.nama)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join('')+'</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>');
   tambah('xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+daftar.map(function(_,i){return '<Relationship Id="rId'+(i+1)+'" Type="'+R+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join('')+'<Relationship Id="rId'+(daftar.length+1)+'" Type="'+R+'/styles" Target="styles.xml"/></Relationships>');
   tambah('xl/styles.xml',GAYA);
-  daftar.forEach(function(l,i){tambah('xl/worksheets/sheet'+(i+1)+'.xml',lembarXml(l))});
+  daftar.forEach(function(l,i){tambah('xl/worksheets/sheet'+(i+1)+'.xml',l.xml||lembarXml(l))});
   return zip(f);
 }
 /* satu lembar (tab) untuk cabang tertentu */
@@ -1194,6 +1266,64 @@ function sudahSerah(L){
     .map(function(r){return [kunci(r),r]}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0}).map(function(x){return x[1]});
   return baru;
 }
+/* Sheet "Rekap No Cetak": per bulan cetak, nomor yang lompat. BPKB mulai kolom A, STNK mulai kolom J.
+   Lompat = nomor 1 s/d No Akhir yang tidak ada di daftar yang sudah serah. */
+function deretNo(a){
+  var h=[]; for(var i=0;i<a.length;){var j=i; while(j+1<a.length&&a[j+1]===a[j]+1) j++; h.push(j>i?a[i]+'-'+a[j]:String(a[i])); i=j+1}
+  return h.join(', ')||'-';
+}
+function hitungNoCetak(semua,hasil,J,cab){
+  var kata=cab.split(' ')[0], kunciKol=J==='BPKB'?'bpkb_nocetak':'stnk_nocetak';
+  var pola=new RegExp('^\\s*(\\d+)\\/'+J+'\\/PP\\/(\\d\\d)(\\d\\d)\\(\\s*'+kata,'i');
+  var bulan={}, ambil=function(L,fn){var c=kolom(L.kol,kunciKol); if(c<0) return; L.rows.forEach(function(r){var m=String((r.asli||r)[c]).match(pola); if(!m) return; var k=m[3]+m[2]; fn(bulan[k]=bulan[k]||{k:k,label:m[2]+'/20'+m[3],kode:m[2]+m[3],ada:{},serah:{},baris:0},+m[1])})};
+  semua.forEach(function(L){ambil(L,function(b,n){b.ada[n]=1})});
+  var S_=hasil.filter(function(L){return L.jenis===J})[0];
+  if(S_) ambil(S_,function(b,n){b.serah[n]=1; b.baris++});
+  var kolNo=S_?kolom(S_.kol,kunciKol):-1;
+  return {sheet:S_,kol:kolNo,kata:kata,bulan:Object.keys(bulan).sort().map(function(k){
+    var b=bulan[k], maks=Math.max.apply(null,Object.keys(b.ada).map(Number)), belum=[], tidak=[];
+    for(var n=1;n<=maks;n++){ if(b.serah[n]) continue; (b.ada[n]?belum:tidak).push(n) }
+    b.maks=maks; b.belum=belum; b.tidak=tidak; b.dobel=b.baris-Object.keys(b.serah).length; return b;
+  })};
+}
+function rekapXml(semua,hasil,cab,alamat){
+  var blok=[hitungNoCetak(semua,hasil,'BPKB',cab),hitungNoCetak(semua,hasil,'STNK',cab)], mulai=[0,9];
+  var lebar=[6,13,11,13,9,60,3,3,3,6,13,11,13,9,60], rows=[], sel={}, tinggi={};
+  var taruh=function(n,x){sel[n]=(sel[n]||'')+x};
+  taruh(1,selTeks('A1','PT. PERINTIS PERKASA, MEDAN ',13)); taruh(2,selTeks('A2','Rekap No Cetak BPKB dan STNK - '+cab+(alamat?' ('+alamat+')':''),13));
+  var judul=['No','Bulan Cetak','No Akhir','Sudah Serah','Lompat','No yang Lompat'];
+  blok.forEach(function(B,i){
+    var J=i?'STNK':'BPKB';
+    taruh(4,selTeks(colL(mulai[i])+'4',i?'STNK_No Cetak':'BPKB_NoCetak',13));
+  });
+  blok.forEach(function(B,i){ judul.forEach(function(t,c){taruh(5,selTeks(colL(mulai[i]+c)+'5',t,3))}) });
+  var banyak=Math.max(blok[0].bulan.length,blok[1].bulan.length);
+  for(var r=0;r<banyak;r++){
+    var n=6+r, baris=1;
+    blok.forEach(function(B,i){
+      var b=B.bulan[r]; if(!b) return;
+      var J=i?'STNK':'BPKB', k=function(c){return colL(mulai[i]+c)+n};
+      var angka=function(c,v){return '<c r="'+k(c)+'" s="6"><v>'+v+'</v></c>'};
+      var rumus=function(c,f,v){return '<c r="'+k(c)+'" s="6"><f>'+xe(f)+'</f><v>'+v+'</v></c>'};
+      var x=angka(0,r+1)+selTeks(k(1),b.label,5)+angka(2,b.maks);
+      if(B.sheet&&B.sheet.rows.length){
+        var area="'"+B.sheet.nama.replace(/'/g,"''")+"'!$"+colL(B.kol)+'$9:$'+colL(B.kol)+'$'+(B.sheet.rows.length+8);
+        x+=rumus(3,'COUNTIF('+area+',"*/'+J+'/PP/'+b.kode+'('+B.kata+'*")',b.baris);
+      } else x+=angka(3,0);
+      x+=rumus(4,k(2)+'-'+k(3)+(b.dobel?'+'+b.dobel:''),b.belum.length+b.tidak.length);
+      var t1=deretNo(b.belum.concat(b.tidak).sort(function(a,b){return a-b}));
+      x+=selTeks(k(5),t1,12);
+      baris=Math.max(baris,Math.ceil(t1.length/65));
+      taruh(n,x);
+    });
+    tinggi[n]=13.5*baris;
+  }
+  Object.keys(sel).map(Number).sort(function(a,b){return a-b}).forEach(function(n){rows.push('<row r="'+n+'"'+(tinggi[n]?' ht="'+tinggi[n]+'" customHeight="1"':'')+'>'+sel[n]+'</row>')});
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+
+    '<sheetFormatPr defaultRowHeight="13.5"/><cols>'+lebar.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols>'+
+    '<sheetData>'+rows.join('')+'</sheetData><pageMargins left="0.2" right="0.2" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="8" orientation="landscape" fitToHeight="0"/></worksheet>';
+}
 function kumpul(semua){
   if(!semua){var l=window.__lembar(S.view,S.cab,true); return l?[l]:[]}
   return window.parent.__semuaLembar?window.parent.__semuaLembar(S.cab):[];
@@ -1204,7 +1334,10 @@ function ekspor(jenis,semua){
   if(!daftar.length||(semua&&daftar.some(function(l){return !l}))){alert('Data belum selesai dimuat, coba lagi sebentar.');return}
   var nama=(semua?'Tanda Terima ':daftar[0].nama+' ')+S.cab;
   if(jenis==='xls'&&semua) nama='PP Opname Tanda Terima BPKB dan STNK '+S.cab+periode(daftar);
-  if(jenis==='xls'){saveBlob(buatBuku(daftar.map(sudahSerah)),nama+'.xlsx');return}
+  if(jenis==='xls'){
+    var isi=daftar.map(sudahSerah);
+    if(semua) isi.push({nama:'Rekap No Cetak',xml:rekapXml(daftar,isi,S.cab,daftar[0].alamat)});
+    saveBlob(buatBuku(isi),nama+'.xlsx');return}
   daftar.forEach(function(l){l.judul='Daftar Serah Terima Surat2 Kendaraan — '+l.nama+' '+S.cab+' — '+l.per+' — '+angka(l.rows.length)+' unit'});
   var tbl=$('pdf'); tbl.disabled=true;
   setTimeout(function(){buatPdf(daftar).then(function(b){saveBlob(b,nama+'.pdf')},function(e){alert('Gagal membuat PDF: '+e.message)}).then(function(){tbl.disabled=false})},50);
