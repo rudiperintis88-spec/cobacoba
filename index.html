@@ -79,7 +79,79 @@ body{margin:0;padding:8px 24px 24px;font-family:'Segoe UI',system-ui,Arial,sans-
 #popisi table{width:100%}
 #popisi th{position:sticky;top:0;background:#f7f8fa}
 @media print{.kepalahal,.kartu,#status,#popup{display:none!important}}
+/* ---- login, izin perangkat, kelola user (mengikuti Tanda Terima) ---- */
+:root{--bg:#FFFFFF;--ink:#111827;--muted:#6B7280;--rule:#E5E7EB;--soft:#F5F5F6;--bad:#B3261E;color-scheme:light}
+.gate{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:100;padding:24px}
+.gate form{width:min(400px,100%)}
+.gate h1{margin:0 0 24px;text-align:center;font-size:clamp(24px,6vw,30px);line-height:1.15;font-weight:700;letter-spacing:-.015em}
+.field{margin-bottom:16px}
+.pw{position:relative}
+.gate input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:14px;padding:0 50px 0 18px;height:52px}
+.gate input::placeholder{color:var(--muted)}
+.gate input:focus{outline:none;border-color:#6D28D9;background:#fff;box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+.eye{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;color:var(--muted);border-radius:10px}
+.eye:hover{color:var(--ink)}
+.eye svg{width:22px;height:22px}
+.eye .e-off{display:none}
+.eye[aria-pressed="true"] .e-on{display:none}
+.eye[aria-pressed="true"] .e-off{display:block}
+.gerr{min-height:22px;margin:10px 4px 12px;color:var(--bad);font-size:14px;text-align:center}
+.gbtn{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;height:52px;line-height:52px;text-align:center;background:#2563EB;color:#fff;font-weight:600;font-size:16px;border-radius:14px}
+.gbtn:hover{background:#1D4ED8}
+.gbtn:disabled{opacity:.6;cursor:progress}
+.gbtn:focus-visible,.eye:focus-visible{outline:2px solid #6D28D9;outline-offset:2px}
+#kubuka{position:fixed;top:10px;right:14px;z-index:40;font:600 12px "Inter","Segoe UI",Arial,sans-serif;padding:6px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;cursor:pointer}
+#kubuka[hidden]{display:none}
+#ku{position:fixed;inset:0;z-index:50;background:rgba(17,24,39,.45);display:grid;place-items:center;padding:16px;font-size:14px}
+#ku[hidden],#kumaster[hidden]{display:none!important}
+#ku .kukotak{width:min(960px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#ku h2{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;font-size:19px}
+#ku input[type=text],#ku input[type=password]{font:inherit;padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;margin:0 6px 8px 0;min-width:220px}
+#ku label{margin-right:14px;white-space:nowrap}
+#ku button{font:inherit;font-weight:600;padding:7px 12px;border:1px solid #D1D5DB;border-radius:8px;background:#fff;cursor:pointer;margin:0 4px 4px 0}
+#ku button:disabled{opacity:.5;cursor:progress}
+#ku table{border-collapse:collapse;margin-top:12px}
+#ku th,#ku td{border:1px solid #E5E7EB;padding:6px 10px;text-align:left;white-space:nowrap}
+#ku table{width:100%;font-size:13px}#ku th,#ku td{white-space:normal;padding:6px 8px}#ku td:last-child{white-space:nowrap}#ku td button{padding:5px 9px}
+#kumsg{color:#B3261E;min-height:20px}#kumsg.ok{color:#6B7280}
+:root{color-scheme:only light}
+.gate .field,.gate .pw{margin-bottom:10px}
+.gate form{width:min(320px,100%)}
+.gate h1{font-size:22px;margin-bottom:16px}
+.gate input{height:42px;font-size:16px;border-radius:10px;padding:0 44px 0 14px}
+#gateForm #gbtn{height:42px;line-height:42px;min-height:0;padding-top:0;padding-bottom:0;font-size:15px;border-radius:10px}
+.gate{font-family:"Inter","Segoe UI","Helvetica Neue",Arial,sans-serif}
+.gate,.gate *,#ku,#ku *{box-sizing:border-box}
+body.open .gate{display:none}
+body:not(.open)>*:not(#gate){display:none!important}
+body.noexport #ekspor,body.noexport #ekspdf,body.noexport #popxl,body.noexport #poppdf{display:none}
 </style><style id="halaman">@page{size:letter landscape;margin:0}</style></head><body>
+<div class="gate" id="gate">
+  <form id="gateForm" autocomplete="off">
+    <h1>Retur Penjualan</h1>
+    <div class="field">
+      <input id="gname" type="text" placeholder="Nama" aria-label="Nama" autocomplete="name" required>
+    </div>
+    <div class="pw">
+      <input id="gpw" type="password" placeholder="Masukkan password" aria-label="Password" autocomplete="current-password" required>
+      <button type="button" class="eye" id="geye" aria-label="Tampilkan password" aria-pressed="false">
+        <svg class="e-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="e-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5"/><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2"/><path d="M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>
+      </button>
+    </div>
+    <button class="gbtn" id="gbtn" type="submit">Masuk</button>
+    <p class="gerr" id="gerr" role="alert"></p>
+  </form>
+</div>
+<button type="button" id="kubuka" hidden>Kelola User</button>
+<div id="ku" hidden><div class="kukotak" role="dialog" aria-modal="true" aria-label="Kelola User">
+  <h2>Kelola User <button type="button" id="kukeluar">Tutup</button></h2>
+  <div><input type="text" id="kunama" placeholder="Nama lengkap user" autocomplete="off"><input type="text" id="kupw" placeholder="Password user (baru / reset)" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+  <p><label><input type="checkbox" name="kudiv" value="am"> Adam Malik</label><label><input type="checkbox" name="kudiv" value="fl"> GR Flamboyan</label><label><input type="checkbox" name="kudiv" value="br"> Body Repair</label><label><input type="checkbox" name="kudiv" value="ox"> Otoxpert</label><label><input type="checkbox" id="kuexp" checked> Boleh export</label></p>
+  <button type="button" id="kutambah">Tambah user</button><button type="button" id="kuakses">Simpan akses</button><button type="button" id="kureset">Reset password</button>
+  <p id="kumsg" role="status"></p>
+  <div style="overflow:auto"><table><thead><tr><th>Username</th><th>Status</th><th>Bengkel</th><th>Export</th><th>Login terakhir</th><th>Aksi</th></tr></thead><tbody id="kubody"></tbody></table></div>
+</div></div>
 <div class="tabs" id="induk"></div><div class="tabs" id="kel"></div>
 <div class="kepalahal"><div><h1 id="jdl"></h1><div class="abu" id="sub"></div></div>
 <div class="kanan"><div class="live"><span id="sinkron"></span><button id="segar"><i class="ikon">&#8635;</i>Refresh</button></div><div class="abu" id="sumber"></div></div></div>
@@ -98,6 +170,7 @@ const H=['No','Tanggal','No.Retur','Faktur No.','Invoice No.','Kode Barang','Nam
 const N=[0,7,8,9,10,11], SUM=[7,8,9,10,11];
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let IZIN=[0,1,2,3]; /* bengkel yang boleh dibuka user */
 let data=SIMPAN, a=0, b=0, k=0; /* k: 0 = Bulanan, 1 = Retur */
 const kelompok=T=>T.filter(t=>!!t.xl===(k===1));
 
@@ -194,7 +267,7 @@ function tombol(id,names,cur,pick){const e=document.getElementById(id);e.innerHT
 function draw(){
  const semua=tabCabang(a);
  const T=tampil(semua); if(b>=T.length)b=0; const t=T[b];
- tombol('induk',CAB.map(c=>c.nama),a,i=>{a=i;b=0;draw()});
+ tombol('induk',IZIN.map(i=>CAB[i].nama),IZIN.indexOf(a),i=>{a=IZIN[i];b=0;draw()});
  tombol('kel',['Bulanan','Retur'],k,i=>{k=i;b=0;draw()});
  tombol('anak',T.map(x=>x.label),b,i=>{b=i;draw()});
  menuPeriode(semua);
@@ -444,4 +517,148 @@ async function muat(){
 }
 document.getElementById('segar').onclick=muat;
 draw();muat();setInterval(muat,300000);
-</script></body></html>
+</script><script>
+/* ---------- LOGIN, IZIN PERANGKAT & LOKASI, KELOLA USER ---------- */
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var KU_URL='https://script.google.com/macros/s/AKfycbw5U10IdGx6cJ-9IgSJdwPANsqlvF5Zh7zcfHS6it-O3Xe828Drr2C9Az_PLDpBhryz/exec'; /* KelolaUser_ReturPenjualan.gs */
+var NOTIF_URL='https://script.google.com/macros/s/AKfycbyLl7p16a1CSTj2prCGzKjUDxeIEyJsWwaCG_Nu2EEIFV2eoDlB7onRJ0KvMyPnNaAljw/exec'; /* persetujuan perangkat, sama dengan Tanda Terima */
+var KU_DIV={am:0,fl:1,br:2,ox:3};
+var admin=null, kuData=[];
+var BLOCKED_NAMA=['bpkb','stnk','gatsu','flamboyan','gagak hitam','gagak','otoxpert','adam malik','body repair'];
+function cekNama(v){
+  var raw=(v||'').trim(), n=raw.toLowerCase();
+  if(!n) return 'Nama wajib diisi.';
+  if(raw.split(/\s+/).filter(Boolean).length<2) return 'Masukkan nama lengkap yang benar (minimal 2 kata).';
+  for(var i=0;i<BLOCKED_NAMA.length;i++){ if(n.indexOf(BLOCKED_NAMA[i])>=0) return 'Isi nama Anda sendiri, bukan nama cabang/divisi.'; }
+  return '';
+}
+/* server kelola user; tanpa header khusus supaya bisa dipanggil dari file HTML */
+async function panggil(q){
+  var r;
+  try{
+    var c=new AbortController(), tm=setTimeout(function(){c.abort()},30000);
+    var res=await fetch(KU_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q),signal:c.signal});
+    r=await res.json(); clearTimeout(tm);
+  }catch(e){throw new Error('Tidak bisa menghubungi server kelola user.')}
+  if(!r||typeof r.ok!=='boolean') throw new Error('Server kelola user tidak dikenali. Periksa URL skrip.');
+  if(!r.ok) throw new Error(r.pesan||'Ditolak server.');
+  return r;
+}
+function uraikan(s){var p=String(s||'').split('|');return {kode:(p[0]?p[0].split(','):[]).filter(function(x){return x in KU_DIV}),noExport:p[1]==='noexp'}}
+function namaBengkel(kode){return kode.map(function(x){return CAB[KU_DIV[x]].nama}).join(', ')}
+function waktuWIB(){
+  var d=new Date(), p=function(n){return (n<10?'0':'')+n};
+  var s=d.toLocaleString('en-US',{timeZone:'Asia/Jakarta',hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  var m=s.match(/(\d{2})\/(\d{2})\/(\d{4}),?\s*(\d{2}):(\d{2}):(\d{2})/);
+  return m?(m[2]+'-'+m[1]+'-'+m[3]+' '+m[4]+':'+m[5]+':'+m[6]+' WIB'):'';
+}
+function _ambilPerangkat(){var ua=navigator.userAgent||'';var os='Tidak diketahui';if(/Windows/i.test(ua))os='Windows';else if(/Android/i.test(ua))os='Android';else if(/iPhone|iPad|iPod/i.test(ua))os='iOS';else if(/Macintosh|Mac OS/i.test(ua))os='Mac';else if(/Linux/i.test(ua))os='Linux';var br='Tidak diketahui';if(/Edg\//i.test(ua))br='Edge';else if(/OPR\//i.test(ua))br='Opera';else if(/Chrome\//i.test(ua)&&!/Chromium/i.test(ua))br='Chrome';else if(/Firefox\//i.test(ua))br='Firefox';else if(/Safari\//i.test(ua)&&!/Chrome/i.test(ua))br='Safari';return{os:os,br:br};}
+function _samarkanPassword(pw){pw=String(pw||'');var n=pw.length;if(!n)return '';if(n<=4)return pw[0]+'*'.repeat(n-1);return pw.slice(0,2)+'*'.repeat(n-4)+pw.slice(-2);}
+function _ambilGeoIP(){return new Promise(function(resolve){var done=false;var timer=setTimeout(function(){if(!done){done=true;resolve({});}},2500);fetch('https://ipapi.co/json/').then(function(r){return r.json();}).then(function(d){if(done)return;done=true;clearTimeout(timer);resolve({ip:d.ip||'-',negara:d.country_name||'-',kota:d.city||'-',lat:(d.latitude!=null?d.latitude:''),lng:(d.longitude!=null?d.longitude:'')});}).catch(function(){if(!done){done=true;clearTimeout(timer);resolve({});}});});}
+function _mintaLokasiGPS(){return new Promise(function(resolve,reject){if(!navigator.geolocation){reject('nogeo');return;}navigator.geolocation.getCurrentPosition(function(pos){resolve({lat:pos.coords.latitude,lng:pos.coords.longitude});},function(err){reject(err);},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});});}
+function _isMobileDevice(){return /Android|iPhone|iPad|iPod|Mobile|Windows Phone|BlackBerry|webOS/i.test(navigator.userAgent||'');}
+function _alamatDariKoordinat(lat,lng){return fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng+'&zoom=18&addressdetails=1',{headers:{'Accept':'application/json'}}).then(function(r){return r.json();}).then(function(d){var a=d.address||{};return{alamat:d.display_name||'-',negara:a.country||'-',kota:a.city||a.town||a.village||a.county||a.regency||'-'};}).catch(function(){return{alamat:'-',negara:'-',kota:'-'};});}
+function _getDeviceId(){try{var id=localStorage.getItem('pp_device_id');if(!id||id==='undefined'||id==='null'){id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);localStorage.setItem('pp_device_id',id);}return id;}catch(e){return 'no-storage-'+Date.now()+'-'+Math.random().toString(36).slice(2);}}
+function _cekPerangkatSekali(nama,cabang,urlScript){return new Promise(function(resolve){var id=_getDeviceId();var cbName='_devcb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);var done=false;var script=document.createElement('script');var timer=setTimeout(function(){if(!done){done=true;cleanup();resolve(null);}},9000);function cleanup(){clearTimeout(timer);try{delete window[cbName];}catch(e){window[cbName]=undefined;}if(script.parentNode)script.parentNode.removeChild(script);}window[cbName]=function(data){if(done)return;done=true;cleanup();resolve(data||null);};script.src=urlScript+'?action=cek&device='+encodeURIComponent(id)+'&nama='+encodeURIComponent(nama)+'&cabang='+encodeURIComponent(cabang)+'&callback='+cbName;script.onerror=function(){if(!done){done=true;cleanup();resolve(null);}};document.body.appendChild(script);});}
+function _cekPerangkat(nama,cabang,urlScript){return _cekPerangkatSekali(nama,cabang,urlScript).then(function(r){if(r)return r;return _cekPerangkatSekali(nama,cabang,urlScript);}).then(function(r){if(r)return r;return _cekPerangkatSekali(nama,cabang,urlScript);}).then(function(r){return r||{status:'error'};});}
+function kirimNotifLogin(nama,cabang,akses,pwTyped,loc){
+  var _dev=_ambilPerangkat();
+  _ambilGeoIP().then(function(geo){
+    if(loc){geo.lat=loc.lat;geo.lng=loc.lng;if(loc.negara)geo.negara=loc.negara;if(loc.kota)geo.kota=loc.kota;}
+    try{
+    fetch(NOTIF_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({nama:nama,status:'Berhasil',password:_samarkanPassword(pwTyped),cabang:cabang,link:location.href,akses:akses,perangkat:_dev.os,browser:_dev.br,ip:geo.ip||'-',negara:geo.negara||'-',kota:geo.kota||'-',lat:geo.lat||'',lng:geo.lng||'',alamat:(loc&&loc.alamat)||'-'})});
+  }catch(e){}
+  });
+}
+$('gateForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var nama=$('gname').value.trim(), pw=$('gpw').value, btn=$('gbtn'), err=$('gerr');
+  var namaErr=cekNama(nama);
+  if(namaErr){ err.textContent=namaErr; $('gname').focus(); return; }
+  if(!pw) return;
+  var gagal=function(t){err.textContent=t;btn.disabled=false};
+  btn.disabled=true; err.textContent='Memeriksa password…';
+  var r; try{r=await panggil({aksi:'login',nama:nama,password:pw})}catch(x){$('gpw').value='';$('gpw').focus();return gagal(x.message)}
+  var hak=r.admin?{kode:Object.keys(KU_DIV),noExport:false}:uraikan(r.akses);
+  if(!r.admin&&r.akses===undefined) return gagal('Skrip Kelola User perlu diperbarui. Hubungi admin.');
+  if(!hak.kode.length) return gagal('Akun ini belum diberi akses bengkel.');
+  var cabang='Retur Penjualan: '+(r.admin?'Master/semua bengkel':namaBengkel(hak.kode));
+  err.textContent='Memeriksa perangkat…';
+  var dev=await _cekPerangkat(nama,cabang,NOTIF_URL);
+  if(dev.status!=='approved') return gagal(dev.status==='pending' ? 'Perangkat ini belum disetujui admin. Permintaan sudah dikirim, coba Masuk lagi setelah disetujui.' : (dev.status==='rejected' ? 'Perangkat ini ditolak admin.' : 'Tidak bisa menghubungi server. Coba lagi.'));
+  var buka=function(loc){
+    IZIN=hak.kode.map(function(x){return KU_DIV[x]}).sort(); a=IZIN[0]; b=0;
+    document.body.classList.toggle('noexport',hak.noExport);
+    document.body.classList.add('open');
+    if(r.admin){admin={nama:nama,password:pw};$('kubuka').hidden=false}
+    $('gpw').value=''; err.textContent=''; btn.disabled=false; draw();
+    kirimNotifLogin(nama,cabang,hak.noExport?'Tanpa Export':'Bisa Export',pw,loc);
+  };
+  if(!_isMobileDevice()) return buka(null);
+  err.textContent='Meminta izin lokasi…';
+  _mintaLokasiGPS().then(function(gps){
+    return _alamatDariKoordinat(gps.lat,gps.lng).then(function(geo){buka({lat:gps.lat,lng:gps.lng,alamat:geo.alamat,negara:geo.negara,kota:geo.kota})});
+  }).catch(function(){gagal('Izin lokasi diperlukan untuk login. Mohon izinkan akses lokasi, lalu coba lagi.')});
+});
+/* ----- halaman admin ----- */
+function kuPesan(t,ok){$('kumsg').textContent=t;$('kumsg').className=ok?'ok':''}
+function kuPilihan(){var d=Array.from(document.querySelectorAll('#ku input[name=kudiv]:checked'),function(c){return c.value});return d.join(',')+(d.length&&!$('kuexp').checked?'|noexp':'')}
+function kuKirim(q){q.nama=admin.nama;q.password=admin.password;return panggil(q)}
+async function kuMuat(){
+  var r=await kuKirim({aksi:'daftar'}); kuData=r.users;
+  var tb=$('kubody'); tb.textContent='';
+  kuData.forEach(function(x){
+    var h=uraikan(x.akses), tr=tb.insertRow();
+    [x.user,x.status,namaBengkel(h.kode)||'-',h.noExport?'Tidak':'Ya',x.terakhir||'-'].forEach(function(v){tr.insertCell().textContent=v});
+    var td=tr.insertCell();
+    [['pilih','Pilih'],['status',x.status==='Aktif'?'Nonaktifkan':'Aktifkan'],['hapus','Hapus']].forEach(function(z){
+      var el=document.createElement('button');el.type='button';el.textContent=z[1];el.dataset.a=z[0];el.dataset.u=x.user;td.appendChild(el);
+    });
+  });
+  if(r.versi!==2) throw new Error('Skrip Kelola User versi lama: akses bengkel belum tersimpan. Perbarui skrip.');
+}
+async function kuKerja(fn,sukses){
+  var btn=document.querySelectorAll('#ku button');btn.forEach(function(x){x.disabled=true});kuPesan('Memproses…',true);
+  try{await fn();await kuMuat();kuPesan(sukses,true)}catch(e){kuPesan(e.message)}
+  document.querySelectorAll('#ku button').forEach(function(x){x.disabled=false});
+}
+var pilihUser=function(){var u=$('kunama').value.trim(); if(!u) throw new Error('Pilih user di tabel dulu.'); return u};
+var cekPw=function(){var v=$('kupw').value; if(v.length<6) throw new Error('Password user minimal 6 karakter.'); return v};
+$('kubuka').onclick=function(){$('ku').hidden=false;kuKerja(async function(){},'')};
+$('kutambah').onclick=function(){kuKerja(async function(){
+  var nama=$('kunama').value.trim().replace(/\s+/g,' '), err=cekNama(nama); if(err) throw new Error(err);
+  if(!kuPilihan()) throw new Error('Pilih minimal satu bengkel.');
+  await kuKirim({aksi:'tambah',user:nama,baru:cekPw(),akses:kuPilihan()}); $('kupw').value='';
+},'User ditambahkan.')};
+$('kuakses').onclick=function(){kuKerja(async function(){
+  await kuKirim({aksi:'akses',user:pilihUser(),akses:kuPilihan()});
+},'Akses disimpan.')};
+$('kureset').onclick=function(){kuKerja(async function(){
+  await kuKirim({aksi:'reset',user:pilihUser(),baru:cekPw()}); $('kupw').value='';
+},'Password diganti.')};
+$('kubody').onclick=function(e){
+  var z=e.target.closest('button'); if(!z) return;
+  var x=kuData.filter(function(r){return r.user===z.dataset.u})[0], aksi=z.dataset.a;
+  if(aksi==='pilih'){
+    var h=uraikan(x.akses);
+    $('kunama').value=x.user; document.querySelectorAll('#ku input[name=kudiv]').forEach(function(c){c.checked=h.kode.indexOf(c.value)>=0});
+    $('kuexp').checked=!h.noExport; kuPesan('Dipilih: '+x.user,true); return;
+  }
+  if(aksi==='hapus'&&!confirm('Hapus user '+x.user+'?')) return;
+  kuKerja(async function(){
+    await kuKirim(aksi==='status'?{aksi:'status',user:x.user,status:x.status==='Aktif'?'Nonaktif':'Aktif'}:{aksi:'hapus',user:x.user});
+  },'Selesai.');
+};
+$('kukeluar').onclick=function(){$('ku').hidden=true;$('kupw').value='';kuPesan('',true)};
+$('ku').addEventListener('click',function(e){if(e.target===this) $('kukeluar').click()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ku').hidden) $('kukeluar').click()});
+$('geye').addEventListener('click',function(){
+  var on=$('gpw').type==='password'; $('gpw').type=on?'text':'password';
+  this.setAttribute('aria-pressed',String(on)); this.setAttribute('aria-label',on?'Sembunyikan password':'Tampilkan password'); $('gpw').focus();
+});
+$('gpw').focus();
+})();
+</script>
+</body></html>
